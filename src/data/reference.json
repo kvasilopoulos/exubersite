@@ -68,6 +68,11 @@
               "name": "autoplot.radf_obj",
               "topic": "autoplot.radf_obj",
               "title": "Plotting radf models"
+            },
+            {
+              "name": "autoplot_series",
+              "topic": "autoplot_series",
+              "title": "Create a complete ggplot appropriate to a particular data type"
             }
           ]
         },
@@ -169,6 +174,11 @@
           "name": "autoplot.radf_obj",
           "topic": "autoplot.radf_obj",
           "title": "Plotting radf models"
+        },
+        {
+          "name": "autoplot_series",
+          "topic": "autoplot_series",
+          "title": "Create a complete ggplot appropriate to a particular data type"
         },
         {
           "name": "radf_mc_cv",
@@ -1942,16 +1952,7 @@
         [
           {
             "t": "text",
-            "v": "Plots the time-varying contagion coefficient "
-          },
-          {
-            "t": "eqn",
-            "tex": "\\delta_2(r)",
-            "display": false
-          },
-          {
-            "t": "text",
-            "v": " against the sample fraction "
+            "v": "Draws two panels against the sample fraction "
           },
           {
             "t": "eqn",
@@ -1960,7 +1961,29 @@
           },
           {
             "t": "text",
-            "v": ", with a zero reference line."
+            "v": ". The top panel shows the rolling AR(1) coefficients of the core series and of "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "y"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", which are the inputs of the regression. The bottom panel shows the estimated contagion coefficient "
+          },
+          {
+            "t": "eqn",
+            "tex": "\\delta_2(r)",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ". Both panels carry a dotted line at 1, which marks a unit root in the top panel and one-for-one transmission in the bottom panel, so the level of each curve can be read against it."
           }
         ]
       ],
@@ -2774,7 +2797,137 @@
           "desc": [
             {
               "t": "text",
-              "v": "Further arguments passed to methods. Not used."
+              "v": "Further arguments passed to the segment layer: "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the\ncolour of the episodes with a positive "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", default \"grey75\"),\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col_negative"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (episodes with a negative "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "),\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col_ongoing"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (episodes still running at the end of the sample),\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col_peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the colour of a marker at the "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " of each episode;\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NULL"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", the default, draws no marker, and a panel has no "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ")\nand "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "linewidth"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the thickness of the bars, default 3)."
             }
           ]
         }
@@ -2799,7 +2952,7 @@
         ]
       },
       "format": null,
-      "examples": "sim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot()\n\n# Change the colour manually\nsim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot() +\n  ggplot2::scale_colour_manual(values = rep(\"black\", 4))",
+      "examples": "sim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot()\n\n# Change the colour manually\nsim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot() +\n  ggplot2::scale_colour_manual(values = rep(\"black\", 4))\n\n# Mark the peak of each episode\nsim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot(col_peak = \"black\")",
       "references": null,
       "seealso": null,
       "source": null,
@@ -3647,12 +3800,12 @@
       "topic": "autoplot.radf_obj",
       "aliases": [
         "autoplot.radf_obj",
-        "autoplot2.radf_obj",
+        "autoplot_series.radf_obj",
         "shade",
         "shade_exceedance"
       ],
       "title": "Plotting radf models",
-      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nautoplot2(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  trunc = TRUE,\n  shade_opt = shade(),\n  ...\n)\n\nshade(\n  fill = \"grey55\",\n  fill_negative = fill,\n  fill_ongoing = NULL,\n  opacity = 0.3,\n  ...\n)\n\nshade_exceedance(fill = \"#C44E52\", opacity = 0.35, ...)",
+      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nautoplot_series(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  trunc = TRUE,\n  shade_opt = shade(),\n  ...\n)\n\nshade(\n  fill = \"grey55\",\n  fill_negative = fill,\n  fill_ongoing = NULL,\n  opacity = 0.3,\n  ...\n)\n\nshade_exceedance(fill = \"#C44E52\", opacity = 0.35, ...)",
       "description": [
         [
           {
@@ -3945,7 +4098,7 @@
               "c": [
                 {
                   "t": "text",
-                  "v": "autoplot2"
+                  "v": "autoplot_series"
                 }
               ]
             },
@@ -4194,7 +4347,7 @@
         ]
       },
       "format": null,
-      "examples": "rsim_data <- radf(sim_data_wdate)\n\nautoplot(rsim_data)\n\n# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n\n# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n\n# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n\n# Fill the area where the statistic exceeds the critical value\nautoplot(rsim_data, shade_opt = shade_exceedance())\n\n# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\nautoplot(rsim_data, shade_opt = shade(opacity = 0))\n\n# Plot only the series with the shading options\nautoplot2(rsim_data)\nautoplot2(rsim_data, trunc = FALSE) # keep the minw period\n\n# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n\n# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n\n# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n\n# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n\n# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")",
+      "examples": "rsim_data <- radf(sim_data_wdate)\n\nautoplot(rsim_data)\n\n# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n\n# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n\n# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n\n# Fill the area where the statistic exceeds the critical value\nautoplot(rsim_data, shade_opt = shade_exceedance())\n\n# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\nautoplot(rsim_data, shade_opt = shade(opacity = 0))\n\n# Plot only the series with the shading options\nautoplot_series(rsim_data)\nautoplot_series(rsim_data, trunc = FALSE) # keep the minw period\n\n# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n\n# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n\n# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n\n# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n\n# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")",
       "references": null,
       "seealso": null,
       "source": null,
@@ -4855,13 +5008,13 @@
       "author": null,
       "sections": []
     },
-    "autoplot2": {
-      "topic": "autoplot2",
+    "autoplot_series": {
+      "topic": "autoplot_series",
       "aliases": [
-        "autoplot2"
+        "autoplot_series"
       ],
       "title": "Create a complete ggplot appropriate to a particular data type",
-      "usage": "autoplot2(object, ...)",
+      "usage": "autoplot_series(object, ...)",
       "description": [
         [
           {
@@ -4869,13 +5022,26 @@
             "c": [
               {
                 "t": "text",
-                "v": "autoplot2()"
+                "v": "autoplot_series()"
               }
             ]
           },
           {
             "t": "text",
-            "v": " uses ggplot2 to draw a particular plot for an object of a particular class in a single command. This defines the S3 generic that other classes and packages can extend."
+            "v": " draws the series of an object with its shaded episodes, in place of the test statistic that "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "autoplot()"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " draws. It is the S3 generic that other classes and packages can extend."
           }
         ]
       ],
@@ -4886,7 +5052,7 @@
           "desc": [
             {
               "t": "text",
-              "v": "an object, whose class will determine the behaviour of autoplot"
+              "v": "an object, whose class will determine the behaviour of autoplot_series"
             }
           ]
         },
@@ -10628,6 +10794,7 @@
       "aliases": [
         "exuber-deprecated",
         "col_names",
+        "autoplot2",
         "mc_cv",
         "wb_cv",
         "sb_cv",
@@ -10635,7 +10802,7 @@
         "radf_wb_distr2"
       ],
       "title": "Deprecated functions in package exuber.",
-      "usage": "col_names(x)\n\nmc_cv(n, minw = NULL, nrep = 1000L, seed = NULL)\n\nwb_cv(data, minw = NULL, nboot = 1000L, seed = NULL)\n\nsb_cv(data, minw = NULL, nboot = 1000L, seed = NULL)\n\nradf_wb_cv2(\n  data,\n  minw = NULL,\n  nboot = 500L,\n  adflag = 0,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  tb = NULL,\n  seed = NULL\n)\n\nradf_wb_distr2(\n  data,\n  minw = NULL,\n  nboot = 500L,\n  adflag = 0,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  tb = NULL,\n  seed = NULL\n)",
+      "usage": "col_names(x)\n\nautoplot2(object, ...)\n\nmc_cv(n, minw = NULL, nrep = 1000L, seed = NULL)\n\nwb_cv(data, minw = NULL, nboot = 1000L, seed = NULL)\n\nsb_cv(data, minw = NULL, nboot = 1000L, seed = NULL)\n\nradf_wb_cv2(\n  data,\n  minw = NULL,\n  nboot = 500L,\n  adflag = 0,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  tb = NULL,\n  seed = NULL\n)\n\nradf_wb_distr2(\n  data,\n  minw = NULL,\n  nboot = 500L,\n  adflag = 0,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  tb = NULL,\n  seed = NULL\n)",
       "description": [
         [
           {

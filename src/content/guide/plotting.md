@@ -82,13 +82,13 @@ autoplot(est, cv, select_series = "psy2", shade_opt = shade_exceedance())
 
 ![plot of chunk autoplot-exceedance](/guide-figs/plotting-autoplot-exceedance-1.svg)
 
-`autoplot2()` draws the series itself instead of the statistic, with the same shading. This is often easier to read for a non-technical audience. The method for `datestamp()` objects reduces each series to its episodes:
+`autoplot_series()` draws the series itself instead of the statistic, with the same shading. This is often easier to read for a non-technical audience. The method for `datestamp()` objects reduces each series to its episodes:
 
 ``` r
-autoplot2(est, cv, select_series = "psy2")
+autoplot_series(est, cv, select_series = "psy2")
 ```
 
-![plot of chunk autoplot2](/guide-figs/plotting-autoplot2-1.svg)
+![plot of chunk autoplot_series](/guide-figs/plotting-autoplot_series-1.svg)
 
 ``` r
 datestamp(est, cv) %>%
@@ -186,7 +186,7 @@ distr %>%
 ## Which to reach for
 
 - For a quick look at which series are explosive and when, use `autoplot(est, cv)`. Add `nonrejected = TRUE` to include the series that do not reject.
-- To show the series itself with the episodes shaded, for a non-technical reader, use `autoplot2(est, cv)`.
+- To show the series itself with the episodes shaded, for a non-technical reader, use `autoplot_series(est, cv)`.
 - To show only the episodes of many series, use `autoplot(datestamp(est, cv))`.
 - For cosmetic changes, keep `autoplot()` and add ggplot2 layers, scales or a theme. Use `scale_exuber_manual()` to style the statistic and the critical value.
 - For a different layout altogether, build your own plot from `augment_join(est, cv)`.

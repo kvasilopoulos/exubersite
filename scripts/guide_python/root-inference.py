@@ -9,6 +9,7 @@ y = sim_psy1(n=100, te=60, tf=100, c=0.04, alpha=0, sigma=1, seed=2026)
 r = exuber.radf(y, minw=20)
 cv = exuber.radf_mc_cv(len(y), minw=20, nrep=300, seed=4)
 ds = exuber.datestamp(r, cv=cv, min_duration=3)
+print(exuber.summary(r, cv))
 ds
 
 # %% root

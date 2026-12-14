@@ -104,6 +104,12 @@ exuber.datestamp(res, cv)
 
 </div>
 
+``` r
+autoplot(res, cv = cv)
+```
+
+![plot of chunk sign-plot](/guide-figs/volatility-robust-radf-sign-plot-1.svg)
+
 ### Kernel-purged: `radf_kp()`
 
 `radf_kp()` purges volatility and then calls `radf()` unmodified, so it has full pipeline support in the simplest possible way. It needs no new critical-value code, and `radf_mc_cv()` applies as it is:
@@ -124,12 +130,24 @@ summary(res_kp, cv = cv_kp)
 #> 1 adf   -1.72 -0.470 -0.140 0.535
 #> 2 sadf   1.50  1.07   1.37  1.90 
 #> 3 gsadf  2.63  1.98   2.25  2.80
+datestamp(res_kp, cv = cv_kp)
+#> 
+#> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──
+#> 
+#> series1 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    90   95 110       20 positive   FALSE
+#> 2   141  141 142        1 negative   FALSE
+#> 3   145  146 147        2 negative   FALSE
+#> 4   156  156 157        1 negative   FALSE
+#> 5   159  159 160        1 negative   FALSE
 ```
 
 ``` python
 res_kp = radf_kp(y, minw=20)
 cv_kp = exuber.radf_mc_cv(n=res_kp.n, minw=20, seed=1)
-exuber.summary(res_kp, cv_kp)
+print(exuber.summary(res_kp, cv_kp))
+exuber.datestamp(res_kp, cv_kp)
 #>
 #> ── Summary (minw = 20, lag = 0) ─────────────────── Monte Carlo (nrep = 1000) ──
 #>
@@ -141,6 +159,12 @@ exuber.summary(res_kp, cv_kp)
 ```
 
 </div>
+
+``` r
+autoplot(res_kp, cv = cv_kp)
+```
+
+![plot of chunk kp-plot](/guide-figs/volatility-robust-radf-kp-plot-1.svg)
 
 ### WLS + kernel volatility: `radf_sbz()`
 
@@ -236,6 +260,12 @@ exuber.datestamp(res_sbz2, cv_sbz2)
 
 </div>
 
+``` r
+autoplot(res_sbz2, cv = cv_sbz2)
+```
+
+![plot of chunk sbz-strong-plot](/guide-figs/volatility-robust-radf-sbz-strong-plot-1.svg)
+
 This is the same trade-off that `radf_sbz_union()`, below, hedges against by combining `supBZ` with the classic `supDF`.
 
 ### Union-of-rejections: `radf_sbz_union()`
@@ -258,6 +288,14 @@ radf_sbz_union(y, nboot=200, seed=1)
 
 </div>
 
+Its `autoplot()` draws each of the three statistics against its bootstrap critical value at the 95% level:
+
+``` r
+autoplot(radf_sbz_union(y, nboot = 200, seed = 1))
+```
+
+![plot of chunk sbz-union-plot](/guide-figs/volatility-robust-radf-sbz-union-plot-1.svg)
+
 `supDF` is the classic PWY statistic, and `supBZ` is the WLS-weighted version that `radf_sbz()` also returns on its own. `U` is their union. Each statistic has its own bootstrap p-value, so one can flag a series without the other. Here `supDF` rejects, `supBZ` does not, and the union `U` follows `supDF`. The value of `U` is defined with a bootstrap-derived scaling ratio between `supDF` and `supBZ`, and its size guarantee requires that the `supDF` and `supBZ` bootstrap draws come from the same resampled series in each replicate. For both reasons `radf_sbz_union()` cannot be reconstructed by calling `radf_sbz_cv()` and plain `radf_wb_cv()` separately. It stays a single bundled call with its own class and is not a `radf_obj`.
 
 ### Which to reach for
@@ -265,7 +303,7 @@ radf_sbz_union(y, nboot=200, seed=1)
 - If you want exact invariance to any heteroskedasticity pattern with no bootstrap, use `radf_sign()`. Use `radf_sign_dm()` if a level shift, and not only volatility, is a concern. Both have full pipeline support.
 - If you want to stay closest to plain `radf()` with no new critical-value code, use `radf_kp()`.
 - If you want the efficiency gain from WLS together with full `datestamp()` and `autoplot()` support, use `radf_sbz()` with `radf_sbz_cv()`.
-- If you want to hedge between the classic and the WLS-weighted statistics on the same series and do not need `datestamp()` or `autoplot()`, use `radf_sbz_union()`. It is the only function in this group without pipeline support, because `U` bundles both statistics and their scalar joint critical value in one call and does not return a `radf_obj`.
+- If you want to hedge between the classic and the WLS-weighted statistics on the same series and do not need `datestamp()`, use `radf_sbz_union()`. It is the only function in this group without pipeline support, because `U` bundles both statistics and their scalar joint critical value in one call and does not return a `radf_obj`.
 - If volatility is the main concern and you prefer a time-deformation approach without a bootstrap, use `radf_tt()` (see the time-transformed test section below).
 - If the volatility is unknown or complex and a bootstrap is acceptable, `radf_wb_cv()` remains the general-purpose choice.
 
@@ -357,6 +395,17 @@ You can adjust `kernel` (`"uniform"`, the choice of the paper, or `"gaussian"`) 
 res <- radf_tt(y, minw = 20)
 cv <- radf_tt_cv(n = 200, minw = 20)
 
+summary(res, cv = cv)
+#> 
+#> ── Summary (minw = 20, lag = 0) ────────── Time-Transformed MC (nboot = 2000) ──
+#> 
+#> series1 :
+#> # A tibble: 3 × 5
+#>   stat   tstat  `90`  `95`  `99`
+#>   <fct>  <dbl> <dbl> <dbl> <dbl>
+#> 1 adf   -0.997 0.876  1.26  1.95
+#> 2 sadf   3.27  2.33   2.63  3.19
+#> 3 gsadf  4.23  3.29   3.63  4.39
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──
@@ -371,11 +420,22 @@ autoplot(res, cv = cv)
 ``` python
 res = radf_tt(y, minw=20)
 cv = radf_tt_cv(n=200, minw=20, seed=1)
+print(exuber.summary(res, cv))
 exuber.datestamp(res, cv)
+#>
+#> ── Summary (minw = 20, lag = 0) ─────────── Time-Transformed MC (nrep = 2000) ──
+#>
+#> series1 :
+#>     stat   tstat      90      95      99
+#> 1    adf -0.5383  0.9171  1.2933  2.1185
+#> 2   sadf  1.3120  2.3247  2.7299  3.2607
+#> 3  gsadf  2.7287  3.3339  3.6636  4.4237
 ```
 
 </div>
 
 ![plot of chunk radf-tt-datestamp](/guide-figs/radf-tt-radf-tt-datestamp-1.svg)
+
+The test runs in transformed time, which is where its critical values hold. `radf_tt()` reports each statistic at the last original observation the transformed sample has reached, and `datestamp()` and `autoplot()` compare it with the boundary at the matching transformed position. The episode dates are therefore dates of the original series. The plot is empty before observation 94. The first half of this series is calm, so the time transform packs it into a few transformed positions, and the minimum window of 20 transformed observations fills only once the volatile second half begins. A calm stretch at the start of a sample delays the first date at which the test can report anything.
 
 [The results and tidying page](/guide/results) explains which other exuber functions work with this pipeline and which do not.

@@ -54,6 +54,12 @@ res
 
 </div>
 
+``` r
+autoplot(res)
+```
+
+![plot of chunk cobubble-plot](/guide-figs/co-explosivity-cobubble-plot-1.svg)
+
 For contrast, `sim_data$psy1` and `sim_data$psy2` are simulated independently, so by construction they share no bubble process:
 
 <div class="lang-tabs">
@@ -74,6 +80,12 @@ exuber.cobubble_test(psy1, psy2, nboot=199, seed=1)
 ```
 
 </div>
+
+``` r
+autoplot(cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1))
+```
+
+![plot of chunk cobubble-indep-plot](/guide-figs/co-explosivity-cobubble-indep-plot-1.svg)
 
 Here `S` clearly exceeds its wild-bootstrap critical value, which is robust to heteroskedasticity, and co-explosivity is rejected, as it should be.
 
@@ -131,6 +143,12 @@ print(f"[{cr.delta2.min():.3f}, {cr.delta2.max():.3f}]")
 ```
 
 </div>
+
+``` r
+autoplot(cr_null)
+```
+
+![plot of chunk contagion-null-plot](/guide-figs/co-explosivity-contagion-null-plot-1.svg)
 
 ## Which to reach for
 

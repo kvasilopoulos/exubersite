@@ -56,6 +56,12 @@ exuber.lbi_test(y)
 
 </div>
 
+``` r
+autoplot(lbi_test(y))
+```
+
+![plot of chunk lbi-plot](/guide-figs/alternative-tests-lbi-plot-1.svg)
+
 ## A varying root, which `ssu_test()` detects and `lbi_test()` misses
 
 `ssu_test()` is designed for a root that varies stochastically over time. The `coef_noise` and `coef_a` arguments of `sim_psy1()` generate this alternative, with `rho_t = 1 + c/n + coef_a * u_t / sqrt(n)`, so the root is random and not fixed:
@@ -106,6 +112,18 @@ exuber.lbi_test(y)
 
 </div>
 
+``` r
+autoplot(ssu_test(y, sig_lvl = 95))
+```
+
+![plot of chunk ssu-vs-lbi-plot](/guide-figs/alternative-tests-ssu-vs-lbi-plot-1.svg)
+
+``` r
+autoplot(lbi_test(y))
+```
+
+![plot of chunk ssu-vs-lbi-plot](/guide-figs/alternative-tests-ssu-vs-lbi-plot-2.svg)
+
 On this draw `ssu_test()` detects the bubble and `lbi_test()`, which is built for a fixed root, does not. This is not a defect of `lbi_test()`. Each test is the (locally) most powerful one against its own alternative, and neither dominates the other everywhere, which is why both exist.
 
 ## Testing a quantile instead of the mean
@@ -131,6 +149,12 @@ exuber.quantile_test(y_t3, nrep=100, seed=1)
 ```
 
 </div>
+
+``` r
+autoplot(quantile_test(y_t3, nrep = 100, seed = 1))
+```
+
+![plot of chunk quantile-test-plot](/guide-figs/alternative-tests-quantile-test-plot-1.svg)
 
 By default (`tau = "optimal"`) the function searches `tau_grid` and reports the quantile with the strongest signal. The example above fixes the quantile at a specific value so that it runs faster and can be reproduced.
 

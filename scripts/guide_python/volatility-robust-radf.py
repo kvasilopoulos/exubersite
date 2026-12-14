@@ -17,7 +17,8 @@ exuber.datestamp(res, cv)
 # %% kp
 res_kp = radf_kp(y, minw=20)
 cv_kp = exuber.radf_mc_cv(n=res_kp.n, minw=20, seed=1)
-exuber.summary(res_kp, cv_kp)
+print(exuber.summary(res_kp, cv_kp))
+exuber.datestamp(res_kp, cv_kp)
 
 # %% sbz
 res_sbz = radf_sbz(y, minw=20)

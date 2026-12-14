@@ -15,4 +15,5 @@ cv.gsadf_cv
 # %% radf-tt-datestamp
 res = radf_tt(y, minw=20)
 cv = radf_tt_cv(n=200, minw=20, seed=1)
+print(exuber.summary(res, cv))
 exuber.datestamp(res, cv)

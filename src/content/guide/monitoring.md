@@ -97,6 +97,38 @@ kuro = exuber.monitor(y, r_star=0.5, boundary="kurozumi")
 
 </div>
 
+Each monitor has an `autoplot()` method. It draws the monitored statistic against its boundary, with a dotted line at the end of the training window and a solid line at the alarm date. The plots below are in the same order as the printed results:
+
+``` r
+autoplot(monitor_lbi(y, r_star = 100))
+```
+
+![plot of chunk monitors-plot](/guide-figs/monitoring-monitors-plot-1.svg)
+
+``` r
+autoplot(monitor_cusum(y, r_star = 0.5))
+```
+
+![plot of chunk monitors-plot](/guide-figs/monitoring-monitors-plot-2.svg)
+
+``` r
+autoplot(monitor_quantile(y, tau = 0.5, nrep = 200, seed = 1))
+```
+
+![plot of chunk monitors-plot](/guide-figs/monitoring-monitors-plot-3.svg)
+
+``` r
+autoplot(monitor(y, r_star = 0.5, nboot = 200, seed = 1))
+```
+
+![plot of chunk monitors-plot](/guide-figs/monitoring-monitors-plot-4.svg)
+
+``` r
+autoplot(monitor(y, r_star = 0.5, boundary = "kurozumi"))
+```
+
+![plot of chunk monitors-plot](/guide-figs/monitoring-monitors-plot-5.svg)
+
 `monitor_lbi()` and `monitor_quantile()` each have a static, full-sample counterpart that asks the retrospective version of the same question. It runs on the whole series and does not wait for a first crossing:
 
 <div class="lang-tabs">
@@ -128,6 +160,18 @@ exuber.quantile_test(y, tau=0.5, seed=1)
 ```
 
 </div>
+
+``` r
+autoplot(lbi_test(y))
+```
+
+![plot of chunk static-siblings-plot](/guide-figs/monitoring-static-siblings-plot-1.svg)
+
+``` r
+autoplot(quantile_test(y, tau = 0.5, seed = 1))
+```
+
+![plot of chunk static-siblings-plot](/guide-figs/monitoring-static-siblings-plot-2.svg)
 
 Every monitor alarms within about 15 observations of the true bubble start (150), and none alarms before it. The timing of the alarm differs by design. The ADF-family statistics in `monitor()` tend to detect bubbles in the middle of the sample fastest, as the literature finds (for example Kurozumi 2020, 2021). The CUSUM-type detectors (`monitor_cusum()` and `monitor_lbi()`) are typically slower, but they are computationally simpler and need no bootstrap.
 

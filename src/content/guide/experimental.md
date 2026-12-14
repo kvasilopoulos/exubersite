@@ -41,6 +41,14 @@ res
 #>   series1   57   67      TRUE     FALSE
 ```
 
+`autoplot()` draws the series with vertical lines at the estimated crisis and recovery dates:
+
+``` r
+autoplot(res)
+```
+
+![plot of chunk recovery-plot](/guide-figs/experimental-methods-recovery-plot-1.svg)
+
 The estimate `f_c` (crisis onset, 57) falls just before the true collapse start (61). The estimate `f_r` (recovery, 67) falls after it, inside the collapse regime and before the true recovery date (70). The two dates come out in the right order by construction, because the down-crossing search only starts at the up-crossing. The disclosed gap is that `f_c` and the overall false-detection rate are exploratory until they are validated further (see the Caveats section of `?radf_recovery`). The ordering of the dates is reliable, but the calibration of false alarms is not yet.
 
 ## `datestamp(option = "svadf")`: theory not yet peer reviewed
@@ -87,6 +95,14 @@ exuber.datestamp(res, option="svadf", min_duration=exuber.psy_ds(len(sim_data)))
 ```
 
 </div>
+
+The result is an ordinary `datestamp()` table, so its `autoplot()` method shows the episodes as ranges, one row per series:
+
+``` r
+autoplot(datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data))))
+```
+
+![plot of chunk svadf-plot](/guide-figs/experimental-methods-svadf-plot-1.svg)
 
 `psy1` and `psy2` receive clear origination and collapse dates, while `evans`, `div` and `blan` never cross the threshold in this panel.
 

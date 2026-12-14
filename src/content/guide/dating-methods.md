@@ -29,7 +29,7 @@ from exuber.sim import sim_ps1
 | `dating_pdc()` | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | Assumes a fixed structure of three or four regimes and finds each breakpoint sequentially in closed form, starting with the collapse because it is stochastically dominant. There is no BIC step. |
 | `dating_hlw()` | Harvey, Leybourne & Whitehouse (2020) | A wrapper that first runs `radf()` and `datestamp()` to find how many episodes there are and roughly where they lie, and then applies HLS-style fitting separately within each detected window. |
 
-None of the four takes a `radf_cv` object, so they do not work with `summary()`, `tidy()` or `autoplot()`. Each prints its own dating table instead. [The results and tidying page](/guide/results) describes the full pipeline.
+None of the four takes a `radf_cv` object, so they do not work with `summary()`, `datestamp()` or `tidy()`. Each prints its own dating table instead, and each has its own `autoplot()` method that draws the series with vertical lines at the estimated dates. [The results and tidying page](/guide/results) describes the full pipeline.
 
 ## A single bubble, four estimates
 
@@ -67,6 +67,12 @@ exuber.dating_hls(y, trim=0.05)
 
 </div>
 
+``` r
+autoplot(dating_hls(y, trim = 0.05))
+```
+
+![plot of chunk hls-plot](/guide-figs/dating-methods-hls-plot-1.svg)
+
 <div class="lang-tabs">
 
 ``` r
@@ -84,6 +90,12 @@ exuber.dating_knp(y, trim=0.05)
 ```
 
 </div>
+
+``` r
+autoplot(dating_knp(y, trim = 0.05))
+```
+
+![plot of chunk knp-plot](/guide-figs/dating-methods-knp-plot-1.svg)
 
 <div class="lang-tabs">
 
@@ -103,6 +115,12 @@ exuber.dating_pdc(y, regimes=3, trim=0.05)
 
 </div>
 
+``` r
+autoplot(dating_pdc(y, regimes = 3, trim = 0.05))
+```
+
+![plot of chunk pdc-plot](/guide-figs/dating-methods-pdc-plot-1.svg)
+
 <div class="lang-tabs">
 
 ``` r
@@ -121,6 +139,12 @@ exuber.dating_hlw(y, trim=0.1, nboot=199, seed=1)
 ```
 
 </div>
+
+``` r
+autoplot(dating_hlw(y, trim = 0.1, nboot = 199, seed = 1))
+```
+
+![plot of chunk hlw-plot](/guide-figs/dating-methods-hlw-plot-1.svg)
 
 On this draw, `dating_hls()` and `dating_hlw()` both select the four-regime model and land within one period of every true date (39, 60 and 70 against 40, 61 and 70). `dating_pdc()` is one or two periods early on both dates (38 and 59). `dating_knp()` performs worst here. Its model assumes an instantaneous collapse, with the unit root resuming from a shifted level, so it has no room for the ten-period mildly integrated crash (61 to 70) that `sim_ps1()` generates. It dates that crash as the episode instead and reports 60 and 70. This follows from the mismatch between the model and the data and not from the estimator's bias correction.
 

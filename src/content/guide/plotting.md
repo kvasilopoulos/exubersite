@@ -17,7 +17,7 @@ Every result object in the package has an `autoplot()` method. The call is alway
 | What you have | What `autoplot()` draws |
 |---|---|
 | `radf()` result (`radf_obj`) | Test statistic against the critical-value sequence, with one facet per series that rejects the null and the explosive episodes shaded |
-| `datestamp()` result (`ds_radf`) | Only the episodes, as one horizontal segment per series. This is the view for many series at once |
+| `datestamp()` result (`ds_radf`) | Only the episodes, one row per series, drawn as ranges, bars or a heatmap. This is the view for many series at once |
 | `radf_*_distr()` result (`radf_distr`) | The simulated null distribution of the ADF/SADF/GSADF statistics |
 | Any `sim_*()` series | The series itself |
 | `monitor()`, `monitor_*()` | Monitored statistic against its boundary, with markers for the end of training and for the alarm |
@@ -65,7 +65,7 @@ autoplot(est, cv, select_series = c("psy1", "evans"), option = "sadf")
 
 ![plot of chunk autoplot-options](/guide-figs/plotting-autoplot-options-2.svg)
 
-The shading of the explosive episodes is a `geom_rect()` layer. The `shade_opt` argument and the `shade()` helper control it, and `shade_opt = NULL` removes it:
+The shading of the explosive episodes is a `geom_rect()` layer. Inside each episode the statistic is also drawn in color wherever it is above the critical value. An explosive rise (a positive `Signal` in `datestamp()`) is red and an explosive fall is blue. The statistic is the same for a series and its mirror image, so the color is the only mark of the direction. The `shade_opt` argument and the `shade()` helper control both layers. `shade(highlight = FALSE)` keeps the bands and drops the colored statistic, and `shade_opt = NULL` removes both:
 
 ``` r
 autoplot(est, cv, select_series = "psy2",
@@ -82,13 +82,21 @@ autoplot(est, cv, select_series = "psy2", shade_opt = shade_exceedance())
 
 ![plot of chunk autoplot-exceedance](/guide-figs/plotting-autoplot-exceedance-1.svg)
 
-`autoplot_series()` draws the series itself instead of the statistic, with the same shading. This is often easier to read for a non-technical audience. The method for `datestamp()` objects reduces each series to its episodes:
+The `display` argument chooses what to draw. `display = "series"` draws the series itself instead of the statistic, with the same shading, and colors the series over each episode. This is often easier to read for a non-technical audience. `display = "both"` puts the series above its statistic, so the reader sees the price path and the evidence for explosiveness on one time axis:
 
 ``` r
-autoplot_series(est, cv, select_series = "psy2")
+autoplot(est, cv, select_series = "psy2", display = "series")
 ```
 
-![plot of chunk autoplot_series](/guide-figs/plotting-autoplot_series-1.svg)
+![plot of chunk autoplot-series](/guide-figs/plotting-autoplot-series-1.svg)
+
+``` r
+autoplot(est, cv, select_series = "psy2", display = "both")
+```
+
+![plot of chunk autoplot-both](/guide-figs/plotting-autoplot-both-1.svg)
+
+The method for `datestamp()` objects reduces each series to its episodes:
 
 ``` r
 datestamp(est, cv) %>%
@@ -97,14 +105,26 @@ datestamp(est, cv) %>%
 
 ![plot of chunk autoplot-ds](/guide-figs/plotting-autoplot-ds-1.svg)
 
-`col_peak` marks the date at which the statistic is highest within each episode:
+Each episode is a range from its start to its end. The dot marks its `Peak`, the date at which the statistic is highest, and the number above it is its length in periods. `style = "bar"` draws plain bars. `style = "heatmap"` draws one cell per date, darker the further the statistic is above its critical value, which shows when within an episode the evidence for explosiveness is strongest. `style = "original"` keeps the plain grey bars of exuber 1.x:
 
 ``` r
-datestamp(est, cv) %>%
-  autoplot(col_peak = "black")
+ds <- datestamp(est, cv)
+autoplot(ds, style = "bar")
 ```
 
-![plot of chunk autoplot-ds-peak](/guide-figs/plotting-autoplot-ds-peak-1.svg)
+![plot of chunk autoplot-ds-styles](/guide-figs/plotting-autoplot-ds-styles-1.svg)
+
+``` r
+autoplot(ds, style = "heatmap")
+```
+
+![plot of chunk autoplot-ds-styles](/guide-figs/plotting-autoplot-ds-styles-2.svg)
+
+``` r
+autoplot(ds, style = "original")
+```
+
+![plot of chunk autoplot-ds-styles](/guide-figs/plotting-autoplot-ds-styles-3.svg)
 
 ### Changing the appearance
 
@@ -120,6 +140,61 @@ autoplot(est, cv, select_series = "psy2") +
 ![plot of chunk autoplot-theme](/guide-figs/plotting-autoplot-theme-1.svg)
 
 Arguments that `autoplot()` does not recognize are passed on to `ggplot2::facet_wrap()`, so `scales = "free_y"`, `ncol` and `labeller` work directly. `?autoplot.radf_obj` has a labeller example that renames the facets.
+
+### Titles and labels
+
+The plots carry no title, subtitle, caption or axis titles by default. The `labs` argument adds them. It takes a named list, which is passed to `ggplot2::labs()`. `theme_exuber()` hides the axis titles, and `labs` shows only the axes it names:
+
+``` r
+autoplot(est, cv, select_series = "psy2", labs = list(
+  title = "An explosive episode in psy2",
+  subtitle = "BSADF statistic against its 95% critical value",
+  caption = "Monte Carlo critical values, 1000 replications",
+  x = "Observation"
+))
+```
+
+![plot of chunk autoplot-labs](/guide-figs/plotting-autoplot-labs-1.svg)
+
+The same argument works for a `datestamp()` result. In the heatmap, `alpha` names the legend:
+
+``` r
+autoplot(datestamp(est, cv), style = "heatmap", labs = list(
+  title = "Dated explosive episodes",
+  alpha = "BSADF minus critical value"
+))
+```
+
+![plot of chunk autoplot-ds-labs](/guide-figs/plotting-autoplot-ds-labs-1.svg)
+
+### All options at a glance
+
+For a `radf()` result, `autoplot(est, cv, ...)` takes:
+
+| Argument | Values | Effect |
+|---|---|---|
+| `display` | `"statistic"` (default), `"series"`, `"both"` | Draw the test statistic, the series itself, or the series above its statistic |
+| `option` | `"gsadf"` (default), `"sadf"` | Plot the BSADF or the BADF sequence, and date the episodes with it |
+| `sig_lvl` | 90, 95 (default), 99 | The critical value drawn and used for dating |
+| `select_series` | names or positions | Which series to draw |
+| `nonrejected` | `FALSE` (default), `TRUE` | Also draw the series that do not reject |
+| `min_duration` | integer, 0 by default | Shade only episodes at least this long |
+| `trunc` | `TRUE` (default), `FALSE` | Drop the minimum window at the start of the sample |
+| `shade_opt` | `shade()` (default), `shade_exceedance()`, `NULL` | Shade the episodes, fill the area above the critical value, or neither |
+| `labs` | `NULL` (default), a named list | Title, subtitle, caption and axis labels |
+| `...` | `facet_wrap()` arguments | For example `scales`, `ncol` or `labeller` |
+
+`shade()` itself takes `fill` (rises, red by default), `fill_negative` (falls, blue), `fill_ongoing` (episodes still running at the end of the sample), `opacity` and `highlight` (`FALSE` keeps the bands and drops the colored statistic).
+
+For a `datestamp()` result, `autoplot(ds, ...)` takes `trunc` and `labs` as above, and:
+
+| Argument | Values | Effect |
+|---|---|---|
+| `style` | `"range"` (default), `"bar"`, `"heatmap"`, `"original"` | Ranges with end caps, the peak and the length. Plain bars with the peak. One cell per date, darker where the statistic is further above its critical value. Or the grey bars of exuber 1.x |
+| `col`, `col_negative` | colors, red and blue by default (grey for `"original"`) | Episodes with a positive or a negative `Signal` |
+| `col_ongoing` | `NULL` (default) or a color | Episodes still running at the end of the sample. By default they keep the color of their `Signal` and end in an arrow |
+| `col_peak` | near-black (default), a color, or `NULL` | The marker at the `Peak` of each episode. `NULL` drops it. The heatmap and the original style have none |
+| `linewidth` | number | Thickness of the ranges and bars |
 
 ## Building your own plot
 
@@ -186,7 +261,8 @@ distr %>%
 ## Which to reach for
 
 - For a quick look at which series are explosive and when, use `autoplot(est, cv)`. Add `nonrejected = TRUE` to include the series that do not reject.
-- To show the series itself with the episodes shaded, for a non-technical reader, use `autoplot_series(est, cv)`.
-- To show only the episodes of many series, use `autoplot(datestamp(est, cv))`.
+- To show the series itself with the episodes shaded, for a non-technical reader, use `autoplot(est, cv, display = "series")`, or `display = "both"` to keep the statistic underneath.
+- To show only the episodes of many series, use `autoplot(datestamp(est, cv))`. Add `style = "heatmap"` to show where within each episode the evidence is strongest.
+- For a figure in a paper or a report, add a title and axis labels with `labs = list(...)`.
 - For cosmetic changes, keep `autoplot()` and add ggplot2 layers, scales or a theme. Use `scale_exuber_manual()` to style the statistic and the critical value.
 - For a different layout altogether, build your own plot from `augment_join(est, cv)`.

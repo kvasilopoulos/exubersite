@@ -68,11 +68,6 @@
               "name": "autoplot.radf_obj",
               "topic": "autoplot.radf_obj",
               "title": "Plotting radf models"
-            },
-            {
-              "name": "autoplot_series",
-              "topic": "autoplot_series",
-              "title": "Create a complete ggplot appropriate to a particular data type"
             }
           ]
         },
@@ -174,11 +169,6 @@
           "name": "autoplot.radf_obj",
           "topic": "autoplot.radf_obj",
           "title": "Plotting radf models"
-        },
-        {
-          "name": "autoplot_series",
-          "topic": "autoplot_series",
-          "title": "Create a complete ggplot appropriate to a particular data type"
         },
         {
           "name": "radf_mc_cv",
@@ -2704,7 +2694,7 @@
         "autoplot.ds_radf"
       ],
       "title": "Plotting a ds_radf object",
-      "usage": "autoplot(object, trunc = TRUE, ...)",
+      "usage": "autoplot(\n  object,\n  trunc = TRUE,\n  style = c(\"range\", \"bar\", \"heatmap\", \"original\"),\n  labs = NULL,\n  ...\n)",
       "description": [
         [
           {
@@ -2722,23 +2712,54 @@
           },
           {
             "t": "text",
-            "v": " object and returns a ggplot2 object with a "
+            "v": " object, the output of "
           },
           {
-            "t": "link",
-            "topic": null,
-            "external": true,
-            "href": null,
+            "t": "code",
             "c": [
               {
-                "t": "text",
-                "v": "geom_segment"
+                "t": "link",
+                "topic": "datestamp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "datestamp"
+                  }
+                ]
               }
             ]
           },
           {
             "t": "text",
-            "v": " layer."
+            "v": ", and draws one row (lane) for each series with its dated episodes. An explosive rise (a positive "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "Signal"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ") is red and an explosive fall is blue. An episode that is still running at the end of the sample ends in an arrow. A series with no episode, kept by "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "datestamp(..., nonrejected = TRUE)"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", gets an empty lane that says so."
           }
         ]
       ],
@@ -2793,11 +2814,271 @@
           ]
         },
         {
+          "name": "style",
+          "desc": [
+            {
+              "t": "text",
+              "v": "How to draw the episodes. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"range\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the default) draws\neach episode as a range with end caps, a dot at its peak and its length in\nperiods above it when the range is wide enough to hold the number.\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"bar\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " draws each episode as a plain bar with a dot at its peak.\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"heatmap\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " draws one cell for each date inside an episode, colored more\nstrongly the further the statistic is above its critical value, so it shows\nwhen the evidence for explosiveness is strongest. It needs a\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "datestamp()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " result with critical values, so it does not work with\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "option = \"svadf\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ". "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"original\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " is the plot of exuber 1.x: plain\ngrey bars on "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "theme_bw()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", the same grey for rises and falls, with no\npeak, length or arrow. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col_negative"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "col_peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "\nstill apply."
+            }
+          ]
+        },
+        {
+          "name": "labs",
+          "desc": [
+            {
+              "t": "text",
+              "v": "A named list of plot labels, passed to "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": null,
+                  "external": true,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "labs"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ":\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "title"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "subtitle"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "caption"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "x"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "y"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and so on.\nThe default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NULL"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " adds none. Axis titles are hidden by\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "theme_exuber()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and appear only for the axes named here."
+            }
+          ]
+        },
+        {
           "name": "...",
           "desc": [
             {
               "t": "text",
-              "v": "Further arguments passed to the segment layer: "
+              "v": "Further arguments for the episode layer: "
             },
             {
               "t": "code",
@@ -2823,7 +3104,7 @@
             },
             {
               "t": "text",
-              "v": ", default \"grey75\"),\n"
+              "v": ", default red),\n"
             },
             {
               "t": "code",
@@ -2849,7 +3130,7 @@
             },
             {
               "t": "text",
-              "v": "),\n"
+              "v": ", default blue),\n"
             },
             {
               "t": "code",
@@ -2862,7 +3143,20 @@
             },
             {
               "t": "text",
-              "v": " (episodes still running at the end of the sample),\n"
+              "v": " (episodes still running at the end of the sample; by\ndefault they keep the colour of their "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), "
             },
             {
               "t": "code",
@@ -2875,7 +3169,7 @@
             },
             {
               "t": "text",
-              "v": " (the colour of a marker at the "
+              "v": " (the\ncolour of the marker at the "
             },
             {
               "t": "code",
@@ -2888,7 +3182,7 @@
             },
             {
               "t": "text",
-              "v": " of each episode;\n"
+              "v": " of each episode; "
             },
             {
               "t": "code",
@@ -2901,7 +3195,7 @@
             },
             {
               "t": "text",
-              "v": ", the default, draws no marker, and a panel has no "
+              "v": " draws no\nmarker, and a panel has no "
             },
             {
               "t": "code",
@@ -2914,7 +3208,7 @@
             },
             {
               "t": "text",
-              "v": ")\nand "
+              "v": ") and "
             },
             {
               "t": "code",
@@ -2927,7 +3221,7 @@
             },
             {
               "t": "text",
-              "v": " (the thickness of the bars, default 3)."
+              "v": " (the thickness\nof the bars)."
             }
           ]
         }
@@ -2952,7 +3246,7 @@
         ]
       },
       "format": null,
-      "examples": "sim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot()\n\n# Change the colour manually\nsim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot() +\n  ggplot2::scale_colour_manual(values = rep(\"black\", 4))\n\n# Mark the peak of each episode\nsim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot(col_peak = \"black\")",
+      "examples": "ds <- datestamp(radf(sim_data_wdate))\n\nautoplot(ds)\nautoplot(ds, style = \"bar\")\nautoplot(ds, style = \"heatmap\")\nautoplot(ds, style = \"original\")\n\n# Every series, including those with no episode\nautoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))\n\n# Titles and labels; `alpha` names the heatmap legend\nautoplot(ds, style = \"heatmap\", labs = list(\n  title = \"Dated explosive episodes\",\n  caption = \"95% Monte Carlo critical values\",\n  alpha = \"BSADF minus critical value\"\n))\n\n# One colour for rises and falls, and no peak marker\nautoplot(ds, col = \"black\", col_negative = \"black\", col_peak = NULL)",
       "references": null,
       "seealso": null,
       "source": null,
@@ -3800,12 +4094,11 @@
       "topic": "autoplot.radf_obj",
       "aliases": [
         "autoplot.radf_obj",
-        "autoplot_series.radf_obj",
         "shade",
         "shade_exceedance"
       ],
       "title": "Plotting radf models",
-      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nautoplot_series(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  trunc = TRUE,\n  shade_opt = shade(),\n  ...\n)\n\nshade(\n  fill = \"grey55\",\n  fill_negative = fill,\n  fill_ongoing = NULL,\n  opacity = 0.3,\n  ...\n)\n\nshade_exceedance(fill = \"#C44E52\", opacity = 0.35, ...)",
+      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  display = c(\"statistic\", \"series\", \"both\"),\n  labs = NULL,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nshade(\n  fill = \"#c93a1b\",\n  fill_negative = \"#3b5b92\",\n  fill_ongoing = NULL,\n  opacity = 0.1,\n  highlight = TRUE,\n  ...\n)\n\nshade_exceedance(fill = \"#c93a1b\", opacity = 0.35, ...)",
       "description": [
         [
           {
@@ -4078,33 +4371,20 @@
             },
             {
               "t": "text",
-              "v": " fills the area between the critical value and the\nstatistic instead, only within the dated episodes; it works with\n"
+              "v": " fills the area between the critical value and the\nstatistic instead, only within the dated episodes. It needs the statistic, so\nit does not work with "
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "autoplot"
+                  "v": "display = \"series\""
                 }
               ]
             },
             {
               "t": "text",
-              "v": " and not with "
-            },
-            {
-              "t": "code",
-              "c": [
-                {
-                  "t": "text",
-                  "v": "autoplot_series"
-                }
-              ]
-            },
-            {
-              "t": "text",
-              "v": ", which draws no critical value."
+              "v": "."
             }
           ]
         },
@@ -4114,6 +4394,209 @@
             {
               "t": "text",
               "v": "Whether to remove the period of the minimum window from the plot (default = TRUE)."
+            }
+          ]
+        },
+        {
+          "name": "display",
+          "desc": [
+            {
+              "t": "text",
+              "v": "What to draw for each series. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"statistic\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the\ndefault) draws the test statistic against its critical value.\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"series\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " draws the series itself, which is often easier to read for a\nnon-technical audience. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"both\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " draws the series above its statistic,\none column per series. Every view shades the same dated episodes, and the\nseries and statistic panels each get their own y scale. A panel from\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "radf_sb_cv",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "radf_sb_cv"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " has no single series, so it allows only\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"statistic\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        },
+        {
+          "name": "labs",
+          "desc": [
+            {
+              "t": "text",
+              "v": "A named list of plot labels, passed to "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": null,
+                  "external": true,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "labs"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ":\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "title"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "subtitle"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "caption"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "x"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "y"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and so on.\nThe default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NULL"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " adds none. Axis titles are hidden by\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "theme_exuber()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and appear only for the axes named here."
             }
           ]
         },
@@ -4226,7 +4709,7 @@
             },
             {
               "t": "text",
-              "v": ")."
+              "v": "). The default is red."
             }
           ]
         },
@@ -4248,7 +4731,7 @@
             },
             {
               "t": "text",
-              "v": ", an explosive fall. A panel has no "
+              "v": ", an explosive fall. The default is blue, because the test\nstatistic is the same for a series and its mirror image and the color is the\nonly mark of the direction. A panel has no "
             },
             {
               "t": "code",
@@ -4321,6 +4804,54 @@
               "v": "The opacity of the shade color (alpha)."
             }
           ]
+        },
+        {
+          "name": "highlight",
+          "desc": [
+            {
+              "t": "text",
+              "v": "If TRUE (the default), "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "autoplot"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " also draws the\nstatistic in the color of its episode wherever it is above the critical value\ninside a dated episode. The color switches at the crossing itself, found by\nlinear interpolation between the two observations around it.\nWith "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "display = \"series\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"both\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", the series is also drawn in\nthat color over the whole episode."
+            }
+          ]
         }
       ],
       "value": {
@@ -4347,7 +4878,7 @@
         ]
       },
       "format": null,
-      "examples": "rsim_data <- radf(sim_data_wdate)\n\nautoplot(rsim_data)\n\n# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n\n# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n\n# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n\n# Fill the area where the statistic exceeds the critical value\nautoplot(rsim_data, shade_opt = shade_exceedance())\n\n# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\nautoplot(rsim_data, shade_opt = shade(opacity = 0))\n\n# Plot only the series with the shading options\nautoplot_series(rsim_data)\nautoplot_series(rsim_data, trunc = FALSE) # keep the minw period\n\n# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n\n# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n\n# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n\n# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n\n# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")",
+      "examples": "rsim_data <- radf(sim_data_wdate)\n\nautoplot(rsim_data)\n\n# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n\n# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n\n# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n\n# Fill the area where the statistic exceeds the critical value\nautoplot(rsim_data, shade_opt = shade_exceedance())\n\n# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\nautoplot(rsim_data, shade_opt = shade(opacity = 0))\n\n# Plot only the series with the shading options\nautoplot(rsim_data, display = \"series\")\nautoplot(rsim_data, display = \"series\", trunc = FALSE) # keep the minw period\n\n# The series above its statistic\nautoplot(rsim_data, display = \"both\")\n\n# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n\n# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n\n# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n\n# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n\n# Titles and axis labels\nautoplot(rsim_data, labs = list(\n  title = \"Explosive episodes in the simulated series\",\n  subtitle = \"BSADF statistic against its 95% critical value\",\n  x = \"Date\"\n))\n\n# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")",
       "references": null,
       "seealso": null,
       "source": null,
@@ -4999,116 +5530,6 @@
                     "v": "ssu_test"
                   }
                 ]
-              }
-            ]
-          }
-        ]
-      ],
-      "source": null,
-      "author": null,
-      "sections": []
-    },
-    "autoplot_series": {
-      "topic": "autoplot_series",
-      "aliases": [
-        "autoplot_series"
-      ],
-      "title": "Create a complete ggplot appropriate to a particular data type",
-      "usage": "autoplot_series(object, ...)",
-      "description": [
-        [
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "autoplot_series()"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " draws the series of an object with its shaded episodes, in place of the test statistic that "
-          },
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "autoplot()"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " draws. It is the S3 generic that other classes and packages can extend."
-          }
-        ]
-      ],
-      "details": null,
-      "arguments": [
-        {
-          "name": "object",
-          "desc": [
-            {
-              "t": "text",
-              "v": "an object, whose class will determine the behaviour of autoplot_series"
-            }
-          ]
-        },
-        {
-          "name": "...",
-          "desc": [
-            {
-              "t": "text",
-              "v": "other arguments passed to specific methods"
-            }
-          ]
-        }
-      ],
-      "value": {
-        "kind": "prose",
-        "paragraphs": [
-          [
-            {
-              "t": "text",
-              "v": "A "
-            },
-            {
-              "t": "code",
-              "c": [
-                {
-                  "t": "link",
-                  "topic": null,
-                  "external": true,
-                  "href": null,
-                  "c": [
-                    {
-                      "t": "text",
-                      "v": "ggplot"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "t": "text",
-              "v": " object, produced by the method."
-            }
-          ]
-        ]
-      },
-      "format": null,
-      "examples": null,
-      "references": null,
-      "seealso": [
-        [
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "autoplot()"
               }
             ]
           }
@@ -32238,7 +32659,7 @@
         "theme_exuber"
       ],
       "title": "Exuber scale and theme functions",
-      "usage": "scale_exuber_manual(\n  color_values = c(\"red\", \"blue\"),\n  linetype_values = c(2, 1),\n  linewidth_values = c(0.8, 0.7),\n  size_values = \"DEPRECATED\"\n)\n\ntheme_exuber(\n  base_size = 11,\n  base_family = \"\",\n  base_line_size = base_size/22,\n  base_rect_size = base_size/22\n)",
+      "usage": "scale_exuber_manual(\n  color_values = c(\"#66717e\", \"#16181b\"),\n  linetype_values = c(\"22\", \"solid\"),\n  linewidth_values = c(0.45, 0.55),\n  size_values = \"DEPRECATED\"\n)\n\ntheme_exuber(\n  base_size = 11,\n  base_family = \"\",\n  base_line_size = base_size/22,\n  base_rect_size = base_size/22\n)",
       "description": [
         [
           {

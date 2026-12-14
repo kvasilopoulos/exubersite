@@ -9,16 +9,46 @@
  ],
  "autoplot.ds_radf": [
   {
-   "code": "sim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot()\n#> Using `date` as index variable.\n#> Using precomputed critical values for `cv`."
+   "code": "ds <- datestamp(radf(sim_data_wdate))\n#> Using `date` as index variable.\n#> Using precomputed critical values for `cv`.\n\nautoplot(ds)"
   },
   {
    "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-1.svg"
   },
   {
-   "code": "# Change the colour manually\nsim_data_wdate %>%\n  radf() %>%\n  datestamp() %>%\n  autoplot() +\n  ggplot2::scale_colour_manual(values = rep(\"black\", 4))\n#> Using `date` as index variable.\n#> Using precomputed critical values for `cv`."
+   "code": "autoplot(ds, style = \"bar\")"
   },
   {
    "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-2.svg"
+  },
+  {
+   "code": "autoplot(ds, style = \"heatmap\")"
+  },
+  {
+   "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-3.svg"
+  },
+  {
+   "code": "autoplot(ds, style = \"original\")"
+  },
+  {
+   "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-4.svg"
+  },
+  {
+   "code": "# Every series, including those with no episode\nautoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))\n#> Using `date` as index variable."
+  },
+  {
+   "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-5.svg"
+  },
+  {
+   "code": "# Titles and labels; `alpha` names the heatmap legend\nautoplot(ds, style = \"heatmap\", labs = list(\n  title = \"Dated explosive episodes\",\n  caption = \"95% Monte Carlo critical values\",\n  alpha = \"BSADF minus critical value\"\n))"
+  },
+  {
+   "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-6.svg"
+  },
+  {
+   "code": "# One colour for rises and falls, and no peak marker\nautoplot(ds, col = \"black\", col_negative = \"black\", col_peak = NULL)"
+  },
+  {
+   "img": "/reference-figs/autoplot.ds_radf/unnamed-chunk-1-7.svg"
   }
  ],
  "autoplot.radf_distr": [
@@ -49,76 +79,94 @@
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-1.svg"
   },
   {
-   "code": "# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n#> Using precomputed critical values for `cv`."
+   "code": "# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-2.svg"
   },
   {
-   "code": "# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n#> Using precomputed critical values for `cv`."
+   "code": "# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-3.svg"
   },
   {
-   "code": "# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n#> Using precomputed critical values for `cv`."
+   "code": "# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-4.svg"
   },
   {
-   "code": "# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\n#> Using precomputed critical values for `cv`."
+   "code": "# Fill the area where the statistic exceeds the critical value\nautoplot(rsim_data, shade_opt = shade_exceedance())"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-5.svg"
   },
   {
-   "code": "autoplot(rsim_data, shade_opt = shade(opacity = 0))\n#> Using precomputed critical values for `cv`."
+   "code": "# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-6.svg"
   },
   {
-   "code": "# Plot only the series with the shading options\nautoplot2(rsim_data)\n#> Using precomputed critical values for `cv`."
+   "code": "autoplot(rsim_data, shade_opt = shade(opacity = 0))"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-7.svg"
   },
   {
-   "code": "autoplot2(rsim_data, trunc = FALSE) # keep the minw period\n#> Using precomputed critical values for `cv`."
+   "code": "# Plot only the series with the shading options\nautoplot(rsim_data, display = \"series\")"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-8.svg"
   },
   {
-   "code": "# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n#> Using precomputed critical values for `cv`.\n#> Scale for colour is already present.\n#> Adding another scale for colour, which will replace the existing scale.\n#> Scale for linewidth is already present.\n#> Adding another scale for linewidth, which will replace the existing scale.\n#> Scale for linetype is already present.\n#> Adding another scale for linetype, which will replace the existing scale."
+   "code": "autoplot(rsim_data, display = \"series\", trunc = FALSE) # keep the minw period"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-9.svg"
   },
   {
-   "code": "# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n#> Using precomputed critical values for `cv`."
+   "code": "# The series above its statistic\nautoplot(rsim_data, display = \"both\")"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-10.svg"
   },
   {
-   "code": "# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n#> Using precomputed critical values for `cv`."
+   "code": "# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n#> Scale for colour is already present.\n#> Adding another scale for colour, which will replace the existing scale.\n#> Scale for linewidth is already present.\n#> Adding another scale for linewidth, which will replace the existing scale.\n#> Scale for linetype is already present.\n#> Adding another scale for linetype, which will replace the existing scale."
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-11.svg"
   },
   {
-   "code": "# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n#> Using precomputed critical values for `cv`."
+   "code": "# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-12.svg"
   },
   {
-   "code": "# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")\n#> Using precomputed critical values for `cv`."
+   "code": "# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))"
   },
   {
    "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-13.svg"
+  },
+  {
+   "code": "# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)"
+  },
+  {
+   "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-14.svg"
+  },
+  {
+   "code": "# Titles and axis labels\nautoplot(rsim_data, labs = list(\n  title = \"Explosive episodes in the simulated series\",\n  subtitle = \"BSADF statistic against its 95% critical value\",\n  x = \"Date\"\n))"
+  },
+  {
+   "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-15.svg"
+  },
+  {
+   "code": "# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")"
+  },
+  {
+   "img": "/reference-figs/autoplot.radf_obj/unnamed-chunk-1-16.svg"
   }
  ],
  "calc_pvalue": [
@@ -161,7 +209,7 @@
  ],
  "datestamp": [
   {
-   "code": "rsim_data <- radf(sim_data)\n\n# SV-ADF asymmetric-threshold dating (no critical values needed)\ndatestamp(rsim_data, option = \"svadf\")\n#> Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.\n#> \n#> \u2500\u2500 Datestamp (min_duration = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 SV-ADF (Sarkar & Wells 2026) \u2500\u2500\n#> \n#> \u2139 Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.\n#> \n#> psy1 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    48   48  49        1 positive   FALSE\n#> \n#> psy2 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    23   23  24        1 positive   FALSE\n#> \n#> evans :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    20   20  21        1 positive   FALSE\n#> \n#> div :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    22   22  23        1 positive   FALSE\n#> \n#> blan :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    35   36  37        2 positive   FALSE\n\n# The default `cv` is fetched from the shared critical-value store\n# (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline\nds_data <- datestamp(rsim_data)\n#> Using precomputed critical values for `cv`.\nds_data\n#> \n#> \u2500\u2500 Datestamp (min_duration = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    44   48  56       12 positive   FALSE\n#> \n#> psy2 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    23   40  41       18 positive   FALSE\n#> 2    62   70  71        9 positive   FALSE\n#> \n#> evans :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    20   20  21        1 positive   FALSE\n#> 2    44   44  45        1 positive   FALSE\n#> 3    66   67  68        2 positive   FALSE\n#> \n#> blan :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    34   36  37        3 positive   FALSE\n#> 2    84   86  87        3 positive   FALSE\n\n# Choose minimum window\ndatestamp(rsim_data, min_duration = psy_ds(nrow(sim_data)))\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Datestamp (min_duration = 5) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    44   48  56       12 positive   FALSE\n#> \n#> psy2 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    23   40  41       18 positive   FALSE\n#> 2    62   70  71        9 positive   FALSE\n\nautoplot(ds_data)"
+   "code": "rsim_data <- radf(sim_data)\n\n# SV-ADF asymmetric-threshold dating (no critical values needed)\ndatestamp(rsim_data, option = \"svadf\")\n#> Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.\n#> \n#> \u2500\u2500 Datestamp (min_duration = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 SV-ADF (Sarkar & Wells 2026) \u2500\u2500\n#> \n#> \u2139 Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.\n#> \n#> psy1 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    48   48  49        1 positive   FALSE\n#> \n#> psy2 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    23   23  24        1 positive   FALSE\n#> \n#> evans :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    20   20  21        1 positive   FALSE\n#> \n#> div :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    22   22  23        1 positive   FALSE\n#> \n#> blan :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    35   36  37        2 positive   FALSE\n\n# The default `cv` is fetched from the shared critical-value store\n# (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline\nds_data <- datestamp(rsim_data)\n#> Using precomputed critical values for `cv`.\nds_data\n#> \n#> \u2500\u2500 Datestamp (min_duration = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    44   48  56       12 positive   FALSE\n#> \n#> psy2 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    23   40  41       18 positive   FALSE\n#> 2    62   70  71        9 positive   FALSE\n#> \n#> evans :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    20   20  21        1 positive   FALSE\n#> 2    44   44  45        1 positive   FALSE\n#> 3    66   67  68        2 positive   FALSE\n#> \n#> blan :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    34   36  37        3 positive   FALSE\n#> 2    84   86  87        3 positive   FALSE\n\n# Choose minimum window\ndatestamp(rsim_data, min_duration = psy_ds(nrow(sim_data)))\n#> \n#> \u2500\u2500 Datestamp (min_duration = 5) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    44   48  56       12 positive   FALSE\n#> \n#> psy2 :\n#>   Start Peak End Duration   Signal Ongoing\n#> 1    23   40  41       18 positive   FALSE\n#> 2    62   70  71        9 positive   FALSE\n\nautoplot(ds_data)"
   },
   {
    "img": "/reference-figs/datestamp/unnamed-chunk-1-1.svg"
@@ -234,7 +282,7 @@
  ],
  "diagnostics": [
   {
-   "code": "# The default `cv` is fetched from the shared critical-value store\n# (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline\nrsim_data <- radf(sim_data)\ndiagnostics(rsim_data)\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Diagnostics (option = gsadf) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1:     Rejects H0 at the 1% significance level\n#> psy2:     Rejects H0 at the 1% significance level\n#> evans:    Rejects H0 at the 1% significance level\n#> div:      Cannot reject H0 \n#> blan:     Rejects H0 at the 1% significance level\n\ndiagnostics(rsim_data, option = \"sadf\")\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Diagnostics (option = sadf) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1:     Rejects H0 at the 1% significance level\n#> psy2:     Rejects H0 at the 1% significance level\n#> evans:    Rejects H0 at the 1% significance level\n#> div:      Rejects H0 at the 10% significance level\n#> blan:     Rejects H0 at the 1% significance level\n\n# Gate on the 90\\% critical value instead of the 95\\% default\ndiagnostics(rsim_data, sig_lvl = 90)\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Diagnostics (option = gsadf) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1:     Rejects H0 at the 1% significance level\n#> psy2:     Rejects H0 at the 1% significance level\n#> evans:    Rejects H0 at the 1% significance level\n#> div:      Cannot reject H0 \n#> blan:     Rejects H0 at the 1% significance level"
+   "code": "# The default `cv` is fetched from the shared critical-value store\n# (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline\nrsim_data <- radf(sim_data)\ndiagnostics(rsim_data)\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Diagnostics (option = gsadf) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1:     Rejects H0 at the 1% significance level\n#> psy2:     Rejects H0 at the 1% significance level\n#> evans:    Rejects H0 at the 1% significance level\n#> div:      Cannot reject H0 \n#> blan:     Rejects H0 at the 1% significance level\n\ndiagnostics(rsim_data, option = \"sadf\")\n#> \n#> \u2500\u2500 Diagnostics (option = sadf) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1:     Rejects H0 at the 1% significance level\n#> psy2:     Rejects H0 at the 1% significance level\n#> evans:    Rejects H0 at the 1% significance level\n#> div:      Rejects H0 at the 10% significance level\n#> blan:     Rejects H0 at the 1% significance level\n\n# Gate on the 90% critical value instead of the 95% default\ndiagnostics(rsim_data, sig_lvl = 90)\n#> \n#> \u2500\u2500 Diagnostics (option = gsadf) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo \u2500\u2500\n#> \n#> psy1:     Rejects H0 at the 1% significance level\n#> psy2:     Rejects H0 at the 1% significance level\n#> evans:    Rejects H0 at the 1% significance level\n#> div:      Cannot reject H0 \n#> blan:     Rejects H0 at the 1% significance level"
   }
  ],
  "exuber_functions": [
@@ -250,7 +298,7 @@
    "img": "/reference-figs/index-rd/unnamed-chunk-1-1.svg"
   },
   {
-   "code": "# Replace the index, e.g. with a custom Date sequence\nindex(rsim) <- seq(as.Date(\"2000-01-01\"), by = \"month\", length.out = length(index(rsim)))\nhead(index(rsim))\n#> [1] \"2000-01-01\" \"2000-02-01\" \"2000-03-01\" \"2000-04-01\" \"2000-05-01\"\n#> [6] \"2000-06-01\"\nautoplot(rsim)\n#> Using precomputed critical values for `cv`."
+   "code": "# Replace the index, e.g. with a custom Date sequence\nindex(rsim) <- seq(as.Date(\"2000-01-01\"), by = \"month\", length.out = length(index(rsim)))\nhead(index(rsim))\n#> [1] \"2000-01-01\" \"2000-02-01\" \"2000-03-01\" \"2000-04-01\" \"2000-05-01\"\n#> [6] \"2000-06-01\"\nautoplot(rsim)"
   },
   {
    "img": "/reference-figs/index-rd/unnamed-chunk-1-2.svg"
@@ -266,7 +314,7 @@
  ],
  "monitor": [
   {
-   "code": "# A bubble-free training window (first half), explosive from t = 150 on\ny <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7)\n# Default: Phillips & Shi (2020) wild bootstrap boundary\nmon <- monitor(y, r_star = 0.5, nboot = 200)\nprint(mon)\n#> \n#> \u2500\u2500 monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) \u2500\u2500\u2500\u2500\n#> \n#>    series  boundary  alarm  alarm_date\n#>   series1     2.051    156         156\nautoplot(mon)\n#> Warning: Removed 2 rows containing missing values or values outside the scale range\n#> (`geom_segment()`)."
+   "code": "# A bubble-free training window (first half), explosive from t = 150 on\ny <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7)\n# Default: Phillips & Shi (2020) wild bootstrap boundary\nmon <- monitor(y, r_star = 0.5, nboot = 200)\nprint(mon)\n#> \n#> \u2500\u2500 monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) \u2500\u2500\u2500\u2500\n#> \n#>    series  alarm  alarm_date  boundary\n#>   series1    156         156     2.051\nautoplot(mon)\n#> Warning: Removed 2 rows containing missing values or values outside the scale range\n#> (`geom_segment()`)."
   },
   {
    "img": "/reference-figs/monitor/unnamed-chunk-1-1.svg"
@@ -314,7 +362,7 @@
  ],
  "monitor_quantile": [
   {
-   "code": "# Heavy-tailed (t3) innovations, explosive from t = 150 to the sample end\ny <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7,\n  e = sim_innov(199, dist = \"t\", df = 3))\nres <- monitor_quantile(y, tau = 0.5, nrep = 100, seed = 1)\nprint(res)\n#> \n#> \u2500\u2500 monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>    series  delta  boundary  alarm  alarm_date\n#>   series1  0.623     1.934    165         165\nautoplot(res)\n#> Warning: Removed 1 row containing missing values or values outside the scale range\n#> (`geom_segment()`)."
+   "code": "# Heavy-tailed (t3) innovations, explosive from t = 150 to the sample end\ny <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7,\n  e = sim_innov(199, dist = \"t\", df = 3))\nres <- monitor_quantile(y, tau = 0.5, nrep = 100, seed = 1)\nprint(res)\n#> \n#> \u2500\u2500 monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%, asympto\n#> \n#>    series  alarm  alarm_date  delta  boundary\n#>   series1    165         165  0.623     1.934\nautoplot(res)\n#> Warning: Removed 1 row containing missing values or values outside the scale range\n#> (`geom_segment()`)."
   },
   {
    "img": "/reference-figs/monitor_quantile/unnamed-chunk-1-1.svg"
@@ -326,12 +374,12 @@
    "img": "/reference-figs/monitor_quantile/unnamed-chunk-1-2.svg"
   },
   {
-   "code": "# QPSY: supremum over window starts too (O(n^2) QR fits, slower)\nmonitor_quantile(y[101:200], tau = 0.5, nrep = 100, seed = 1, type = \"qpsy\")\n#> \n#> \u2500\u2500 monitor_quantile (QPSY, n = 100, minw = 19, tau = 0.5, sig_lvl = 95%) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>    series  delta  boundary  alarm  alarm_date\n#>   series1  0.754     2.172     53          53"
+   "code": "# QPSY: supremum over window starts too (O(n^2) QR fits, slower)\nmonitor_quantile(y[101:200], tau = 0.5, nrep = 100, seed = 1, type = \"qpsy\")\n#> \n#> \u2500\u2500 monitor_quantile (QPSY, n = 100, minw = 19, tau = 0.5, sig_lvl = 95%, asympto\n#> \n#>    series  alarm  alarm_date  delta  boundary\n#>   series1     53          53  0.754     2.172\n\n# Bootstrap boundary (Algorithm 1 of Wu, Shi & Wu): one full statistic path per\n# replicate, so keep nrep small in a first run\nmonitor_quantile(y, tau = 0.8, nrep = 49, seed = 1, boundary = \"bootstrap\")\n#> \n#> \u2500\u2500 monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.8, sig_lvl = 95%, bootstr\n#> \n#>    series  alarm  alarm_date  delta  boundary\n#>   series1    161         161  0.831     1.675"
   }
  ],
  "ps_tb": [
   {
-   "code": "# Training window that controls size over a 2-year span of monthly data\ntb <- ps_tb(100, freq = \"monthly\", size = 2)\ntb\n#> [1] 42\n\n# Use it directly as the training window of monitor()\nmonitor(sim_data, r_star = tb, boundary = \"kurozumi\")\n#> \n#> \u2500\u2500 monitor (T* = 42 / 100, minw = 19, sig_lvl = 95%, boundary = kurozumi) \u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>   series  boundary  alarm  alarm_date\n#>     psy1     1.038     50          50\n#>     psy2     1.038     NA        <NA>\n#>    evans     1.038     NA        <NA>\n#>      div     1.038     NA        <NA>\n#>     blan     1.038     NA        <NA>"
+   "code": "# Training window that controls size over a 2-year span of monthly data\ntb <- ps_tb(100, freq = \"monthly\", size = 2)\ntb\n#> [1] 42\n\n# Use it directly as the training window of monitor()\nmonitor(sim_data, r_star = tb, boundary = \"kurozumi\")\n#> \n#> \u2500\u2500 monitor (T* = 42 / 100, minw = 19, sig_lvl = 95%, boundary = kurozumi) \u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>   series  alarm  alarm_date  boundary\n#>     psy1     50          50     1.038\n#>     psy2     NA        <NA>     1.038\n#>    evans     NA        <NA>     1.038\n#>      div     NA        <NA>     1.038\n#>     blan     NA        <NA>     1.038"
   }
  ],
  "psy_minw": [
@@ -360,7 +408,7 @@
  ],
  "radf_common": [
   {
-   "code": "# A panel of 5 series driven by one shared latent bubble factor\nx <- sim_common(n_series = 5, n = 100, seed = 123)\nres <- radf_common(x, minw = 20)\nprint(res)\n#> \n#> \u2500\u2500 radf (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>        id     adf  sadf  gsadf\n#>   series1  -2.577  5.78  5.922\n#> \n#>   gsadf_panel\n#>         5.922\n\n# radf_common_cv() is needed here and radf_mc_cv() does not apply (see Details)\ncv <- radf_common_cv(n = 100, N = ncol(x), minw = 20)\nsummary(res, cv = cv)\n#> \n#> \u2500\u2500 Summary (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo (nboot = 1000) \u2500\u2500\n#> \n#> series1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat  `90`  `95`  `99`\n#>   <fct> <dbl> <dbl> <dbl> <dbl>\n#> 1 adf   -2.58 0.333 0.676  1.32\n#> 2 sadf   5.78 1.86  2.12   2.71\n#> 3 gsadf  5.92 2.26  2.55   3.22\n\n# The result is an ordinary radf_obj, so autoplot() and datestamp() work directly\nautoplot(res, cv = cv)"
+   "code": "# A panel of 5 series driven by one shared latent bubble factor\nx <- sim_common(n_series = 5, n = 100, seed = 123)\nres <- radf_common(x, minw = 20)\nprint(res)\n#> \n#> \u2500\u2500 radf (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>        id     adf  sadf  gsadf\n#>   series1  -2.577  5.78  5.922\n#> \n#>   gsadf_panel\n#>         5.922\n\n# radf_common_cv() is needed here and radf_mc_cv() does not apply (see Details)\ncv <- radf_common_cv(n = 100, N = ncol(x), minw = 20)\nsummary(res, cv = cv)\n#> \n#> \u2500\u2500 Summary (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo (nrep = 1000) \u2500\u2500\n#> \n#> series1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat  `90`  `95`  `99`\n#>   <fct> <dbl> <dbl> <dbl> <dbl>\n#> 1 adf   -2.58 0.333 0.676  1.32\n#> 2 sadf   5.78 1.86  2.12   2.71\n#> 3 gsadf  5.92 2.26  2.55   3.22\n\n# The result is an ordinary radf_obj, so autoplot() and datestamp() work directly\nautoplot(res, cv = cv)"
   },
   {
    "img": "/reference-figs/radf_common/unnamed-chunk-1-1.svg"
@@ -376,7 +424,7 @@
  ],
  "radf_kp": [
   {
-   "code": "# Volatility triples half-way through the sample. This is the case of\n# non-stationary volatility that this test is built for, and plain radf()\n# over-rejects here\ny <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))\nres <- radf_kp(y, minw = 20)\nprint(res)\n#> \n#> \u2500\u2500 radf (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>        id     adf   sadf  gsadf\n#>   series1  -1.715  1.503  2.633\n#> \n#>   gsadf_panel\n#>         2.633\n\n# radf_mc_cv() applies unmodified (see Details)\ncv <- radf_mc_cv(n = attr(res, \"n\"), minw = 20)\nsummary(res, cv = cv)\n#> \n#> \u2500\u2500 Summary (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo (nboot = 1000) \u2500\u2500\n#> \n#> series1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -1.72 -0.328 0.00172 0.572\n#> 2 sadf   1.50  1.19  1.48    1.97 \n#> 3 gsadf  2.63  1.99  2.27    2.87\nautoplot(res, cv = cv)"
+   "code": "# Volatility triples half-way through the sample. This is the case of\n# non-stationary volatility that this test is built for, and plain radf()\n# over-rejects here\ny <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))\nres <- radf_kp(y, minw = 20)\nprint(res)\n#> \n#> \u2500\u2500 radf (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>        id     adf   sadf  gsadf\n#>   series1  -1.715  1.503  2.633\n#> \n#>   gsadf_panel\n#>         2.633\n\n# radf_mc_cv() applies unmodified (see Details)\ncv <- radf_mc_cv(n = attr(res, \"n\"), minw = 20)\nsummary(res, cv = cv)\n#> \n#> \u2500\u2500 Summary (minw = 20, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo (nrep = 1000) \u2500\u2500\n#> \n#> series1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -1.72 -0.328 0.00172 0.572\n#> 2 sadf   1.50  1.19  1.48    1.97 \n#> 3 gsadf  2.63  1.99  2.27    2.87\nautoplot(res, cv = cv)"
   },
   {
    "img": "/reference-figs/radf_kp/unnamed-chunk-1-1.svg"
@@ -398,7 +446,7 @@
  ],
  "radf_recovery": [
   {
-   "code": "# The expansion, bubble, collapse and recovery process of sim_ps1()\ny <- sim_ps1(n = 100, seed = 1)\nres <- radf_recovery(y, minw = 15, nrep = 200, seed = 1)\n#> Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.\nprint(res)\n#> \n#> \u2500\u2500 radf_recovery (n = 100, minw = 15, level = 95%) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#> \u2139 Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.\n#> \n#>    series  f_c  f_r  detected  censored\n#>   series1   57   67      TRUE     FALSE\n\n# Plot the series with the estimated collapse (f_c) and recovery (f_r) points\nautoplot(res)"
+   "code": "# The expansion, bubble, collapse and recovery process of sim_ps1()\ny <- sim_ps1(n = 100, seed = 1)\nres <- radf_recovery(y, minw = 15, nrep = 200, seed = 1, min_duration = psy_ds(y))\nprint(res)\n#> \n#> \u2500\u2500 radf_recovery (n = 100, minw = 15, level = 95%) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#> \n#>    series  f_c  f_r  detected  censored\n#>   series1   57   67      TRUE     FALSE\n\n# Plot the series with the estimated collapse (f_c) and recovery (f_r) points\nautoplot(res)"
   },
   {
    "img": "/reference-figs/radf_recovery/unnamed-chunk-1-1.svg"
@@ -778,7 +826,7 @@
  ],
  "summary.radf_obj": [
   {
-   "code": "# Simulate bubble processes, compute the test statistics and critical values\nrsim_data <- radf(sim_data)\n\n# Summary, diagnostics and datestamp (default)\nsummary(rsim_data)\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Summary (minw = 19, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo (nboot = 2000) \u2500\u2500\n#> \n#> psy1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -2.46 -0.412 -0.0178 0.644\n#> 2 sadf   1.95  0.965  1.25   1.77 \n#> 3 gsadf  5.19  1.65   1.93   2.60 \n#> \n#> psy2 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -2.86 -0.412 -0.0178 0.644\n#> 2 sadf   7.88  0.965  1.25   1.77 \n#> 3 gsadf  7.88  1.65   1.93   2.60 \n#> \n#> evans :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -5.83 -0.412 -0.0178 0.644\n#> 2 sadf   5.28  0.965  1.25   1.77 \n#> 3 gsadf  5.99  1.65   1.93   2.60 \n#> \n#> div :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -1.95 -0.412 -0.0178 0.644\n#> 2 sadf   1.11  0.965  1.25   1.77 \n#> 3 gsadf  1.34  1.65   1.93   2.60 \n#> \n#> blan :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -5.15 -0.412 -0.0178 0.644\n#> 2 sadf   3.93  0.965  1.25   1.77 \n#> 3 gsadf 11.0   1.65   1.93   2.60\n\n# Summary, diagnostics and datestamp (wild bootstrap critical values)\n\nwb <- radf_wb_cv(sim_data)\n\nsummary(rsim_data, cv = wb)\n#> \n#> \u2500\u2500 Summary (minw = 19, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Wild Bootstrap (nboot = 500) \u2500\u2500\n#> \n#> psy1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`   `99`\n#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>\n#> 1 adf   -2.46 -0.596 -0.362 0.0523\n#> 2 sadf   1.95  1.51   1.97  2.87  \n#> 3 gsadf  5.19  2.80   3.34  4.35  \n#> \n#> psy2 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`   `99`\n#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>\n#> 1 adf   -2.86 -0.629 -0.530 -0.251\n#> 2 sadf   7.88  3.07   3.88   5.59 \n#> 3 gsadf  7.88  4.00   4.68   5.98 \n#> \n#> evans :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`    `99`\n#>   <fct> <dbl>  <dbl>  <dbl>   <dbl>\n#> 1 adf   -5.83 -0.668 -0.451 -0.0787\n#> 2 sadf   5.28  5.36   6.86  12.6   \n#> 3 gsadf  5.99  7.53   9.31  13.4   \n#> \n#> div :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`  `99`\n#>   <fct> <dbl>  <dbl>  <dbl> <dbl>\n#> 1 adf   -1.95 -0.548 -0.121 0.615\n#> 2 sadf   1.11  0.986  1.19  1.69 \n#> 3 gsadf  1.34  1.67   2.07  2.77 \n#> \n#> blan :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`   `99`\n#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>\n#> 1 adf   -5.15 -0.223 0.0861  0.479\n#> 2 sadf   3.93  3.07  4.23    6.02 \n#> 3 gsadf 11.0   6.66  7.84   12.2\n\n# summary() reports the same numbers autoplot() draws\nautoplot(rsim_data, cv = wb)"
+   "code": "# Simulate bubble processes, compute the test statistics and critical values\nrsim_data <- radf(sim_data)\n\n# Summary, diagnostics and datestamp (default)\nsummary(rsim_data)\n#> Using precomputed critical values for `cv`.\n#> \n#> \u2500\u2500 Summary (minw = 19, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Monte Carlo (nrep = 2000) \u2500\u2500\n#> \n#> psy1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -2.46 -0.412 -0.0178 0.644\n#> 2 sadf   1.95  0.965  1.25   1.77 \n#> 3 gsadf  5.19  1.65   1.93   2.60 \n#> \n#> psy2 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -2.86 -0.412 -0.0178 0.644\n#> 2 sadf   7.88  0.965  1.25   1.77 \n#> 3 gsadf  7.88  1.65   1.93   2.60 \n#> \n#> evans :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -5.83 -0.412 -0.0178 0.644\n#> 2 sadf   5.28  0.965  1.25   1.77 \n#> 3 gsadf  5.99  1.65   1.93   2.60 \n#> \n#> div :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -1.95 -0.412 -0.0178 0.644\n#> 2 sadf   1.11  0.965  1.25   1.77 \n#> 3 gsadf  1.34  1.65   1.93   2.60 \n#> \n#> blan :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`    `95`  `99`\n#>   <fct> <dbl>  <dbl>   <dbl> <dbl>\n#> 1 adf   -5.15 -0.412 -0.0178 0.644\n#> 2 sadf   3.93  0.965  1.25   1.77 \n#> 3 gsadf 11.0   1.65   1.93   2.60\n\n# Summary, diagnostics and datestamp (wild bootstrap critical values)\n\nwb <- radf_wb_cv(sim_data)\n\nsummary(rsim_data, cv = wb)\n#> \n#> \u2500\u2500 Summary (minw = 19, lag = 0) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Wild Bootstrap (nboot = 500) \u2500\u2500\n#> \n#> psy1 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`   `99`\n#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>\n#> 1 adf   -2.46 -0.596 -0.362 0.0523\n#> 2 sadf   1.95  1.51   1.97  2.87  \n#> 3 gsadf  5.19  2.80   3.34  4.35  \n#> \n#> psy2 :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`   `99`\n#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>\n#> 1 adf   -2.86 -0.629 -0.530 -0.251\n#> 2 sadf   7.88  3.07   3.88   5.59 \n#> 3 gsadf  7.88  4.00   4.68   5.98 \n#> \n#> evans :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`    `99`\n#>   <fct> <dbl>  <dbl>  <dbl>   <dbl>\n#> 1 adf   -5.83 -0.668 -0.451 -0.0787\n#> 2 sadf   5.28  5.36   6.86  12.6   \n#> 3 gsadf  5.99  7.53   9.31  13.4   \n#> \n#> div :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`  `99`\n#>   <fct> <dbl>  <dbl>  <dbl> <dbl>\n#> 1 adf   -1.95 -0.548 -0.121 0.615\n#> 2 sadf   1.11  0.986  1.19  1.69 \n#> 3 gsadf  1.34  1.67   2.07  2.77 \n#> \n#> blan :\n#> # A tibble: 3 \u00d7 5\n#>   stat  tstat   `90`   `95`   `99`\n#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>\n#> 1 adf   -5.15 -0.223 0.0861  0.479\n#> 2 sadf   3.93  3.07  4.23    6.02 \n#> 3 gsadf 11.0   6.66  7.84   12.2\n\n# summary() reports the same numbers autoplot() draws\nautoplot(rsim_data, cv = wb)"
   },
   {
    "img": "/reference-figs/summary.radf_obj/unnamed-chunk-1-1.svg"

@@ -12,26 +12,27 @@ tbl <- rbind(
   read.csv(file.path(dir, "speed-r.csv")),
   read.csv(file.path(dir, "speed-py.csv"))
 )
-# Slowest (top of legend) to fastest (bottom), ranked by the n = 1000 time.
-at_max <- tbl[tbl$n == max(tbl$n), ]
-tbl$software <- factor(tbl$software, levels = at_max$software[order(-at_max$time_ms)])
+# The two implementations in the colours of the exuber website (R in ink,
+# Python in teal), each labelled at its right end instead of in a legend.
+ends <- tbl[tbl$n == max(tbl$n), ]
 
-p <- ggplot(tbl, aes(n, time_ms, colour = software, linetype = software)) +
-  geom_line() +
-  geom_point() +
-  scale_x_continuous(breaks = seq(100, 1000, 100)) +
+p <- ggplot(tbl, aes(n, time_ms, colour = software)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.6) +
+  geom_text(data = ends, aes(label = software), hjust = 0, nudge_x = 18, size = 3.8) +
+  scale_colour_manual(values = c("#16181b", "#2f6468"), guide = "none") +
+  scale_x_continuous(breaks = seq(100, 1000, 100), expand = expansion(mult = c(0.02, 0.3))) +
   scale_y_log10(labels = scales::label_comma()) +
-  labs(x = "Sample size", y = "Milliseconds (log scale)", colour = NULL, linetype = NULL) +
-  theme_bw() +
+  labs(x = "Sample size", y = "Milliseconds (log scale)") +
+  theme_minimal(base_size = 13) +
   theme(
-    legend.position = "inside",
-    legend.position.inside = c(0.09, 0.86),
-    legend.justification = c(0, 1),
-    legend.background = element_rect(fill = scales::alpha("white", 0.8), color = "grey80"),
-    legend.key.width = unit(1.4, "lines")
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "#e8e5dd"),
+    axis.text = element_text(colour = "#555a62"),
+    axis.title = element_text(colour = "#555a62")
   )
 
 out <- file.path(dir, "speed-r-vs-python.png")
-ggsave(out, p, width = 8, height = 5.5, dpi = 120)
+ggsave(out, p, width = 8, height = 5.5, dpi = 120, bg = "white")
 cat("written:", out, "\n")
 print(reshape(tbl, idvar = "n", timevar = "software", direction = "wide"), digits = 4)

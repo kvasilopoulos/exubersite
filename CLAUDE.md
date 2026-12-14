@@ -103,7 +103,8 @@ hashes the exuber sources (`R/`, `src/`, `inst/`, `data/`, `DESCRIPTION`,
 `NAMESPACE`). `sync_all.py` reinstalls exuber into `.rlib` only when that hash
 changes (without help pages or byte code, compiling in parallel), and reruns
 `home_chart.R` only when the hash or the script changes. `sync_guide.py` knits
-only the vignettes whose text, Python companion or package hash changed, up to
+only the vignettes whose text, Python companion, `run_guide_python.py` or
+package hash changed, up to
 eight at a time, and takes the rest from `.cache/guide`. `sync_examples.py`
 reruns only the topics whose example code or package hash changed, in up to
 eight R sessions that each load exuber once and take topics from one queue,

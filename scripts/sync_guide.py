@@ -138,6 +138,7 @@ def knitted(v: str, tmp: Path, pkg: str, stored: dict[str, str]) -> tuple[str, d
         companion.read_text(encoding="utf-8") if companion.exists() else "",
         PYEXUBER,
         inspect.getsource(knit),
+        (WEB / "scripts" / "run_guide_python.py").read_text(encoding="utf-8"),
     )
     md, py, figs = CACHED / f"{v}.md", CACHED / f"{v}.json", CACHED / "figs"
     if stored.get(v) == d and md.exists() and py.exists():

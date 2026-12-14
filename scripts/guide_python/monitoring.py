@@ -18,4 +18,4 @@ kuro = exuber.monitor(y, r_star=0.5, boundary="kurozumi")
 
 # %% static-siblings
 print(exuber.lbi_test(y))
-exuber.quantile_test(y, tau=0.5)
+exuber.quantile_test(y, tau=0.5, seed=1)

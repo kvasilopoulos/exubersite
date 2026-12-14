@@ -108,19 +108,19 @@ lbi_test(y)
 #> 
 #>    series   stat   crit  detected
 #>   series1  6.502  1.645      TRUE
-quantile_test(y, tau = 0.5)
+quantile_test(y, tau = 0.5, seed = 1)
 #> 
 #> ── quantile_test (n = 200, sig_lvl = 95%) ──────────────────────────────────────
 #> 
 #>    series  tau  tstat    crit  delta  detected
-#>   series1  0.5  20.25  0.5041   0.64      TRUE
+#>   series1  0.5  20.25  0.4884   0.64      TRUE
 ```
 
 ``` python
 print(exuber.lbi_test(y))
-exuber.quantile_test(y, tau=0.5)
+exuber.quantile_test(y, tau=0.5, seed=1)
 #> LbiTestResult(stat=array([-6.1671]), crit=1.6448536269514715, detected=array([False]), n=200, sig_lvl=95, series_names=None)
-#> QuantileTestResult(tstat=array([6.856]), tau=array([0.5]), delta=array([0.7909]), crit=array([0.3013]), detected=array([ True]), n=200, sig_lvl=95, iter=1000, series_names=None)
+#> QuantileTestResult(tstat=array([6.856]), tau=array([0.5]), delta=array([0.7909]), crit=array([0.3367]), detected=array([ True]), n=200, sig_lvl=95, iter=1000, series_names=None)
 ```
 
 </div>

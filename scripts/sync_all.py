@@ -9,6 +9,9 @@
    --skip-examples, since it is slow).
 5. home_chart.R: the home page chart data.
 
+Steps 2 to 5 skip what has not changed since the last run (sync_cache.py).
+Delete website/.cache to force a full run.
+
 Rscript is found on PATH. Set RSCRIPT to override it, for example on a
 machine where the bash wrapper hides the real executable.
 
@@ -19,6 +22,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import sync_cache
 
 WEB = Path(__file__).resolve().parent.parent
 PKG = WEB.parent / "exuber"
@@ -54,16 +59,39 @@ def main() -> None:
     run([sys.executable, "scripts/sync_content.py"])
 
     RLIB.mkdir(exist_ok=True)
-    rcmd = r_home_bin(rs) / ("Rcmd.exe" if os.name == "nt" else "R")
-    # Rcmd.exe takes INSTALL directly. A "CMD" word makes it open a cmd prompt.
-    run([str(rcmd), "INSTALL", "--no-test-load", f"--library={RLIB}", str(PKG)])
-    if not (RLIB / "exuber").is_dir():
-        raise SystemExit(f"install did not produce {RLIB / 'exuber'}; stopping before the guide")
+    # Reinstall only when the package sources changed since the last install.
+    stamp = RLIB / "exuber.hash"
+    pkg = sync_cache.pkg_hash()
+    if (RLIB / "exuber").is_dir() and stamp.exists() and stamp.read_text() == pkg:
+        print("install: exuber sources unchanged, keeping the installed copy", flush=True)
+    else:
+        rcmd = r_home_bin(rs) / ("Rcmd.exe" if os.name == "nt" else "R")
+        # Rcmd.exe takes INSTALL directly. A "CMD" word makes it open a cmd prompt.
+        # The sync needs neither help pages nor byte code, and make compiles
+        # the C++ files side by side. Object files left in exuber/src from an
+        # earlier build are reused when their sources have not changed.
+        jobs = str(max(1, (os.cpu_count() or 2) - 2))
+        run(
+            [str(rcmd), "INSTALL", "--no-test-load", "--no-docs", "--no-byte-compile",
+             "--no-multiarch", f"--library={RLIB}", str(PKG)],
+            env={**os.environ, "MAKEFLAGS": f"-j{jobs}"},
+        )
+        if not (RLIB / "exuber").is_dir():
+            raise SystemExit(f"install did not produce {RLIB / 'exuber'}; stopping before the guide")
+        stamp.write_text(pkg)
 
+    # One after the other: each already runs in parallel inside, and running
+    # both at once only made them compete for the cores (322 s against about
+    # 220 s on 16 cores, 2026-12-14).
     run([sys.executable, "scripts/sync_guide.py"], env=env)
     if not skip_examples:
         run([sys.executable, "scripts/sync_examples.py"], env=env)
-    run([rs, "scripts/home_chart.R"], env=env)
+    home = sync_cache.digest(pkg, (WEB / "scripts" / "home_chart.R").read_text(encoding="utf-8"))
+    if sync_cache.load("home").get("chart") == home and (WEB / "src/data/home-chart.json").exists():
+        print("home    : unchanged", flush=True)
+    else:
+        run([rs, "scripts/home_chart.R"], env=env)
+        sync_cache.save("home", {"chart": home})
     print("sync_all: done", flush=True)
 
 

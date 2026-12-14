@@ -11,15 +11,25 @@ released pyexuber (PYEXUBER below) in a throwaway uv environment, so their
 output is real too, and the pair is shown as R / Python tabs
 (src/components/LangTabs.astro). Chunks without a twin stay R only.
 
+The vignettes are knitted in parallel. A vignette whose text, Python
+companion and package sources are unchanged since the last run is not knitted
+again: its output and figures come from website/.cache/guide (see
+sync_cache.py).
+
     python scripts/sync_guide.py
 """
+import inspect
 import json
+import shutil
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import sync_cache
 
 WEB = Path(__file__).resolve().parent.parent
 VIGNETTES = WEB.parent / "exuber" / "vignettes"
@@ -113,6 +123,41 @@ def clean(text: str, vignette: str, py: dict[str, str]) -> tuple[str, str]:
 
 
 PAGE_TITLE = {p[0]: p[1] for p in PAGES}
+CACHED = sync_cache.CACHE / "guide"
+
+
+def knitted(v: str, tmp: Path, pkg: str, stored: dict[str, str]) -> tuple[str, dict[str, str], str]:
+    """The knitted markdown and Python output of one vignette, and its digest.
+
+    Its figures end up in tmp/figs, from the cache when the digest is unchanged.
+    """
+    companion = PYTHON / f"{v}.py"
+    d = sync_cache.digest(
+        pkg,
+        (VIGNETTES / f"{v}.Rmd").read_text(encoding="utf-8"),
+        companion.read_text(encoding="utf-8") if companion.exists() else "",
+        PYEXUBER,
+        inspect.getsource(knit),
+    )
+    md, py, figs = CACHED / f"{v}.md", CACHED / f"{v}.json", CACHED / "figs"
+    if stored.get(v) == d and md.exists() and py.exists():
+        for f in figs.glob(f"{v}-*"):
+            shutil.copy(f, tmp / "figs" / f.name)
+        return md.read_text(encoding="utf-8"), json.loads(py.read_text(encoding="utf-8")), d
+    text, out = knit(v, tmp), run_python(v)
+    # knitr keeps going after an error (error = TRUE), so a chunk that calls a
+    # missing function still writes "#> Error". Stop here, before the cache
+    # keeps it, rather than publish it.
+    if re.search(r"^#> Error", text, re.M):
+        raise SystemExit(f"{v}: an R chunk failed. Is the dev exuber in R_LIBS?")
+    figs.mkdir(parents=True, exist_ok=True)
+    for f in figs.glob(f"{v}-*"):
+        f.unlink()
+    for f in (tmp / "figs").glob(f"{v}-*"):
+        shutil.copy(f, figs / f.name)
+    md.write_text(text, encoding="utf-8")
+    py.write_text(json.dumps(out), encoding="utf-8")
+    return text, out, d
 
 
 def main() -> None:
@@ -121,15 +166,17 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         (tmp / "figs").mkdir()
+        pkg, stored = sync_cache.pkg_hash(), sync_cache.load("guide")
+        names = [v for p in PAGES for v in p[6]]
+        # ponytail: parallel knits share exubercrit's disk cache of critical
+        # values. Fine once it holds every (n, lag) the vignettes use; run
+        # with max_workers=1 if a fresh machine shows a corrupt cache file.
+        with ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) - 2))) as pool:
+            done = dict(zip(names, pool.map(lambda v: knitted(v, tmp, pkg, stored), names)))
         for slug, title, blurb, group, order, family, vigs in PAGES:
             parts = []
             for v in vigs:
-                vt, body = clean(knit(v, tmp), v, run_python(v))
-                # knitr keeps going after an error (error = TRUE), so a chunk
-                # that calls a missing function still writes "#> Error". Stop
-                # here rather than publish it.
-                if re.search(r"^#> Error", body, re.M):
-                    raise SystemExit(f"{v}: an R chunk failed. Is the dev exuber in R_LIBS?")
+                vt, body = clean(done[v][0], v, done[v][1])
                 if len(vigs) > 1:
                     body = re.sub(r"^(#{2,5}) ", lambda m: "#" * (len(m.group(1)) + 1) + " ", body, flags=re.M)
                     body = f"## {vt}\n\n{body}"
@@ -144,12 +191,13 @@ def main() -> None:
         # Figures are named <vignette>-<label>-<n>.svg. Drop the ones this run
         # did not make, so a renamed or removed chunk leaves no stale file.
         for old in FIGS.glob("*"):
-            knitted = [v for v in SLUG_OF if v != "exuber"]
-            if old.name not in made and any(old.name.startswith(f"{v}-") for v in knitted):
+            ours = [v for v in SLUG_OF if v != "exuber"]
+            if old.name not in made and any(old.name.startswith(f"{v}-") for v in ours):
                 old.unlink()
         for f in (tmp / "figs").glob("*"):
             if f.suffix in (".svg", ".png"):
                 (FIGS / f.name).write_bytes(f.read_bytes())
+    sync_cache.save("guide", {v: done[v][2] for v in names})
 
 
 if __name__ == "__main__":

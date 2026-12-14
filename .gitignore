@@ -12,3 +12,6 @@ dist/
 
 # Library holding the working-tree exuber for the guide sync
 .rlib/
+# Digests and cached output that let the syncs skip unchanged work (sync_cache.py)
+.cache/
+__pycache__/

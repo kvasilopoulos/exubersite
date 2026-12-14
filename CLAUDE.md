@@ -8,7 +8,7 @@ at [exuber.kvasilopoulos.com](https://exuber.kvasilopoulos.com/).
 
 ```sh
 npm run dev           # local dev server
-npm run build         # production build
+npm run build         # production build, then the link check
 npm run preview       # serve the build locally
 npm run check:links   # scripts/check-links.mjs
 npm run sync          # scripts/sync_content.py, see below
@@ -95,6 +95,20 @@ their results print like R's `summary()` and `datestamp()` (header line, one
 table per series). The values and the 0-based positions are unchanged. Drop
 the wrappers if pyexuber gains print methods of its own.
 
+The syncs skip work whose inputs have not changed. `scripts/sync_cache.py`
+hashes the exuber sources (`R/`, `src/`, `inst/`, `data/`, `DESCRIPTION`,
+`NAMESPACE`). `sync_all.py` reinstalls exuber into `.rlib` only when that hash
+changes (without help pages or byte code, compiling in parallel), and reruns
+`home_chart.R` only when the hash or the script changes. `sync_guide.py` knits
+only the vignettes whose text, Python companion or package hash changed, up to
+eight at a time, and takes the rest from `.cache/guide`. `sync_examples.py`
+reruns only the topics whose example code or package hash changed, in up to
+eight R sessions that each load exuber once and take topics from one queue,
+slowest first by the last run's times. The guide and the examples run one
+after the other, because each is already parallel inside.
+`.cache/` is git-ignored. Delete it to force a full run, for example after an
+upgrade of R or of a package the vignettes use, which the hash does not see.
+
 The reader's language choice is site-wide: `src/lang.ts` stores it, and both
 `CodeTabs.astro` (Detect) and `LangTabs.astro` (the guide pairs) follow it, so
 picking Python anywhere switches every page. On Windows, `subprocess` cannot
@@ -129,14 +143,15 @@ Edit the source, which is `docs/*.md` or the roxygen comments in
 `exuber/R/*.R`. Never edit `src/content/replication/*.md` or
 `src/data/reference.json` directly. After a source change, re-run
 `npm run sync` (it needs PyYAML: `pip install pyyaml`), then
-`npm run build && npm run check:links`. The source lives outside this repo, so
+`npm run build`, which ends with the link check. The source lives outside this repo, so
 this is a manual step and not part of CI. Nothing updates the vendored copy
 automatically.
 
 ## Deploy mechanism
 
 Cloudflare Workers Builds builds (`npm run build`) and deploys (`npx wrangler deploy`, serving `dist/`, see `wrangler.jsonc`) on every push to `main`. There is no separate deploy step and no staging gate, so pushing to
-`main` ships to production immediately. Confirm before pushing, and prefer a
+`main` ships to production immediately. The build ends with the link check,
+so a broken internal link fails the build and the live site stays as it was. Confirm before pushing, and prefer a
 branch and pull request if the change needs review first.
 
 ## Writing style (all user-facing text)

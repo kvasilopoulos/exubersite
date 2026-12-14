@@ -125,6 +125,11 @@ def main() -> None:
             parts = []
             for v in vigs:
                 vt, body = clean(knit(v, tmp), v, run_python(v))
+                # knitr keeps going after an error (error = TRUE), so a chunk
+                # that calls a missing function still writes "#> Error". Stop
+                # here rather than publish it.
+                if re.search(r"^#> Error", body, re.M):
+                    raise SystemExit(f"{v}: an R chunk failed. Is the dev exuber in R_LIBS?")
                 if len(vigs) > 1:
                     body = re.sub(r"^(#{2,5}) ", lambda m: "#" * (len(m.group(1)) + 1) + " ", body, flags=re.M)
                     body = f"## {vt}\n\n{body}"
@@ -135,10 +140,16 @@ def main() -> None:
             )
             (OUT / f"{slug}.md").write_text(front + "\n\n".join(parts) + "\n", encoding="utf-8")
             print(f"guide   : {slug} <- {', '.join(vigs)}")
-        for f in (tmp / "figs").glob("*.svg"):
-            (FIGS / f.name).write_bytes(f.read_bytes())
-        for f in (tmp / "figs").glob("*.png"):
-            (FIGS / f.name).write_bytes(f.read_bytes())
+        made = {f.name for f in (tmp / "figs").glob("*")}
+        # Figures are named <vignette>-<label>-<n>.svg. Drop the ones this run
+        # did not make, so a renamed or removed chunk leaves no stale file.
+        for old in FIGS.glob("*"):
+            knitted = [v for v in SLUG_OF if v != "exuber"]
+            if old.name not in made and any(old.name.startswith(f"{v}-") for v in knitted):
+                old.unlink()
+        for f in (tmp / "figs").glob("*"):
+            if f.suffix in (".svg", ".png"):
+                (FIGS / f.name).write_bytes(f.read_bytes())
 
 
 if __name__ == "__main__":

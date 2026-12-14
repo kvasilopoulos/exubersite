@@ -84,8 +84,11 @@ cell `# %% <chunk label>`. The sync runs each companion with
 `sync_guide.py`, in a throwaway `uv run --with` environment), so the Python
 output is real too, and it fails on a cell whose label matches no chunk. Leave
 a chunk R only when Python cannot run it: plotting (pyexuber has no
-`autoplot()`), R's bundled `sim_data`, unseeded `rnorm()` draws, or a function
+`autoplot()`), `exuber_functions()` (no Python twin), or a function
 that changed after the pinned release (`radf_recovery()` until pyexuber 0.2).
+R's bundled `sim_data` and unseeded `rnorm()` draws are no reason to skip a
+chunk: simulate the series in the companion with `exuber.sim` or numpy, and
+pick a seed whose output tells the story the vignette's prose tells.
 Python seeds numpy, so the same seed gives a different series from R. Seed
 every random call in a companion, including `e = sim_vol_break(..., seed=)`,
 which R covers through `sim_psy1(seed =)` and Python does not. Bump

@@ -81,8 +81,8 @@ def main() -> None:
         stamp.write_text(pkg)
 
     # One after the other: each already runs in parallel inside, and running
-    # both at once only made them compete for the cores (322 s against about
-    # 220 s on 16 cores, 2026-12-14).
+    # both at once only made them compete for the cores (322 s against
+    # 259 s on 16 cores, 2026-12-14).
     run([sys.executable, "scripts/sync_guide.py"], env=env)
     if not skip_examples:
         run([sys.executable, "scripts/sync_examples.py"], env=env)

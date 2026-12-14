@@ -13,7 +13,9 @@ library(exuber)
 
 ``` python
 import exuber
+import numpy as np
 from exuber.sim import sim_innov, sim_psy1
+from exuber.ssu_test import ssu_test
 ```
 
 </div>
@@ -45,7 +47,11 @@ lbi_test(y)
 ``` python
 y = sim_psy1(n=60, te=1, tf=60, c=0.03, alpha=0, seed=1)  # fixed rho = 1.03 throughout
 exuber.lbi_test(y)
-#> LbiTestResult(stat=array([5.8564]), crit=1.6448536269514715, detected=array([ True]), n=60, sig_lvl=95, series_names=None)
+#>
+#> ── lbi_test (n = 60, sig_lvl = 95%) ────────────────────────────────────────────
+#>
+#>    series   stat   crit  detected
+#>   series1  5.856  1.645      TRUE
 ```
 
 </div>
@@ -54,10 +60,22 @@ exuber.lbi_test(y)
 
 `ssu_test()` is designed for a root that varies stochastically over time. The `coef_noise` and `coef_a` arguments of `sim_psy1()` generate this alternative, with `rho_t = 1 + c/n + coef_a * u_t / sqrt(n)`, so the root is random and not fixed:
 
+<div class="lang-tabs">
+
 ``` r
 y <- sim_psy1(n = 150, te = 75, tf = 150, c = 3, alpha = 1, seed = 2001,
               coef_noise = rnorm(149), coef_a = 4)
 ```
+
+``` python
+rng = np.random.default_rng(2002)  # numpy's draws differ from R's; seed 2002 gives a draw like R's
+y = sim_psy1(n=150, te=75, tf=150, c=3, alpha=1, seed=2002,
+             coef_noise=rng.standard_normal(149), coef_a=4)
+```
+
+</div>
+
+<div class="lang-tabs">
 
 ``` r
 ssu_test(y, sig_lvl = 95)
@@ -73,6 +91,20 @@ lbi_test(y)
 #>    series    stat   crit  detected
 #>   series1  0.3121  1.645     FALSE
 ```
+
+``` python
+ssu = ssu_test(y, sig_lvl=95)
+print(f"SSU: stat = {ssu.sadf[0]:.2f}, crit = {ssu.crit}, detected = {ssu.detected[0]}")
+exuber.lbi_test(y)
+#> SSU: stat = 4.22, crit = 3.3, detected = True
+#>
+#> ── lbi_test (n = 150, sig_lvl = 95%) ───────────────────────────────────────────
+#>
+#>    series     stat   crit  detected
+#>   series1  -0.6184  1.645     FALSE
+```
+
+</div>
 
 On this draw `ssu_test()` detects the bubble and `lbi_test()`, which is built for a fixed root, does not. This is not a defect of `lbi_test()`. Each test is the (locally) most powerful one against its own alternative, and neither dominates the other everywhere, which is why both exist.
 

@@ -38,6 +38,35 @@ def rule(left: str, right: str = "") -> str:
     return f"── {left} {fill} {right} ──" if right else f"── {left} {'─' * (76 - len(left))}"
 
 
+def r_num(values, digits: int = 4) -> list[str]:
+    """A numeric column as R's print.data.frame formats it: the fewest decimals
+    that show every value to `digits` significant digits."""
+    # ponytail: no scientific notation; add it when a printed value needs one
+    shown = [f"{v:.{digits}g}" for v in values]
+    dec = max(len(s.partition(".")[2]) for s in shown)
+    return [f"{v:.{dec}f}" for v in values]
+
+
+def r_table(cols: dict[str, list[str]]) -> str:
+    """Formatted columns laid out as R prints a data.frame with row.names = FALSE
+    and print.gap = 2: every column right-aligned under its name."""
+    widths = [max(len(k), *map(len, v)) for k, v in cols.items()]
+    rows = [list(cols), *zip(*cols.values())]
+    return "\n".join("".join("  " + c.rjust(w) for c, w in zip(row, widths)) for row in rows)
+
+
+def lbi_test_repr(x) -> str:
+    """exuber's print.lbi_test_obj(): a header line, then one row per series."""
+    names = x.series_names or [f"series{i + 1}" for i in range(len(x.stat))]
+    table = r_table({
+        "series": names,
+        "stat": r_num(x.stat),
+        "crit": r_num([x.crit] * len(names)),
+        "detected": ["TRUE" if d else "FALSE" for d in x.detected],
+    })
+    return "\n".join(["", rule(f"lbi_test (n = {x.n}, sig_lvl = {x.sig_lvl:g}%)"), "", table])
+
+
 class RPrint(dict):
     """A summary() or datestamp() result that prints like exuber's R print method."""
 
@@ -90,6 +119,10 @@ def r_style(exuber) -> None:
         lambda cv, min_duration, **_: rule(f"Datestamp (min_duration = {min_duration})", cv.method if cv else ""),
         episodes,
     )
+    # lbi_test() still returns its LbiTestResult; only the printout changes.
+    from exuber.lbi_test import LbiTestResult
+
+    LbiTestResult.__repr__ = lbi_test_repr
 
 
 def cells(text: str) -> list[tuple[str, str]]:

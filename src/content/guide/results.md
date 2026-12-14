@@ -18,6 +18,7 @@ from exuber.radf_sbz import radf_sbz, radf_sbz_cv
 from exuber.radf_sign import radf_sign, radf_sign_cv
 from exuber.radf_tt import radf_tt, radf_tt_cv
 from exuber.sim import sim_psy1, sim_vol_break
+from exuber.ssu_test import ssu_test
 ```
 
 </div>
@@ -351,6 +352,8 @@ The remaining 15 or so functions return their own class, with their own `print()
 
 `rootstamp()` needs one remark. The function reference lists it under Analysis, right after `datestamp()`, because that is its position in the sequence of steps (detect, date, measure the growth rate). That is a position in the workflow and not an S3-support tier. It has its own class with its own `print()` and `autoplot()` methods, like everything else in this section. See [the root inference page](/guide/root-inference).
 
+<div class="lang-tabs">
+
 ``` r
 dating_hls(sim_data$psy1, trim = 0.05)
 #> 
@@ -367,6 +370,18 @@ ssu_test(sim_data$psy1, sig_lvl = 95)
 #>   series1  4.356      TRUE
 autoplot(dating_hls(sim_data$psy1, trim = 0.05))
 ```
+
+``` python
+psy1 = sim_psy1(100, seed=1)  # pyexuber has no sim_data; simulate the series
+print(exuber.dating_hls(psy1, trim=0.05))
+
+ssu = ssu_test(psy1, sig_lvl=95)
+print(f"SSU: stat = {ssu.sadf[0]:.2f}, crit = {ssu.crit}, detected = {ssu.detected[0]}")
+#> DatingHlsResult(model=array([4]), origination=array([39.]), collapse=array([55.]), recovery=array([60.]), bic=array([[     inf, 530.2201, 414.1325, 378.8481]]), series_names=['series1'], trim=0.05, n=100)
+#> SSU: stat = 7.98, crit = 3.3, detected = True
+```
+
+</div>
 
 ![plot of chunk standalone](/guide-figs/naming-and-analysis-standalone-1.svg)
 

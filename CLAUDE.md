@@ -95,8 +95,12 @@ which R covers through `sim_psy1(seed =)` and Python does not. Bump
 `PYEXUBER` after a pyexuber release and re-sync.
 `run_guide_python.py` wraps `exuber.summary()` and `exuber.datestamp()` so
 their results print like R's `summary()` and `datestamp()` (header line, one
-table per series). The values and the 0-based positions are unchanged. Drop
-the wrappers if pyexuber gains print methods of its own.
+table per series). The values and the 0-based positions are unchanged. It also
+gives `LbiTestResult` a `__repr__` in the layout of R's `print.lbi_test_obj()`,
+so `exuber.lbi_test(y)` still returns its dataclass and prints the R table
+(`r_table()` and `r_num()` copy `print.data.frame()`'s alignment and
+significant digits). Drop the wrappers if pyexuber gains print methods of its
+own.
 
 The syncs skip work whose inputs have not changed. `scripts/sync_cache.py`
 hashes the exuber sources (`R/`, `src/`, `inst/`, `data/`, `DESCRIPTION`,

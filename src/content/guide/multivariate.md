@@ -13,7 +13,7 @@ library(exuber)
 
 ``` python
 import exuber
-from exuber.sim import sim_coexplosive
+from exuber.sim import sim_coexplosive, sim_psy1, sim_psy2
 ```
 
 </div>
@@ -56,6 +56,8 @@ res
 
 For contrast, `sim_data$psy1` and `sim_data$psy2` are simulated independently, so by construction they share no bubble process:
 
+<div class="lang-tabs">
+
 ``` r
 cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1)
 #> 
@@ -64,6 +66,14 @@ cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1)
 #> S = 1.533, cv(95%) = 0.2998, p-value = 0
 #> Co-explosivity rejected at the 5% level.
 ```
+
+``` python
+psy1, psy2 = sim_psy1(100, seed=1), sim_psy2(100, seed=2)  # pyexuber has no sim_data; simulate the pair
+exuber.cobubble_test(psy1, psy2, nboot=199, seed=1)
+#> CobubbleTestResult(S=1.63141506533262, lag=-1, cv=0.2886661266581067, p_value=0.0, reject=True, sig_lvl=95, nboot=199)
+```
+
+</div>
 
 Here `S` clearly exceeds its wild-bootstrap critical value, which is robust to heteroskedasticity, and co-explosivity is rejected, as it should be.
 
@@ -102,6 +112,8 @@ autoplot(cr)
 
 For contrast, the two independent `sim_data` series give a coefficient path that stays far below one:
 
+<div class="lang-tabs">
+
 ``` r
 cr_null <- contagion_reg(sim_data$psy1, sim_data$psy2, d = 0)
 range(cr_null$delta2)
@@ -109,6 +121,16 @@ range(cr_null$delta2)
 range(cr$delta2)
 #> [1] 0.9476613 0.9652861
 ```
+
+``` python
+cr_null = exuber.contagion_reg(psy1, psy2, d=0)
+print(f"[{cr_null.delta2.min():.3f}, {cr_null.delta2.max():.3f}]")
+print(f"[{cr.delta2.min():.3f}, {cr.delta2.max():.3f}]")
+#> [-0.050, 0.305]
+#> [0.774, 0.847]
+```
+
+</div>
 
 ## Which to reach for
 

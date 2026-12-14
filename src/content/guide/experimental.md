@@ -5,9 +5,19 @@ group: "Beyond PSY"
 order: 4
 family: "dating-and-root-inference"
 ---
+<div class="lang-tabs">
+
 ``` r
 library(exuber)
 ```
+
+``` python
+import exuber
+import pandas as pd
+from exuber.sim import sim_blan, sim_div, sim_evans, sim_psy1, sim_psy2
+```
+
+</div>
 
 ## What "experimental" means here
 
@@ -37,6 +47,8 @@ The estimate `f_c` (crisis onset, 57) falls just before the true collapse start 
 
 This option implements Sarkar & Wells (2026), published in *Frontiers of Mathematical Finance*. The asymptotic theory the paper relies on is in a companion paper that is still an arXiv preprint and has not been peer reviewed. Every other method in the package rests on peer-reviewed theory, so the evidence behind this one is weaker. Its statistic is the `badf` sequence that `radf()` already computes, compared against two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. It is an option of `datestamp()` and not a separate function.
 
+<div class="lang-tabs">
+
 ``` r
 res <- radf(sim_data, lag = 0)
 datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
@@ -53,6 +65,28 @@ datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
 #>   Start Peak End Duration   Signal Ongoing
 #> 1    23   23  24        1 positive   FALSE
 ```
+
+``` python
+# pyexuber has no sim_data; build the same five series
+sim_data = pd.DataFrame({
+    "psy1": sim_psy1(100, seed=1), "psy2": sim_psy2(100, seed=2), "evans": sim_evans(100, seed=3),
+    "div": sim_div(100, seed=4), "blan": sim_blan(100, seed=5),
+})
+res = exuber.radf(sim_data, lag=0)
+exuber.datestamp(res, option="svadf", min_duration=exuber.psy_ds(len(sim_data)))
+#>
+#> ── Datestamp (min_duration = 5) ────────────────────────────────────────────────
+#>
+#> psy1 :
+#>    Start  Peak  End  Duration  Ongoing
+#> 1     49    54   55         6    False
+#>
+#> psy2 :
+#>    Start  Peak  End  Duration  Ongoing
+#> 1     23    38   40        17    False
+```
+
+</div>
 
 `psy1` and `psy2` receive clear origination and collapse dates, while `evans`, `div` and `blan` never cross the threshold in this panel.
 

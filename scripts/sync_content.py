@@ -51,6 +51,7 @@ PAGES = [
     ("alternative-paradigms", "Non-ADF-family approaches, principally the quantile-based global test and its recursive monitoring extension."),
     ("simulation-dgps", "Data-generating processes for the axes the original sim_*() functions do not cover."),
     ("speed", "Computation time of radf() across software, and of the R and Python implementations of exuber on the same grid."),
+    ("parity", "Which method is implemented in exubercore, exuber and pyexuber, and which are deferred or out of scope, one row per method."),
     ("references", "Full bibliography behind the replication record, organised by methodological family."),
 ]
 PUBLISHED = {slug for slug, _ in PAGES}

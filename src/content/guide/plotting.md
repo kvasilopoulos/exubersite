@@ -58,12 +58,11 @@ autoplot(est, cv, nonrejected = TRUE)
 ![plot of chunk autoplot-options](/guide-figs/plotting-autoplot-options-1.svg)
 
 ``` r
-
 # A subset, by name or position; the SADF sequence instead of the BSADF one
 autoplot(est, cv, select_series = c("psy1", "evans"), option = "sadf")
 ```
 
-![plot of chunk autoplot-options](/guide-figs/plotting-autoplot-options-2.svg)
+![plot of chunk autoplot-subset](/guide-figs/plotting-autoplot-subset-1.svg)
 
 The shading of the explosive episodes is a `geom_rect()` layer. Inside each episode the statistic is also drawn in color wherever it is above the critical value. An explosive rise (a positive `Signal` in `datestamp()`) is red and an explosive fall is blue. The statistic is the same for a series and its mirror image, so the color is the only mark of the direction. The `shade_opt` argument and the `shade()` helper control both layers. `shade(highlight = FALSE)` keeps the bands and drops the colored statistic, and `shade_opt = NULL` removes both:
 
@@ -184,7 +183,7 @@ For a `radf()` result, `autoplot(est, cv, ...)` takes:
 | `labs` | `NULL` (default), a named list | Title, subtitle, caption and axis labels |
 | `...` | `facet_wrap()` arguments | For example `scales`, `ncol` or `labeller` |
 
-`shade()` itself takes `fill` (rises, red by default), `fill_negative` (falls, blue), `fill_ongoing` (episodes still running at the end of the sample), `opacity` and `highlight` (`FALSE` keeps the bands and drops the colored statistic).
+`shade()` itself takes `fill` (rises, red by default), `fill_negative` (falls, blue), `fill_ongoing` (episodes still running at the end of the sample), `opacity`, `highlight` (`FALSE` keeps the bands and drops the colored statistic), and `col` and `col_negative`, the colors of the statistic above the critical value, which follow `fill` and `fill_negative` unless you set them. `shade_exceedance()` takes `fill` and `opacity`. Its fill is solid by default, in the same red as the colored statistic.
 
 For a `datestamp()` result, `autoplot(ds, ...)` takes `trunc` and `labs` as above, and:
 

@@ -4098,7 +4098,7 @@
         "shade_exceedance"
       ],
       "title": "Plotting radf models",
-      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  display = c(\"statistic\", \"series\", \"both\"),\n  labs = NULL,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nshade(\n  fill = \"#c93a1b\",\n  fill_negative = \"#3b5b92\",\n  fill_ongoing = NULL,\n  opacity = 0.1,\n  highlight = TRUE,\n  ...\n)\n\nshade_exceedance(fill = \"#c93a1b\", opacity = 0.35, ...)",
+      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  display = c(\"statistic\", \"series\", \"both\"),\n  labs = NULL,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nshade(\n  fill = \"#c93a1b\",\n  fill_negative = \"#3b5b92\",\n  fill_ongoing = NULL,\n  opacity = 0.1,\n  highlight = TRUE,\n  col = fill,\n  col_negative = fill_negative,\n  ...\n)\n\nshade_exceedance(fill = \"#c93a1b\", opacity = 1, ...)",
       "description": [
         [
           {
@@ -4850,6 +4850,76 @@
             {
               "t": "text",
               "v": ", the series is also drawn in\nthat color over the whole episode."
+            }
+          ]
+        },
+        {
+          "name": "col",
+          "desc": [
+            {
+              "t": "text",
+              "v": "The color of the statistic above the critical value inside an\nepisode with a positive "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", and of the series over that episode.\nIt is the same red as "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "fill"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " unless you set it."
+            }
+          ]
+        },
+        {
+          "name": "col_negative",
+          "desc": [
+            {
+              "t": "text",
+              "v": "The same for an episode with a negative "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ".\nIt follows "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "fill_negative"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " unless you set it."
             }
           ]
         }

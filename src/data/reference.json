@@ -4098,7 +4098,7 @@
         "shade_exceedance"
       ],
       "title": "Plotting radf models",
-      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  display = c(\"statistic\", \"series\", \"both\"),\n  labs = NULL,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nshade(\n  fill = \"#c93a1b\",\n  fill_negative = \"#3b5b92\",\n  fill_ongoing = NULL,\n  opacity = 0.1,\n  highlight = TRUE,\n  col = fill,\n  col_negative = fill_negative,\n  ...\n)\n\nshade_exceedance(fill = \"#c93a1b\", opacity = 1, ...)",
+      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  display = c(\"statistic\", \"series\", \"both\"),\n  labs = NULL,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nshade(\n  fill = \"#c93a1b\",\n  fill_negative = \"#3b5b92\",\n  fill_ongoing = NULL,\n  opacity = 0.1,\n  highlight = TRUE,\n  col = fill,\n  col_negative = fill_negative,\n  ...\n)\n\nshade_exceedance(\n  fill = \"#c93a1b\",\n  fill_negative = \"#3b5b92\",\n  opacity = 0.8,\n  ...\n)",
       "description": [
         [
           {

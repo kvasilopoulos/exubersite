@@ -18,14 +18,14 @@ const install = [
     id: "python",
     label: "Python (pyexuber)",
     lang: "sh",
-    code: `pip install pyexuber            # radf(), critical values, datestamp()
-pip install "pyexuber[pandas]"  # adds summary() and the tidy() family
-pip install "pyexuber[plot]"    # adds autoplot(), with matplotlib and pandas
+    code: `pip install pyexuber
+pip install "pyexuber[pandas]"  # summary(), tidy()
+pip install "pyexuber[plot]"    # autoplot()
 # or, to build from source:
 git clone https://github.com/kvasilopoulos/pyexuber
 cd pyexuber
 uv sync --dev`,
-    note: "pyexuber is on PyPI with prebuilt wheels for Linux, macOS and Windows (Python 3.10 or later), so pip needs no compiler. A source build needs a C++17 compiler, CMake ≥ 3.16 and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The package is imported as exuber.",
+    note: "pyexuber is on PyPI with prebuilt wheels for Linux, macOS and Windows (Python 3.10 or later), so pip needs no compiler. The pandas extra adds summary() and the tidy() family, and the plot extra adds autoplot() with matplotlib and pandas. A source build needs a C++17 compiler, CMake ≥ 3.16 and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The package is imported as exuber.",
   },
   {
     id: "cpp",

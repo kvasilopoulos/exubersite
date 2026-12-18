@@ -11,20 +11,21 @@ const install = [
     id: "r",
     label: "R (exuber)",
     lang: "r",
-    code: `install.packages("exuber")                       # CRAN release
-devtools::install_github("kvasilopoulos/exuber") # development version`,
-    note: "The methods beyond the original PSY test (dating, volatility-robust tests, monitoring and multivariate methods) will reach CRAN with exuber 2.0.0. Until then they are in the development version.",
+    code: `install.packages("exuber")`,
+    note: "Every method on this site is in the CRAN release from exuber 2.0.0 on, including the dating estimators, the volatility-robust tests, monitoring and the multivariate methods. The default critical values are fetched over the network the first time a sample size and lag are used, and then cached on disk.",
   },
   {
     id: "python",
     label: "Python (pyexuber)",
     lang: "sh",
-    code: `pip install pyexuber
+    code: `pip install pyexuber            # radf(), critical values, datestamp()
+pip install "pyexuber[pandas]"  # adds summary() and the tidy() family
+pip install "pyexuber[plot]"    # adds autoplot(), with matplotlib and pandas
 # or, to build from source:
 git clone https://github.com/kvasilopoulos/pyexuber
 cd pyexuber
 uv sync --dev`,
-    note: "Version 0.1.0 is on PyPI with prebuilt wheels for Linux, macOS and Windows (Python 3.10 or later), so pip needs no compiler. A source build needs a C++17 compiler, CMake ≥ 3.16 and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The package is imported as exuber.",
+    note: "pyexuber is on PyPI with prebuilt wheels for Linux, macOS and Windows (Python 3.10 or later), so pip needs no compiler. A source build needs a C++17 compiler, CMake ≥ 3.16 and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The package is imported as exuber.",
   },
   {
     id: "cpp",

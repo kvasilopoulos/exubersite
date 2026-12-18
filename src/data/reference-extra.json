@@ -4,45 +4,228 @@
     "package": "pyexuber",
     "import": "import exuber",
     "repo": "https://github.com/kvasilopoulos/pyexuber",
-    "note": "Python bindings to exubercore. The Monte Carlo and wild-bootstrap critical values are ported. The sieve bootstrap (radf_sb_cv), the second wild-bootstrap variant (radf_wb_cv2) and the summary, tidy and diagnostics functions are not yet available.",
+    "note": "Python bindings to exubercore. The statistic is the C++ radf(). The critical values, dating, monitoring, the multivariate and alternative tests, simulation, summaries and plots are ported from the R package and checked against it. Each function returns a dataclass defined in its own submodule. summary() and the tidy() family need pandas (pyexuber[pandas]), and autoplot() needs matplotlib and pandas (pyexuber[plot]).",
     "groups": [
       {
         "title": "Test",
         "entries": [
-          { "name": "radf", "title": "Recursive univariate and panel Augmented Dickey-Fuller test" },
-          { "name": "RadfResult", "title": "Result object: adf, badf, sadf, gsadf, bsadf" },
-          { "name": "psy_minw", "title": "Default minimum window, (0.01 + 1.8/sqrt(n)) * n" },
-          { "name": "psy_ds", "title": "Minimum episode duration for datestamp()" }
+          {
+            "name": "radf",
+            "title": "Recursive univariate and panel Augmented Dickey-Fuller test"
+          },
+          {
+            "name": "psy_minw",
+            "title": "Default minimum window, (0.01 + 1.8/sqrt(n)) * n"
+          },
+          {
+            "name": "psy_ds",
+            "title": "Minimum episode duration for datestamp()"
+          }
         ]
       },
       {
         "title": "Critical values",
         "entries": [
-          { "name": "radf_mc_cv", "title": "Monte Carlo critical values" },
-          { "name": "radf_mc_distr", "title": "Monte Carlo distribution of the statistics" },
-          { "name": "radf_wb_cv", "title": "Wild bootstrap critical values (HLST 2016)" },
-          { "name": "radf_wb_distr", "title": "Wild bootstrap distribution of the statistics" },
-          { "name": "RadfCv", "title": "Critical-value container" },
-          { "name": "RadfDistr", "title": "Simulated-distribution container" }
+          {
+            "name": "radf_crit",
+            "title": "Precomputed Monte Carlo critical values from the shared store, cached on disk"
+          },
+          {
+            "name": "radf_mc_cv, radf_mc_distr",
+            "title": "Monte Carlo critical values and distribution"
+          },
+          {
+            "name": "radf_wb_cv, radf_wb_distr",
+            "title": "Wild bootstrap critical values and distribution (HLST 2016)"
+          },
+          {
+            "name": "radf_wb_ps_cv, radf_wb_ps_distr",
+            "title": "Phillips and Shi (2020) wild bootstrap, from a fitted null autoregression"
+          },
+          {
+            "name": "radf_sb_cv, radf_sb_distr",
+            "title": "Panel sieve bootstrap critical values and distribution"
+          }
+        ]
+      },
+      {
+        "title": "Volatility-robust tests (import from the submodule, for example from exuber.radf_tt import radf_tt)",
+        "entries": [
+          {
+            "name": "radf_tt, radf_tt_cv",
+            "title": "Time-transformed test under non-stationary volatility (Kurozumi, Skrobotov and Tsarev 2024)"
+          },
+          {
+            "name": "radf_sign, radf_sign_cv",
+            "title": "Sign-based test (Harvey, Leybourne and Zu 2020)"
+          },
+          {
+            "name": "radf_sign_dm, radf_sign_dm_cv",
+            "title": "Recursively demeaned sign-based test (Harvey, Leybourne and Zu 2020)"
+          },
+          {
+            "name": "radf_kp",
+            "title": "Kernel-purged test (Harvey, Leybourne, Taylor and Zu 2024)"
+          },
+          {
+            "name": "radf_sbz, radf_sbz_cv, radf_sbz_union",
+            "title": "Weighted least-squares supBZ test and its union of rejections (Harvey, Leybourne and Zu 2019)"
+          }
         ]
       },
       {
         "title": "Dating",
         "entries": [
-          { "name": "datestamp", "title": "Date-stamp periods of explosive behaviour" },
-          { "name": "Episode", "title": "A single start/end explosive episode" }
+          {
+            "name": "datestamp",
+            "title": "Start, peak, end and duration of each explosive episode"
+          },
+          {
+            "name": "dating_hls, dating_hlw",
+            "title": "SSR/BIC dating of one or several bubbles (Harvey, Leybourne and Sollis 2017; Harvey, Leybourne and Whitehouse 2020)"
+          },
+          {
+            "name": "dating_knp",
+            "title": "Bias-corrected dating (Kejriwal, Nguyen and Perron 2025)"
+          },
+          {
+            "name": "dating_pdc",
+            "title": "Dating by sequential sample splitting (Pang, Du and Chong 2021)"
+          },
+          {
+            "name": "radf_recovery, radf_recovery_cv",
+            "title": "Crisis origination and market recovery by reverse regression (Phillips and Shi 2014)"
+          },
+          {
+            "name": "rootstamp, rootstamp_episodes",
+            "title": "Confidence interval and doubling time for the root of an episode"
+          }
         ]
       },
       {
-        "title": "Simulation",
+        "title": "Monitoring",
         "entries": [
-          { "name": "sim_psy1", "title": "Single-bubble PSY data-generating process" },
-          { "name": "sim_psy2", "title": "Two-bubble PSY data-generating process" },
-          { "name": "sim_ps1", "title": "Phillips & Shi single-bubble process" },
-          { "name": "sim_ps2", "title": "Phillips & Shi two-bubble process" },
-          { "name": "sim_blan", "title": "Blanchard (1979) periodically collapsing bubble" },
-          { "name": "sim_evans", "title": "Evans (1991) periodically collapsing bubble" },
-          { "name": "sim_div", "title": "Dividend process without a bubble" }
+          {
+            "name": "monitor",
+            "title": "Real-time monitoring after a training window (Phillips and Shi 2020)"
+          },
+          {
+            "name": "monitor_cusum",
+            "title": "CUSUM monitoring (Homm and Breitung 2012)"
+          },
+          {
+            "name": "monitor_lbi",
+            "title": "Sequential locally best invariant monitoring (Breitung and Diegel 2025)"
+          },
+          {
+            "name": "monitor_quantile",
+            "title": "Quantile monitoring, QPWY and QPSY (Wu, Shi and Wu 2025)"
+          }
+        ]
+      },
+      {
+        "title": "Multivariate",
+        "entries": [
+          {
+            "name": "radf_common, radf_common_cv",
+            "title": "Common bubble by principal components (Chen, Phillips and Shi 2023)"
+          },
+          {
+            "name": "cobubble_test",
+            "title": "Co-explosive behaviour of two series (Evripidou, Harvey, Leybourne and Sollis 2022)"
+          },
+          {
+            "name": "contagion_reg",
+            "title": "Bubble contagion regression (Greenaway-McGrevy and Phillips 2016)"
+          }
+        ]
+      },
+      {
+        "title": "Alternative tests",
+        "entries": [
+          {
+            "name": "lbi_test",
+            "title": "Locally best invariant test (Breitung and Diegel 2025)"
+          },
+          {
+            "name": "quantile_test",
+            "title": "Quantile-regression global test (Wu, Shi and Wu 2025)"
+          },
+          {
+            "name": "ssu_test",
+            "title": "Stochastic unit root tests, SSU and GSSU (Kurozumi and Nishi 2025), from exuber.ssu_test"
+          },
+          {
+            "name": "cusum_test",
+            "title": "CUSUM and CUSUM-of-squares tests (Kurozumi and Nishi 2025), from exuber.cusum_test"
+          }
+        ]
+      },
+      {
+        "title": "Analysis and tidying",
+        "entries": [
+          {
+            "name": "summary",
+            "title": "Statistics against their 90, 95 and 99% critical values, one table per series"
+          },
+          {
+            "name": "diagnostics",
+            "title": "Reject or not, per series"
+          },
+          {
+            "name": "tidy, augment",
+            "title": "Statistics, critical values and distributions as DataFrames"
+          },
+          {
+            "name": "tidy_join, augment_join",
+            "title": "Statistics next to their critical values, in R's row and column layout"
+          }
+        ]
+      },
+      {
+        "title": "Plotting",
+        "entries": [
+          {
+            "name": "autoplot",
+            "title": "The statistic against its critical value, the series, or both, with the episodes shaded"
+          },
+          {
+            "name": "autoplot_datestamp",
+            "title": "The dated episodes, one row per series"
+          }
+        ]
+      },
+      {
+        "title": "Simulation (from exuber.sim import ...)",
+        "entries": [
+          {
+            "name": "sim_psy1, sim_psy2",
+            "title": "One- and two-bubble processes of Phillips, Shi and Yu"
+          },
+          {
+            "name": "sim_ps1, sim_ps2",
+            "title": "One- and two-bubble processes with a collapse regime (Phillips and Shi 2018)"
+          },
+          {
+            "name": "sim_blan, sim_evans",
+            "title": "Blanchard (1979) and Evans (1991) periodically collapsing bubbles"
+          },
+          {
+            "name": "sim_div",
+            "title": "Log dividends from a random walk with drift (West 1988)"
+          },
+          {
+            "name": "sim_tree, sim_mar, sim_msbubble, sim_falsebubble",
+            "title": "Branching-tree, mixed causal-noncausal, Markov-switching and false-bubble processes"
+          },
+          {
+            "name": "sim_common, sim_coexplosive",
+            "title": "Multivariate processes with a common or co-explosive bubble"
+          },
+          {
+            "name": "sim_innov, sim_vol_break, sim_vol_garch, sim_vol_sv, sim_vol_cir, sim_fi",
+            "title": "Innovations with fat tails, skew, changing volatility or long memory, for the e argument of sim_psy1()"
+          }
         ]
       }
     ]
@@ -50,7 +233,7 @@
   "cpp": {
     "package": "exubercore",
     "repo": "https://github.com/kvasilopoulos/exubercore",
-    "note": "This library computes the statistic and nothing else. It depends only on Armadillo, with no R or Python dependency, and both bindings call this one function. The lag == 0 closed form is bit-reproducible across toolchains. The lag > 0 Sherman-Morrison path agrees to about 1e-12 but is not bit-identical.",
+    "note": "This library computes the statistic and nothing else. It depends only on Armadillo, with no R or Python dependency, and both bindings call radf(). The lag == 0 closed form is bit-reproducible across toolchains. The lag > 0 Sherman-Morrison path agrees to about 1e-12 but is not bit-identical. radf_nested() serves the simulation of the shared critical-value tables.",
     "groups": [
       {
         "title": "namespace exubercore",
@@ -58,6 +241,10 @@
           {
             "name": "arma::vec radf(const arma::mat& yxmat, int min_win, int lag = 0)",
             "title": "Returns badf[0, total), adf, sadf, gsadf, then bsadf[total+3, 2*total+3), where total = nrow(yxmat) - min_win + 1"
+          },
+          {
+            "name": "arma::vec radf_nested(const arma::mat& yxmat, const arma::ivec& minw, int n_min, int lag = 0)",
+            "title": "The badf row and gsadf of radf() for every sample size from n_min to N of one path, in one O(R^2) sweep: W(0, e) for e in [0, R), then gsadf for each n"
           }
         ]
       }

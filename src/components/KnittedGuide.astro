@@ -22,7 +22,7 @@ const bilingual = page.body?.includes('<div class="lang-tabs">');
         Most examples have an R and a Python tab, each with its real output, and the Python tab runs on the released
         pyexuber. The Python simulators and bootstraps draw from numpy's random number generator, so the same seed
         gives a different series from R and the numbers in the two tabs differ. Given the same data, the two agree.
-        Python reports dates as 0-based positions, one less than the R dates. The results of <code>summary()</code> and <code>datestamp()</code> are shown in the layout of the R package; in a Python session they are plain dictionaries with the same values.
+        Python reports dates as 0-based positions, one less than the R dates. pyexuber prints its results in the layout of the R package, and each result is still a dictionary or a dataclass whose fields hold the printed values.
       </p>
     )
   }

@@ -71,7 +71,7 @@ the development exuber, as for the guide sync below.
 `scripts/sync_guide.py`, which knits the `exuber/vignettes/*.Rmd` files with
 real output. The vignettes are the source, so edit them and re-run
 `R_LIBS=<lib with exuber> python scripts/sync_guide.py`. The library must hold
-the development exuber: the CRAN release in the default library lacks
+the development exuber: an older release in the default library may lack
 functions the vignettes call, and their chunks then knit as errors. The page list, titles
 and the vignette-to-page mapping live in the `PAGES` table at the top of the
 script. Each page links to its replication note through the `family` field.
@@ -83,9 +83,14 @@ cell `# %% <chunk label>`. The sync runs each companion with
 `scripts/run_guide_python.py` against the released pyexuber (`PYEXUBER` in
 `sync_guide.py`, in a throwaway `uv run --with` environment), so the Python
 output is real too, and it fails on a cell whose label matches no chunk. Leave
-a chunk R only when Python cannot run it: plotting (pyexuber has no
-`autoplot()`), `exuber_functions()` (no Python twin), or a function
-that changed after the pinned release (`radf_recovery()` until pyexuber 0.2).
+a chunk R only when Python cannot run it: `exuber_functions()` (no Python
+twin), ggplot code, and for now every plot. pyexuber 0.2.0 has `autoplot()`
+for a `radf()` result with its critical values and `autoplot_datestamp()` for
+the dated episodes (the `[plot]` extra), but `run_guide_python.py` captures
+printed text only. A Python plot tab needs that script to save each
+matplotlib figure next to the knitr figures and `PYEXUBER` to name
+`pyexuber[plot]`. The plots of the other result classes (tests, dating
+estimators, monitors, multivariate methods) have no Python twin.
 R's bundled `sim_data` and unseeded `rnorm()` draws are no reason to skip a
 chunk: simulate the series in the companion with `exuber.sim` or numpy, and
 pick a seed whose output tells the story the vignette's prose tells.
@@ -93,14 +98,9 @@ Python seeds numpy, so the same seed gives a different series from R. Seed
 every random call in a companion, including `e = sim_vol_break(..., seed=)`,
 which R covers through `sim_psy1(seed =)` and Python does not. Bump
 `PYEXUBER` after a pyexuber release and re-sync.
-`run_guide_python.py` wraps `exuber.summary()` and `exuber.datestamp()` so
-their results print like R's `summary()` and `datestamp()` (header line, one
-table per series). The values and the 0-based positions are unchanged. It also
-gives `LbiTestResult` a `__repr__` in the layout of R's `print.lbi_test_obj()`,
-so `exuber.lbi_test(y)` still returns its dataclass and prints the R table
-(`r_table()` and `r_num()` copy `print.data.frame()`'s alignment and
-significant digits). Drop the wrappers if pyexuber gains print methods of its
-own.
+From pyexuber 0.2.0 on, results print in the layout of exuber's R print
+methods (header line, one table per series), so `run_guide_python.py` prints
+them as they are. The values and the 0-based positions are unchanged.
 
 The syncs skip work whose inputs have not changed. `scripts/sync_cache.py`
 hashes the exuber sources (`R/`, `src/`, `inst/`, `data/`, `DESCRIPTION`,

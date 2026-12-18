@@ -37,7 +37,7 @@ OUT = WEB / "src" / "content" / "guide"
 FIGS = WEB / "public" / "guide-figs"
 PYTHON = WEB / "scripts" / "guide_python"
 # The release readers install with `pip install pyexuber`; bump after a release.
-PYEXUBER = "pyexuber==0.1.0"
+PYEXUBER = "pyexuber==0.2.0"
 
 # slug, title, blurb, group, order, replication family (or None), vignettes
 PAGES = [

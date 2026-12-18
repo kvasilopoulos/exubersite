@@ -162,7 +162,7 @@ export const families: Family[] = [
     label: "Plotting",
     section: "workflow",
     question: "How do I show the result?",
-    blurb: "Every result object has an autoplot() method that returns an ordinary ggplot, ready for themes, scales and extra layers.",
+    blurb: "Every result object has an autoplot() method that returns an ordinary ggplot, ready for themes, scales and extra layers. In Python, exuber.autoplot() and exuber.autoplot_datestamp() draw the radf() and datestamp() plots with matplotlib.",
     guide: [{ href: "/plotting", label: "Plotting", id: "plotting" }],
     groups: [],
     pick: {

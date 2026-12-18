@@ -4,7 +4,7 @@
     "package": "pyexuber",
     "import": "import exuber",
     "repo": "https://github.com/kvasilopoulos/pyexuber",
-    "note": "Python bindings to exubercore. The statistic is the C++ radf(). The critical values, dating, monitoring, the multivariate and alternative tests, simulation, summaries and plots are ported from the R package and checked against it. Each function returns a dataclass defined in its own submodule. summary() and the tidy() family need pandas (pyexuber[pandas]), and autoplot() needs matplotlib and pandas (pyexuber[plot]).",
+    "note": "Python bindings to exubercore. The statistic is the C++ radf(). The critical values, dating, monitoring, the multivariate and alternative tests, simulation, summaries and plots are ported from the R package and checked against it. Most functions return a dataclass defined in their own submodule. summary() and datestamp() return dictionaries, and the tidy() family returns DataFrames. summary() and the tidy() family need pandas (pyexuber[pandas]), and autoplot() needs matplotlib and pandas (pyexuber[plot]).",
     "groups": [
       {
         "title": "Test",

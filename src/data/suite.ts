@@ -21,7 +21,7 @@ export const suite = [
     name: "pyexuber",
     lang: "Python, via pybind11",
     status: "early" as const,
-    description: "Bindings to the same core, imported as exuber. The R functions are ported method by method (tests, bootstraps, dating, monitoring, multivariate methods and simulation) and cross-checked against R.",
+    description: "Bindings to the same core, imported as exuber. The R functions are ported method by method (tests, bootstraps, dating, monitoring, multivariate methods, simulation and plotting) and cross-checked against R.",
     install: "pip install pyexuber",
     href: "https://github.com/kvasilopoulos/pyexuber",
   },
@@ -56,6 +56,7 @@ rsim = exuber.radf(y)                  # RadfResult: .adf .sadf .gsadf .bsadf
 cv = exuber.radf_mc_cv(n=120, seed=1)  # simulated 90, 95 and 99% critical values
 
 exuber.summary(rsim, cv)                    # one DataFrame per series
+exuber.autoplot(rsim, cv)                   # needs pyexuber[plot]
 exuber.datestamp(rsim, cv, min_duration=5)  # episodes, as 0-based positions`,
   },
   {

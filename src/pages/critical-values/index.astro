@@ -122,7 +122,8 @@ const headings = [
       once with 2,000 replications, fetched on first use and cached on disk. In R this happens
       automatically whenever <code class="text-ink">summary()</code>, <code class="text-ink">datestamp()</code> or
       <code class="text-ink">autoplot()</code> is called without an explicit <code class="text-ink">cv</code>. In Python
-      the call is <code class="text-ink">exuber.radf_crit(n, lag)</code>.
+      every function takes <code class="text-ink">cv</code> as an argument, and
+      <code class="text-ink">exuber.radf_crit(n, lag)</code> returns the same table.
     </p>
     <p class="prose mt-4">
       The store covers <code class="text-ink">lag</code> 0 through 4 and every sample size from the

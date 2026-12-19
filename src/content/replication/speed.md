@@ -1,7 +1,7 @@
 ---
 title: "Speed"
 blurb: "Computation time of radf() across software, and of the R and Python implementations of exuber on the same grid."
-order: 7
+order: 8
 ---
 This page reports how long `radf()` takes. The first comparison puts exuber next to the other software that computes the same recursive tests. The second compares the R and the Python implementation of exuber on identical settings.
 

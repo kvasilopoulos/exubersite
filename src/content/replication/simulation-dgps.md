@@ -1,7 +1,7 @@
 ---
 title: "Simulation DGPs"
 blurb: "Data-generating processes for the axes the original sim_*() functions do not cover."
-order: 6
+order: 7
 ---
 This file differs from the other family files, because it catalogues data-generating processes (DGPs) for simulating bubble series and not tests or statistics. The DGPs come from the Monte Carlo sections of the papers in this project, plus a few papers added for this purpose. The question the file answers is what the `sim.R` of exuber (`sim_psy1`, `sim_psy2`, `sim_ps1`, `sim_ps2`, `sim_blan`, `sim_evans`, `sim_div`) does not cover.
 

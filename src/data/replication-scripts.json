@@ -210,6 +210,13 @@
     "output": false
   },
   {
+    "family": "core-workflow",
+    "name": "radf_mc_cv_validation",
+    "file": "radf_mc_cv_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
     "family": "monitoring",
     "name": "radf_monitor_fluc_boundary_validation",
     "file": "radf_monitor_fluc_boundary_validation.R",
@@ -365,6 +372,27 @@
   },
   {
     "family": "volatility-robustness",
+    "name": "radf_sb_dgp_variants",
+    "file": "radf_sb_dgp_variants.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "core-workflow",
+    "name": "radf_sb_intercept_size",
+    "file": "radf_sb_intercept_size.R",
+    "lang": "r",
+    "output": false
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "radf_sb_validation",
+    "file": "radf_sb_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "volatility-robustness",
     "name": "radf_sbz_validation",
     "file": "radf_sbz_validation.R",
     "lang": "r",
@@ -381,6 +409,13 @@
     "family": "volatility-robustness",
     "name": "radf_sign_dm_levelshift_validation",
     "file": "radf_sign_dm_levelshift_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "core-workflow",
+    "name": "radf_sim_cpp_validation",
+    "file": "radf_sim_cpp_validation.R",
     "lang": "r",
     "output": true
   },
@@ -413,6 +448,20 @@
     "output": false
   },
   {
+    "family": "core-workflow",
+    "name": "radf_validation",
+    "file": "radf_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "radf_wb_ps_cv_paper_validation",
+    "file": "radf_wb_ps_cv_paper_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
     "family": "volatility-robustness",
     "name": "radf_wb_ps_validation",
     "file": "radf_wb_ps_validation.R",
@@ -425,6 +474,13 @@
     "file": "radf_wb_ps_validation.py",
     "lang": "python",
     "output": false
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "radf_wb_validation",
+    "file": "radf_wb_validation.R",
+    "lang": "r",
+    "output": true
   },
   {
     "family": "dating-and-root-inference",

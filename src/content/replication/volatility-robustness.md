@@ -1,7 +1,7 @@
 ---
 title: "Volatility-robust tests: replication"
 blurb: "Tests robust to time-varying innovation variance: time-transformed, kernel-purged, WLS, sign-based, and stochastic-coefficient routes."
-order: 1
+order: 2
 ---
 This page sets our numbers beside the published ones for each volatility-robust method, and reports the size and power we measured where a paper gives nothing to compare with. Size is the rejection rate when there is no bubble, and it should sit near the nominal level. Power is the rejection rate when there is one. Every number below comes from a script at the bottom of the page, which you can run yourself. The [Methodology tab](/volatility/methodology) explains the methods, and the papers are listed in the [bibliography](/replication/references#volatility-robustness).
 

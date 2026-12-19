@@ -1,0 +1,18 @@
+=== 1. Formula check against brute-force lm() ===
+lag = 0, max |radf - lm|:
+  adf.series1          badf  sadf.series1         bsadf gsadf.series1 
+     0.00e+00      5.33e-15      5.00e-16      4.66e-15      0.00e+00 
+lag = 2, max |radf - lm|:
+  adf.series1          badf  sadf.series1         bsadf gsadf.series1 
+     1.11e-15      5.77e-15      6.94e-17      8.88e-15      5.55e-16 
+
+=== 2. bsadf against psymonitor::PSY() (lag 0) ===
+lengths (radf, psymonitor): 60 60 
+max |radf bsadf - PSY|: 1.11e-15 
+
+=== 3. PSY (2015a) Table 8: S&P 500 price-dividend ratio ===
+minimum window: 90 rows
+SADF  = 3.443 (paper 3.30), window 1871M01-2000M08 (paper 1871M01-2000M07)
+GSADF = 4.207 (paper 4.21), window 1976M02-1999M07 (paper 1976M04-1999M06)
+GSADF brute-force recheck of that window: 4.207
+[exit status 0]

@@ -1,7 +1,7 @@
 ---
 title: "Real-time monitoring for bubbles"
 blurb: "Sequential and real-time detection: training-vs-monitoring orchestration, CUSUM families, and closed-form boundaries."
-order: 3
+order: 4
 ---
 Monitoring asks a different question from the retrospective tests. Instead of testing a complete sample, it fixes a training window that is assumed to be free of bubbles and then checks each new observation as it arrives, so that the first alarm comes as soon as the series turns explosive. The methods differ in the detector they use and in how they control the false-alarm rate. There are two families. Family A is the recursive training-maximum detector of Phillips & Shi (2020), which reuses the BSADF sequence of `radf()`. Family B is the CUSUM family of Homm & Breitung (2012) and its relatives.
 

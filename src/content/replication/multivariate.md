@@ -1,7 +1,7 @@
 ---
 title: "Multivariate bubble tests"
 blurb: "Panel and cross-series tests -- common bubbles, co-bubbles, and bubble contagion."
-order: 4
+order: 5
 ---
 This file covers tests for many series at once. They ask whether a bubble is shared across series, whether series explode together or one after another, and whether an explosive episode in one market passes into another. Three methods have their own code: common-bubble detection (Chen, Phillips & Shi), the co-bubble test (Evripidou, Harvey, Leybourne & Sollis) and the contagion regression (Greenaway-McGrevy & Phillips). The fourth, bubble migration, is an analysis that uses `radf()` and `datestamp()` series by series and needs no new code.
 

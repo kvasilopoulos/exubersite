@@ -44,6 +44,7 @@ assert (EXUBER / "man").is_dir(), EXUBER / "man"
 # log), open-research-directions.md and practitioner-guidance.md (backlog,
 # not replication).
 PAGES = [
+    ("core-workflow", "The recursive statistics of radf(), its Monte Carlo critical values, and the C++ simulation loops behind them."),
     ("volatility-robustness", "Tests robust to time-varying innovation variance: time-transformed, kernel-purged, WLS, sign-based, and stochastic-coefficient routes."),
     ("dating-and-root-inference", "Origination, collapse and recovery dates, plus confidence intervals on the explosive root itself."),
     ("monitoring", "Sequential and real-time detection: training-vs-monitoring orchestration, CUSUM families, and closed-form boundaries."),

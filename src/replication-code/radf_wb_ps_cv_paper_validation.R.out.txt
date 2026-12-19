@@ -1,0 +1,57 @@
+=== 1. Step 2 (eq. 19) by hand ===
+adflag = 0, tb = none: length 120, max |exuber - hand| = 0.0e+00, last change -0.1425, residual indices 2 to 119 of 119
+adflag = 0, tb = 40: length 40, max |exuber - hand| = 0.0e+00, last change 0.0939, residual indices 3 to 119 of 119
+adflag = 2, tb = none: length 120, max |exuber - hand| = 0.0e+00, last change -0.0110, residual indices 2 to 116 of 117
+adflag = 2, tb = 40: length 40, max |exuber - hand| = 0.0e+00, last change -0.2723, residual indices 3 to 113 of 117
+
+=== 2. Step 3: bootstrap statistics with adflag lags ===
+                                   90%   95%   99%
+radf_wb_ps_cv(adflag = 2)        2.642 3.038 3.793
+same paths, statistic with lag 0 4.988 5.702 6.775
+same paths, statistic with lag 2 2.799 3.149 3.943
+GSADF of the data: lag 0 = 6.051, lag 2 = 2.364
+
+=== 3. Size under a mid-sample volatility shift (HLST design) ===
+Rejection rates at the 5% level, 500 replications, 199 bootstrap draws:
+ ratio sadf_ps.series1 sadf_hlst.series1 gsadf_ps.series1 gsadf_hlst.series1
+   1/3           0.018             0.044            0.008              0.018
+     1           0.034             0.028            0.012              0.010
+     3           0.360             0.080            0.156              0.062
+     6           0.596             0.094            0.324              0.084
+HLST (2016, Table 1, tau = 0.5) report 0.034, 0.038, 0.065, 0.074 for their wild bootstrap SADF test.
+
+=== 4. psymonitor::cvPSYwmboot() and the S&P 500 example ===
+psymonitor multiplier line:
+      wn <- matrix(rnorm(1), nrow = Tb, ncol = nboot) 
+T = 547, minw = 47, tb = 71
+             90%   95%   99%
+psymonitor 0.652 0.996 1.748
+exuber     0.740 1.119 1.873
+
+Episodes with exuber's bsadf (lag 0) above exuber's 95% critical value:
+      start        end
+ 1987-08-31 1987-08-31
+ 1996-11-29 1996-11-29
+ 1997-01-31 1997-02-28
+ 1997-05-30 1998-07-31
+ 1998-10-30 2000-10-31
+ 2001-01-31 2001-01-31
+ 2008-10-31 2009-02-27
+
+Episodes with exuber's bsadf (lag 0) above psymonitor's 95% critical value:
+      start        end
+ 1986-06-30 1986-06-30
+ 1987-08-31 1987-08-31
+ 1996-01-31 1996-01-31
+ 1996-05-31 1996-05-31
+ 1996-11-29 1996-11-29
+ 1997-01-31 1997-02-28
+ 1997-04-30 1998-07-31
+ 1998-10-30 2000-10-31
+ 2001-01-31 2001-01-31
+ 2008-10-31 2009-02-27
+
+Published episodes (BIC lag selection, maximum 6, psymonitor critical value):
+  1986-05..1986-06, 1987-07..1987-08, 1996-01, 1996-05, 1996-11..1997-02,
+  1997-04..1998-07, 1998-09..2000-10, 2000-12..2001-01, 2008-10..2009-02
+[exit status 0]

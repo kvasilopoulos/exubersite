@@ -1,0 +1,22 @@
+Running 400 replications per design on 4 cores.
+   N = 5, drift 0 ...
+   N = 5, drift 0.2 ...
+   N = 1, drift 0 ...
+
+Share of panels where the test rejects at the 5% level (no bubble in the data).
+A correct bootstrap gives about 0.05 in every column.
+
+                                     N = 5, drift 0 N = 5, drift 0.2
+intercept, centered (2.1.0)                   0.043            0.040
+intercept, not centered (Appendix B)          0.013            0.025
+no intercept, centered (2.0.0)                0.135            0.703
+no intercept, not centered (P&S)              0.058            0.418
+                                     N = 1, drift 0
+intercept, centered (2.1.0)                   0.050
+intercept, not centered (Appendix B)          0.028
+no intercept, centered (2.0.0)                0.102
+no intercept, not centered (P&S)              0.060
+
+Monte Carlo standard error of a 5% rate: 0.011 
+Elapsed: 5.5 min
+[exit status 0]

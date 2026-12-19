@@ -1,0 +1,36 @@
+=== 1. Algorithm 1 of HLST (Step 1-2) against radf_wb_dgp_hlst() ===
+N(0,1) multipliers, max abs difference: 0 
+Rademacher multipliers, max abs difference: 0 
+
+PWY 5% critical value (radf_mc_cv, n = 200, minw = 20, 5000 reps): 1.3936 
+
+Running 7500 replications on 4 workers
+Elapsed: 16 min
+
+=== 2. Size: rejection rates at the 5% level, delta_1 = 0 (HLST Table 1) ===
+ratio = sigma_1 / sigma_0, tau = break fraction of the volatility shift.
+pwy = PWY with homoskedastic MC critical values, star = wild bootstrap PWY*.
+ ratio tau delta1 reps   pwy pwy_paper  star star_paper
+   1/6 0.3      0  500 0.020     0.022 0.036      0.035
+   1/3 0.3      0  500 0.022     0.022 0.030      0.035
+     3 0.3      0  500 0.420     0.387 0.058      0.064
+     6 0.3      0  500 0.602     0.616 0.084      0.078
+   1/6 0.5      0  500 0.034     0.034 0.038      0.034
+   1/3 0.5      0  500 0.040     0.034 0.048      0.034
+     3 0.5      0  500 0.404     0.372 0.052      0.065
+     6 0.5      0  500 0.630     0.615 0.064      0.074
+   1/6 0.7      0  500 0.054     0.040 0.046      0.033
+   1/3 0.7      0  500 0.042     0.040 0.026      0.033
+     3 0.7      0  500 0.342     0.299 0.058      0.063
+     6 0.7      0  500 0.582     0.571 0.054      0.079
+     1 0.5      0  500 0.064     0.050 0.048      0.038
+
+=== 3. Power: delta_1 > 0, bubble over (0.4T, 0.6T], tau = 0.5 ===
+ ratio tau delta1 reps   pwy pwy_paper  star star_paper
+     1 0.5   0.04  250 0.660     0.637 0.636      0.621
+     1 0.5   0.06  250 0.868     0.857 0.860      0.852
+     3 0.5   0.04  250 0.788     0.746 0.516      0.456
+     3 0.5   0.06  250 0.888     0.876 0.756      0.729
+
+Monte Carlo standard error of a 5% rate with 500 replications: 0.0097 
+[exit status 0]

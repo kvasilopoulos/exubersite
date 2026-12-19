@@ -138,6 +138,7 @@ export const families: Family[] = [
     question: "Which threshold should the statistic beat?",
     blurb: "The two settings of radf(), and the precomputed, Monte Carlo and bootstrap critical values a statistic is read against.",
     guide: [{ href: "/critical-values", label: "Settings and critical values" }],
+    replication: "core-workflow",
     groups: [
       { title: "Recursive Augmented Dickey-Fuller", subtitle: "Critical values" },
       { title: "Helpers" },

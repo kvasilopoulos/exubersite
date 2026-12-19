@@ -1,7 +1,7 @@
 ---
 title: "Alternative paradigms"
 blurb: "Non-ADF-family approaches, principally the quantile-based global test and its recursive monitoring extension."
-order: 5
+order: 6
 ---
 This file covers methods that address the same problem, detecting explosive or bubble dynamics, from outside the ADF/SADF/GSADF/BSADF recursive-regression family around which exuber is built.
 

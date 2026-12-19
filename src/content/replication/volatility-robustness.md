@@ -11,8 +11,10 @@ This page sets our numbers beside the published ones for each volatility-robust 
 | [Kernel-purge test](#kernel-purge-test) | Critical values against Table I of the paper | Within 0.04 at every level |
 | [WLS test and union](#wls-test-and-union) | Size under the null | All three statistics within noise of 5% |
 | [Sign-based test](#sign-based-test) | Critical values, invariance, size under level shifts | Matches Table 1 at $T = 200$; ordering of sizes agrees |
+| [Wild bootstrap](#wild-bootstrap) | Size and power against Table 1 of Harvey et al. (2016) | Within Monte Carlo error in every cell |
+| [Phillips–Shi wild bootstrap](#phillipsshi-wild-bootstrap) | The bootstrap series by hand, size under a volatility shift, the S&P 500 example | Exact match by hand; oversized when volatility rises |
 | [Skewness-corrected wild bootstrap](#skewness-corrected-wild-bootstrap) | Multiplier moments, power, size | Conservative in small samples, as the paper finds |
-| [Sieve bootstrap](#sieve-bootstrap) | Lag selection | BIC picks a nonzero lag only when the data are autocorrelated |
+| [Sieve bootstrap](#sieve-bootstrap) | Appendix B of Pavlidis et al. (2016), Table 5.1 of Pedersen & Schütte (2020), panel size and power, four versions of the bootstrap process | Size near 5% in every design; only the version exuber uses holds size |
 | [Stochastic explosive coefficient](#stochastic-explosive-coefficient-test) | Size and power against the paper's findings | Reproduces the main finding |
 | [SV-ADF dating](#sv-adf-dating) | Date accuracy and false alarms | Detects every simulated bubble; dates collapse less precisely |
 
@@ -82,6 +84,58 @@ The ordering and magnitudes agree. PSY is badly oversized, $s\mathrm{PSY}$ mildl
 
 Scripts: [sign_based_invariance_and_power.R](#script-sign_based_invariance_and_power), [sign_based_finite_T_crosscheck.R](#script-sign_based_finite_T_crosscheck), [radf_sign_dm_levelshift_validation.R](#script-radf_sign_dm_levelshift_validation).
 
+## Wild bootstrap
+
+`radf_wb_cv()` implements the wild bootstrap of Harvey, Leybourne, Sollis & Taylor (2016). The PWY test (the SADF test) is oversized when the volatility of the shocks rises during the sample, because a test calibrated on a homoskedastic random walk reads the rise as explosive behaviour. The wild bootstrap rebuilds the series from its own first differences, each multiplied by an independent $N(0, 1)$ draw, so the bootstrap series keeps the pattern of the variance over time and has a unit root.
+
+With the same random draws, `radf_wb_dgp_hlst()` reproduces Algorithm 1 of the paper exactly, for normal and Rademacher multipliers. We then ran the design of Table 1: $T = 200$, a single volatility shift at fraction $\tau$ of the sample, a minimum window of 20, no lags, 499 bootstrap draws and the 5% level. Size uses 500 replications against the paper's 5000 (Monte Carlo standard error 0.010), and power uses 250.
+
+| $\sigma_1/\sigma_0$ | $\tau$ | PWY | PWY, paper | Wild bootstrap | Wild bootstrap, paper |
+|---|---|---|---|---|---|
+| 1/6 | 0.3 | 0.020 | 0.022 | 0.036 | 0.035 |
+| 1/3 | 0.3 | 0.022 | 0.022 | 0.030 | 0.035 |
+| 3 | 0.3 | 0.420 | 0.387 | 0.058 | 0.064 |
+| 6 | 0.3 | 0.602 | 0.616 | 0.084 | 0.078 |
+| 1/6 | 0.5 | 0.034 | 0.034 | 0.038 | 0.034 |
+| 1/3 | 0.5 | 0.040 | 0.034 | 0.048 | 0.034 |
+| 3 | 0.5 | 0.404 | 0.372 | 0.052 | 0.065 |
+| 6 | 0.5 | 0.630 | 0.615 | 0.064 | 0.074 |
+| 1/6 | 0.7 | 0.054 | 0.040 | 0.046 | 0.033 |
+| 1/3 | 0.7 | 0.042 | 0.040 | 0.026 | 0.033 |
+| 3 | 0.7 | 0.342 | 0.299 | 0.058 | 0.063 |
+| 6 | 0.7 | 0.582 | 0.571 | 0.054 | 0.079 |
+| 1 | 0.5 | 0.064 | 0.050 | 0.048 | 0.038 |
+
+The PWY test rejects up to 63% of the time when volatility rises, and the wild bootstrap brings it back to between 5% and 8%, as in the paper. Power, with a bubble over $(0.4T, 0.6T]$ and $\tau = 0.5$, also matches:
+
+| $\sigma_1/\sigma_0$ | $\delta_1$ | PWY | PWY, paper | Wild bootstrap | Wild bootstrap, paper |
+|---|---|---|---|---|---|
+| 1 | 0.04 | 0.660 | 0.637 | 0.636 | 0.621 |
+| 1 | 0.06 | 0.868 | 0.857 | 0.860 | 0.852 |
+| 3 | 0.04 | 0.788 | 0.746 | 0.516 | 0.456 |
+| 3 | 0.06 | 0.888 | 0.876 | 0.756 | 0.729 |
+
+Script: [radf_wb_validation.R](#script-radf_wb_validation).
+
+## Phillips–Shi wild bootstrap
+
+`radf_wb_ps_cv()` implements the composite bootstrap of Phillips & Shi (2020). With a fixed seed, the bootstrap series equals eq. (19) of the paper written out by hand (difference 0) for lag 0 and lag 2, with and without a training sample `tb`. With `adflag = 2`, on data whose differences follow an AR(1) with coefficient 0.6, the critical values are $(2.642, 3.038, 3.793)$ at 90%, 95% and 99%. Lag-2 statistics on separately drawn paths of the same design give $(2.799, 3.149, 3.943)$, so the bootstrap statistics carry the lags. Exuber 2.0.0 and earlier computed them without lags, which put the 95% value of this example at 5.49.
+
+The bootstrap draws each shock at a random date, so the bootstrap shocks have the same variance in every period whatever the data look like. Under a mid-sample volatility shift on the design above (500 replications, 199 draws), the 5% rejection rates are:
+
+| $\sigma_1/\sigma_0$ | SADF, Phillips–Shi | SADF, wild bootstrap | GSADF, Phillips–Shi | GSADF, wild bootstrap |
+|---|---|---|---|---|
+| 1/3 | 0.018 | 0.044 | 0.008 | 0.018 |
+| 1 | 0.034 | 0.028 | 0.012 | 0.010 |
+| 3 | 0.360 | 0.080 | 0.156 | 0.062 |
+| 6 | 0.596 | 0.094 | 0.324 | 0.084 |
+
+The Phillips–Shi critical values hold size when volatility is constant or falls, and reject far too often when it rises. Use `radf_wb_cv()` when volatility may rise during the sample.
+
+On the S&P 500 price-dividend ratio of the paper (January 1973 to July 2018, $T = 547$, a minimum window of 47, `tb = 71`, lag 0), the 95% critical value is 1.119, against 0.996 from `psymonitor::cvPSYwmboot()`. That function draws a single multiplier and recycles it for every period. Scaling a whole path by one constant leaves every ADF statistic unchanged, so it is in effect an i.i.d. residual bootstrap. With psymonitor's critical value, the BSADF of `radf()` finds all nine published episodes, with ends at most a month apart, although it splits November 1996 to February 1997 in two. With exuber's higher value, the short episodes of 1986, January 1996 and May 1996 drop out.
+
+Script: [radf_wb_ps_cv_paper_validation.R](#script-radf_wb_ps_cv_paper_validation).
+
 ## Skewness-corrected wild bootstrap
 
 - The multiplier has the moments that Hafner (2020) states. A simulation with more than 500,000 draws gives a mean near 0, a variance near 1 and a third moment near 1.
@@ -93,9 +147,37 @@ Scripts: [hafner_dist_skew_moments_and_regression.R](#script-hafner_dist_skew_mo
 
 ## Sieve bootstrap
 
-On data with AR(2) autocorrelation, `type = "bic"` picks a nonzero lag. On pure random-walk data the most frequent choice is 0 across 8 independent draws. A single draw is not conclusive, because BIC can pick a nonzero lag by chance in any one finite sample.
+`radf_sb_cv()` gives critical values for the panel GSADF statistic of Pavlidis et al. (2016), the supremum over time of the cross-sectional mean of the BSADF paths. For each series it fits an autoregression with an intercept to the first differences, resamples whole rows of the residual matrix so that the correlation across series is kept, and rebuilds the paths from them (Appendix B of the paper). A panel with one series is the univariate sieve bootstrap test of Pedersen & Montes Schütte (2020).
 
-Script: [radf_sb_cv_aic_bic_validation.R](#script-radf_sb_cv_aic_bic_validation).
+**Appendix B.** An independent implementation of Appendix B and `radf_sb_distr()` give the same bootstrap distribution: 95% quantiles of 1.291 and 1.258, and a Kolmogorov–Smirnov $p$-value of 0.863.
+
+**Univariate size.** Pedersen & Schütte (2020, Table 5.1) report the size of the GSADF test with sieve-bootstrap critical values at $T = 100$, with the lag chosen by BIC. With 300 replications (Monte Carlo standard error 0.013):
+
+| Innovations | Mean BIC lag | Size at 5% | Paper |
+|---|---|---|---|
+| White noise | 1.92 | 0.050 | 0.05 |
+| MA(1), 0.5 | 3.36 | 0.063 | 0.04 |
+| MA(1), 0.8 | 5.48 | 0.047 | 0.05 |
+| MA(3), 0.8, 0.5, 0.3 | 3.84 | 0.057 | 0.03 |
+| AR(1), 0.5 | 2.82 | 0.020 | 0.05 |
+| AR(1), 0.8 | 2.96 | 0.050 | 0.06 |
+
+**Panel size and power.** With five series, $T = 100$ and 199 draws, the size at 5% is 0.060 for independent random walks, 0.037 with a cross-correlation of 0.8, 0.073 with a drift of 0.2 and 0.040 for AR(1) differences with one lag. When two of the five series contain a bubble, the test rejects 92.7% of the time.
+
+**The bootstrap process.** We compared four versions of the bootstrap process on the same simulated panels: with or without the intercept, and with or without centering each resample of residuals. Exuber uses the intercept with centering. Appendix B keeps the intercept and does not center, and Pedersen & Schütte use neither. Exuber 2.0.0 dropped the intercept, and 2.1.0 restored it. The table gives the size at 5% (400 replications, 199 draws, $T = 100$, lag 0, Monte Carlo standard error 0.011).
+
+| Version | $N = 5$, no drift | $N = 5$, drift 0.2 | $N = 1$, no drift |
+|---|---|---|---|
+| Intercept, centered (exuber 2.1.0) | 0.043 | 0.040 | 0.050 |
+| Intercept, not centered (Appendix B) | 0.013 | 0.025 | 0.028 |
+| No intercept, centered (exuber 2.0.0) | 0.135 | 0.703 | 0.102 |
+| No intercept, not centered (Pedersen & Schütte) | 0.058 | 0.418 | 0.060 |
+
+`radf()` fits an intercept, so the null distribution of the statistic depends on the drift, and the bootstrap has to reproduce it. Without the intercept, a drift in the data makes the test reject far too often. Without centering, the mean of each resample adds to the estimated drift and the test becomes conservative. Only the version exuber uses holds size in all three designs.
+
+**Lag selection.** On data with AR(2) autocorrelation, `type = "bic"` picks a nonzero lag. On pure random-walk data the most frequent choice is 0 across 8 independent draws. A single draw is not conclusive, because BIC can pick a nonzero lag by chance in any one finite sample.
+
+Scripts: [radf_sb_validation.R](#script-radf_sb_validation), [radf_sb_dgp_variants.R](#script-radf_sb_dgp_variants), [radf_sb_cv_aic_bic_validation.R](#script-radf_sb_cv_aic_bic_validation). The second needs only `install.packages("exuber")` and runs in about five minutes.
 
 ## Stochastic explosive coefficient test
 

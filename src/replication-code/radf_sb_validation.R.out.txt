@@ -1,30 +1,30 @@
 === 1. Appendix B of Pavlidis et al. (2016), written out, against radf_sb_distr() ===
                mean   90%   95%   99%
 appendix_b    0.581 1.119 1.291 1.596
-radf_sb_distr 0.572 1.107 1.303 1.684
-Kolmogorov-Smirnov p-value, same distribution: 0.534 
+radf_sb_distr 0.577 1.079 1.258 1.631
+Kolmogorov-Smirnov p-value, same distribution: 0.863 
 
 Running 3300 replications on 4 workers
-Elapsed: 48.8 min
+Elapsed: 29.9 min
 
 === 2. Univariate sieve bootstrap GSADF, T = 100 (Pedersen & Schuette Table 5.1) ===
 Innovations nu_t of y_t = 1/T + y_{t-1} + nu_t; lag = mean BIC lag.
              label  lag rej10  rej5 paper5  rej1
-       white noise 1.92 0.097 0.050   0.05 0.003
-         MA(1) 0.5 3.36 0.120 0.060   0.04 0.013
-         MA(1) 0.8 5.48 0.107 0.053   0.05 0.003
- MA(3) 0.8,0.5,0.3 3.84 0.113 0.053   0.03 0.007
-         AR(1) 0.5 2.82 0.063 0.023   0.05 0.000
-         AR(1) 0.8 2.96 0.117 0.043   0.06 0.003
+       white noise 1.92 0.097 0.050   0.05 0.000
+         MA(1) 0.5 3.36 0.120 0.063   0.04 0.013
+         MA(1) 0.8 5.48 0.113 0.047   0.05 0.007
+ MA(3) 0.8,0.5,0.3 3.84 0.107 0.057   0.03 0.007
+         AR(1) 0.5 2.82 0.063 0.020   0.05 0.000
+         AR(1) 0.8 2.96 0.117 0.050   0.06 0.003
 
 === 3. Panel GSADF, N = 5, T = 100, 199 draws ===
 The last row is power: two series follow sim_psy1(100), three are random walks.
             label lag rej10  rej5  rej1
-      independent   0 0.090 0.057 0.010
-        rho = 0.8   0 0.090 0.037 0.003
-        drift 0.2   0 0.120 0.067 0.010
- AR(1) 0.5, lag 1   1 0.090 0.040 0.013
-   2 of 5 bubbles   0 0.953 0.930 0.823
+      independent   0 0.093 0.060 0.013
+        rho = 0.8   0 0.087 0.037 0.003
+        drift 0.2   0 0.120 0.073 0.017
+ AR(1) 0.5, lag 1   1 0.097 0.040 0.007
+   2 of 5 bubbles   0 0.960 0.927 0.840
 
 Monte Carlo standard error of a 5% rate with 300 replications: 0.0126 
 [exit status 0]

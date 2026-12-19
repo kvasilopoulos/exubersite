@@ -31,11 +31,11 @@
 #
 # Run from the exuber-project root:
 #   Rscript docs/replication/volatility-robustness/radf_sb_validation.R [reps] [workers]
-# reps defaults to 300 (Pedersen & Schuette use 2000 for the GSADF). One
-# univariate replication with 899 draws takes about 8 s and one panel
-# replication with 199 draws about 9 s. With 4 workers the default run takes
-# about 2.5 hours, and each worker needs a few hundred MB of memory. Every replication sets its own seed, so the results do not
-# depend on the number of workers.
+# reps defaults to 300 (Pedersen & Schuette use 2000 for the GSADF). With 4
+# workers the default run of 3300 replications took 30 minutes with exuber
+# 2.1.0 (2026-12-19), and each worker needs a few hundred MB of memory. Every
+# replication sets its own seed, so the results do not depend on the number
+# of workers.
 
 args <- commandArgs(TRUE)
 reps <- if (length(args) >= 1) as.integer(args[1]) else 300L

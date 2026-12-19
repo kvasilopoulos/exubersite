@@ -2896,7 +2896,7 @@
             },
             {
               "t": "text",
-              "v": " is the plot of exuber 1.x: plain\ngrey bars on "
+              "v": " is the plot of exuber 1.x: plain\ngray bars on "
             },
             {
               "t": "code",
@@ -2909,7 +2909,7 @@
             },
             {
               "t": "text",
-              "v": ", the same grey for rises and falls, with no\npeak, length or arrow. "
+              "v": ", the same gray for rises and falls, with no\npeak, length or arrow. "
             },
             {
               "t": "code",
@@ -3091,7 +3091,7 @@
             },
             {
               "t": "text",
-              "v": " (the\ncolour of the episodes with a positive "
+              "v": " (the\ncolor of the episodes with a positive "
             },
             {
               "t": "code",
@@ -3143,7 +3143,7 @@
             },
             {
               "t": "text",
-              "v": " (episodes still running at the end of the sample; by\ndefault they keep the colour of their "
+              "v": " (episodes still running at the end of the sample; by\ndefault they keep the color of their "
             },
             {
               "t": "code",
@@ -3169,7 +3169,7 @@
             },
             {
               "t": "text",
-              "v": " (the\ncolour of the marker at the "
+              "v": " (the\ncolor of the marker at the "
             },
             {
               "t": "code",
@@ -3246,7 +3246,7 @@
         ]
       },
       "format": null,
-      "examples": "ds <- datestamp(radf(sim_data_wdate))\n\nautoplot(ds)\nautoplot(ds, style = \"bar\")\nautoplot(ds, style = \"heatmap\")\nautoplot(ds, style = \"original\")\n\n# Every series, including those with no episode\nautoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))\n\n# Titles and labels; `alpha` names the heatmap legend\nautoplot(ds, style = \"heatmap\", labs = list(\n  title = \"Dated explosive episodes\",\n  caption = \"95% Monte Carlo critical values\",\n  alpha = \"BSADF minus critical value\"\n))\n\n# One colour for rises and falls, and no peak marker\nautoplot(ds, col = \"black\", col_negative = \"black\", col_peak = NULL)",
+      "examples": "ds <- datestamp(radf(sim_data_wdate))\n\nautoplot(ds)\nautoplot(ds, style = \"bar\")\nautoplot(ds, style = \"heatmap\")\nautoplot(ds, style = \"original\")\n\n# Every series, including those with no episode\nautoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))\n\n# Titles and labels; `alpha` names the heatmap legend\nautoplot(ds, style = \"heatmap\", labs = list(\n  title = \"Dated explosive episodes\",\n  caption = \"95% Monte Carlo critical values\",\n  alpha = \"BSADF minus critical value\"\n))\n\n# One color for rises and falls, and no peak marker\nautoplot(ds, col = \"black\", col_negative = \"black\", col_peak = NULL)",
       "references": null,
       "seealso": null,
       "source": null,
@@ -6140,7 +6140,7 @@
             },
             {
               "t": "text",
-              "v": ", which gives a 5\\%\nupper-tail rejection region)."
+              "v": ", which gives a 5%\nupper-tail rejection region)."
             }
           ]
         },
@@ -11370,7 +11370,7 @@
           },
           {
             "t": "text",
-            "v": ". The recursive least-squares algorithm uses the matrix inversion lemma, so no matrix has to be inverted at each step, which makes the tests much faster to compute. The package also simulates a variety of periodically collapsing bubble processes. Details can be found in Vasilopoulos et al. (2022) "
+            "v": ". It also provides heteroscedasticity-robust variants of these tests, alternative dating procedures and real-time monitoring procedures. The recursive least-squares algorithm uses the matrix inversion lemma, so no matrix has to be inverted at each step, which makes the tests much faster to compute. The package also simulates a variety of periodically collapsing bubble processes. Details can be found in Vasilopoulos et al. (2022) "
           },
           {
             "t": "link",
@@ -11661,13 +11661,26 @@
                         "c": [
                           {
                             "t": "text",
-                            "v": "radf_mc_cv()"
+                            "v": "radf_recovery_cv()"
                           }
                         ]
                       },
                       {
                         "t": "text",
-                        "v": " show a progress bar? Default: TRUE\n"
+                        "v": " show a progress\nbar? Default: TRUE. The simulations that run in C++ (see\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "exuber.ncores"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ") show none.\n"
                       }
                     ]
                   }
@@ -11697,14 +11710,14 @@
                     "body": [
                       {
                         "t": "text",
-                        "v": " Should lengthy operations use parallel computation? Default: TRUE in an\ninteractive session and FALSE otherwise (scripts, knitr and R CMD check),\nbecause starting workers costs a few seconds. Set it to TRUE in a script to opt\nin. The worker cluster is started once per session and reused. The\n"
+                        "v": " Should lengthy operations run on parallel worker processes? Default: TRUE in\nan interactive session and FALSE otherwise (scripts, knitr and R CMD check),\nbecause starting workers costs a few seconds. Set it to TRUE in a script to opt\nin. The worker cluster is started once per session and reused. The\nsimulations of "
                       },
                       {
                         "t": "code",
                         "c": [
                           {
                             "t": "text",
-                            "v": "radf_*_cv()"
+                            "v": "radf_recovery_cv()"
                           }
                         ]
                       },
@@ -11717,13 +11730,56 @@
                         "c": [
                           {
                             "t": "text",
-                            "v": "radf_*_distr()"
+                            "v": "radf_common_cv()"
                           }
                         ]
                       },
                       {
                         "t": "text",
-                        "v": " simulation engines honor the\noption ("
+                        "v": " honor\nthe option. The standalone tests and monitors\nrun serially regardless.\n"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "exuber.ncores"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " "
+              },
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " How many cores to use. It is the number of worker processes when\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "exuber.parallel"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " is TRUE. It is also, always, the number of threads on\nwhich "
                       },
                       {
                         "t": "code",
@@ -11756,7 +11812,7 @@
                         "c": [
                           {
                             "t": "text",
-                            "v": "radf_sb_cv()"
+                            "v": "radf_wb_ps_cv()"
                           }
                         ]
                       },
@@ -11769,7 +11825,59 @@
                         "c": [
                           {
                             "t": "text",
+                            "v": "radf_sb_cv()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " and their "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "_distr()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " versions, "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
                             "v": "radf_recovery_cv()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ",\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_tt_cv()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ", "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_sign_cv()"
                           }
                         ]
                       },
@@ -11782,43 +11890,13 @@
                         "c": [
                           {
                             "t": "text",
-                            "v": "radf_common_cv()"
+                            "v": "radf_sign_dm_cv()"
                           }
                         ]
                       },
                       {
                         "t": "text",
-                        "v": "). The standalone tests\nand monitors run serially regardless.\n"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "exuber.ncores"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": " "
-              },
-              {
-                "t": "list",
-                "ordered": false,
-                "items": [
-                  {
-                    "name": null,
-                    "body": [
-                      {
-                        "t": "text",
-                        "v": " How many cores to use for parallel computation. Default: the number of system\ncores minus 1 (2 in a non-interactive session), capped by the "
+                        "v": " run their replications in C++. Threads start\nat no noticeable cost, and the results of these functions do not depend on\nthe number of threads. Default: the number of system cores minus 1 (2 in a\nnon-interactive session), capped by the "
                       },
                       {
                         "t": "code",
@@ -11831,7 +11909,7 @@
                       },
                       {
                         "t": "text",
-                        "v": "\nenvironment variable when it is set.\n"
+                        "v": " environment variable\nwhen it is set.\n"
                       }
                     ]
                   }
@@ -14487,7 +14565,7 @@
             },
             {
               "t": "text",
-              "v": " is the\none-sided asymptotic calibration of HB for a 5\\% significance level (their\nSection 3). It is an asymptotic upper bound on the false-alarm probability (Chu,\nStinchcombe & White 1996) and not an exact size, so it is typically conservative\nin finite samples. It is ignored when "
+              "v": " is the\none-sided asymptotic calibration of HB for a 5% significance level (their\nSection 3). It is an asymptotic upper bound on the false-alarm probability (Chu,\nStinchcombe & White 1996) and not an exact size, so it is typically conservative\nin finite samples. It is ignored when "
             },
             {
               "t": "code",
@@ -16181,7 +16259,7 @@
           },
           {
             "t": "text",
-            "v": " the function applies Algorithm 1 of Wu, Shi & Wu (2025) to the whole path. It resamples the centred first differences of the series with replacement, cumulates them into a null random walk and recomputes the QPWY or QPSY path on it, "
+            "v": " the function applies Algorithm 1 of Wu, Shi & Wu (2025) to the whole path. It resamples the centered first differences of the series with replacement, cumulates them into a null random walk and recomputes the QPWY or QPSY path on it, "
           },
           {
             "t": "code",
@@ -16877,7 +16955,7 @@
             [
               {
                 "t": "text",
-                "v": "The asymptotic boundary is well sized near the median in finite samples, with a false-alarm rate of 3.5 to 4.0\\% at a nominal 5\\% (Gaussian and "
+                "v": "The asymptotic boundary is well sized near the median in finite samples, with a false-alarm rate of 3.5 to 4.0% at a nominal 5% (Gaussian and "
               },
               {
                 "t": "eqn",
@@ -16899,7 +16977,7 @@
               },
               {
                 "t": "text",
-                "v": "). Away from the median the small early windows make both statistics oversized, and QPSY badly so even with Gaussian innovations. The false-alarm rate of QPSY is 35\\% at "
+                "v": "). Away from the median the small early windows make both statistics oversized, and QPSY badly so even with Gaussian innovations. The false-alarm rate of QPSY is 35% at "
               },
               {
                 "t": "code",
@@ -16921,7 +16999,7 @@
               },
               {
                 "t": "text",
-                "v": " innovations it is 21\\% at "
+                "v": " innovations it is 21% at "
               },
               {
                 "t": "code",
@@ -16934,7 +17012,7 @@
               },
               {
                 "t": "text",
-                "v": " and 44\\% at "
+                "v": " and 44% at "
               },
               {
                 "t": "code",
@@ -16969,7 +17047,7 @@
               },
               {
                 "t": "text",
-                "v": " innovations the rate for QPWY is 7.5 to 8.5\\% at "
+                "v": " innovations the rate for QPWY is 7.5 to 8.5% at "
               },
               {
                 "t": "code",
@@ -16995,7 +17073,7 @@
               },
               {
                 "t": "text",
-                "v": " and 12.5\\% at "
+                "v": " and 12.5% at "
               },
               {
                 "t": "code",
@@ -17034,7 +17112,7 @@
               },
               {
                 "t": "text",
-                "v": " provides. With it the false-alarm rate was between 4.5 and 6.5\\% in all but one of the cases above ("
+                "v": " provides. With it the false-alarm rate was between 4.5 and 6.5% in all but one of the cases above ("
               },
               {
                 "t": "code",
@@ -17108,7 +17186,7 @@
               },
               {
                 "t": "text",
-                "v": ", which stays at 10\\% when "
+                "v": ", which stays at 10% when "
               },
               {
                 "t": "code",
@@ -21231,7 +21309,28 @@
           },
           {
             "t": "text",
-            "v": " on it. It then locates the first up-crossing of a critical-value boundary calibrated for the reversal, which is the market recovery date, and the next down-crossing, which is the crisis (collapse) origination date in the original series. Both are mapped back to the original time index."
+            "v": " on it. It then locates the first up-crossing of the critical-value boundary of "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_recovery_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_recovery_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", which is the market recovery date, and the next down-crossing, which is the crisis (collapse) origination date in the original series. Both are mapped back to the original time index."
           }
         ]
       ],
@@ -21391,7 +21490,7 @@
           },
           {
             "t": "text",
-            "v": ". The date-by-date boundary is a pointwise critical value, so a random walk crosses it somewhere in the sample far more often than the nominal level (about 29\\% of the time at n = 100 and the 95\\% level, the same rate as the forward boundary of "
+            "v": ". The date-by-date boundary is a pointwise critical value, so a random walk crosses it somewhere in the sample far more often than the nominal level (in about a quarter of samples at n = 100 and the 95% level, as with the forward boundary of "
           },
           {
             "t": "code",
@@ -22074,7 +22173,7 @@
                 "c": [
                   {
                     "t": "text",
-                    "v": "Validation status (2026-12-03)."
+                    "v": "Validation status (2026-12-19)."
                   }
                 ]
               },
@@ -22119,7 +22218,7 @@
               },
               {
                 "t": "text",
-                "v": " is biased late, by 14 observations on average. A short run of exceedances caused by noise in the recovery segment counts as the first up-crossing, and the down crossing that ends it then falls inside the recovery period. With "
+                "v": " is biased late, by 13 observations on average. A short run of exceedances caused by noise in the recovery segment counts as the first up-crossing, and the down crossing that ends it then falls inside the recovery period. With "
               },
               {
                 "t": "code",
@@ -22145,7 +22244,7 @@
               },
               {
                 "t": "text",
-                "v": " is under two observations and its mean absolute error falls from 19 to 8, close to that of "
+                "v": " is under two observations and its mean absolute error falls from 19 to 7, close to that of "
               },
               {
                 "t": "code",
@@ -22244,7 +22343,7 @@
           },
           {
             "t": "text",
-            "v": " uses. They are calibrated to the null limiting distribution of that statistic (Theorem 1 of Phillips & Shi 2014) and not to the standard forward boundary of "
+            "v": " uses. Under the null, a reversed random walk is a random walk plus a constant, and the intercept in every window regression removes the constant. The reverse statistic therefore has the null distribution of the forward one, and the function runs the Monte Carlo simulation of "
           },
           {
             "t": "code",
@@ -22265,28 +22364,33 @@
           },
           {
             "t": "text",
-            "v": ". The simulated null path is reversed before the recursive computation, because reversal induces an endogeneity that has no analogue in the forward regression (see the Details of "
+            "v": ". It differs from "
           },
           {
             "t": "code",
             "c": [
               {
-                "t": "link",
-                "topic": "radf_recovery",
-                "external": false,
-                "href": null,
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "radf_recovery"
-                  }
-                ]
+                "t": "text",
+                "v": "radf_mc_cv()"
               }
             ]
           },
           {
             "t": "text",
-            "v": ")."
+            "v": " in what it returns: the GSADF critical value that gates the dating, and the "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "bsadf"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " boundary in reverse time."
           }
         ]
       ],
@@ -25393,7 +25497,7 @@
           },
           {
             "t": "text",
-            "v": ", and not only its significance, is defined with a bootstrap-calibrated scaling ratio between the 95\\% critical values of "
+            "v": ", and not only its significance, is defined with a bootstrap-calibrated scaling ratio between the 95% critical values of "
           },
           {
             "t": "code",
@@ -27189,7 +27293,7 @@
           },
           {
             "t": "text",
-            "v": ", the values at (10\\%, 5\\%, 1\\%) are (2.410, 2.734, 3.248). "
+            "v": ", the values at (10%, 5%, 1%) are (2.410, 2.734, 3.248). "
           },
           {
             "t": "code",
@@ -29613,7 +29717,7 @@
           },
           {
             "t": "text",
-            "v": ", the values at (10\\%, 5\\%, 1\\%) are (2.319, 2.626, 3.223). This published triple is for STADF and not for GSTADF ("
+            "v": ", the values at (10%, 5%, 1%) are (2.319, 2.626, 3.223). This published triple is for STADF and not for GSTADF ("
           },
           {
             "t": "code",
@@ -30727,7 +30831,7 @@
           },
           {
             "t": "text",
-            "v": " generates critical values for the recursive unit root tests with the wild bootstrap of Phillips & Shi (2020). The scheme fits a null AR model and resamples its residuals, and it is asymptotically robust to non-stationary volatility. "
+            "v": " generates critical values for the recursive unit root tests with the wild bootstrap of Phillips & Shi (2020). The scheme fits a null AR model to the whole sample and builds each bootstrap series from its residuals, each drawn at a random date and multiplied by a standard normal draw. "
           },
           {
             "t": "code",
@@ -30740,7 +30844,7 @@
           },
           {
             "t": "text",
-            "v": " computes the distribution. In contrast to the non-parametric multiplier bootstrap of Harvey et al. (2016) in "
+            "v": " computes the distribution. Unlike the multiplier bootstrap of Harvey et al. (2016) in "
           },
           {
             "t": "code",
@@ -30799,7 +30903,56 @@
           }
         ]
       ],
-      "details": null,
+      "details": [
+        [
+          {
+            "t": "text",
+            "v": "Because the residuals are drawn at random dates, the bootstrap shocks have the same variance in every period, and the critical values do not adapt to volatility that shifts during the sample. When volatility rises, the tests reject too often. In a sample of 200 observations of a random walk whose volatility triples half-way through, the SADF test at the 5% level rejected 35% of the time with these critical values and 8% with those of "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_wb_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_wb_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ". Use "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_wb_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_wb_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " when volatility may shift."
+          }
+        ]
+      ],
       "arguments": [
         {
           "name": "data",
@@ -30985,7 +31138,33 @@
           "desc": [
             {
               "t": "text",
-              "v": "A positive integer. Number of lags when type is \"fixed\" or number\nof max lags when type is either \"aic\" or \"bic\"."
+              "v": "A non-negative integer. The lag of the null AR model that\ngenerates the bootstrap series when type is \"fixed\", or its maximum when type\nis \"aic\" or \"bic\". The bootstrap statistics are always computed with\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "adflag"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " lags, so the critical values go with "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "radf(data, lag = adflag)"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
             }
           ]
         },
@@ -31003,7 +31182,7 @@
           "desc": [
             {
               "t": "text",
-              "v": "A positive integer. The simulated sample size."
+              "v": "A positive integer. The simulated sample size. The residuals are\nstill drawn from the fit to the whole sample."
             }
           ]
         },
@@ -34202,7 +34381,7 @@
         ]
       },
       "format": null,
-      "examples": "x <- sim_common(n_series = 5, n = 100, seed = 123)\nx\n\n# Plot every observed series (grey) against the shared latent factor (red)\nmatplot(x, type = \"l\", col = \"grey60\", lty = 1, xlab = \"t\", ylab = \"value\",\n  main = \"sim_common(): observed series driven by one latent bubble factor\")\nlines(attr(x, \"factor\"), col = \"red\", lwd = 2)\nlegend(\"topleft\", legend = c(\"observed series\", \"latent factor\"),\n  col = c(\"grey60\", \"red\"), lty = 1, bty = \"n\")",
+      "examples": "x <- sim_common(n_series = 5, n = 100, seed = 123)\nx\n\n# Plot every observed series (gray) against the shared latent factor (red)\nmatplot(x, type = \"l\", col = \"grey60\", lty = 1, xlab = \"t\", ylab = \"value\",\n  main = \"sim_common(): observed series driven by one latent bubble factor\")\nlines(attr(x, \"factor\"), col = \"red\", lwd = 2)\nlegend(\"topleft\", legend = c(\"observed series\", \"latent factor\"),\n  col = c(\"grey60\", \"red\"), lty = 1, bty = \"n\")",
       "references": [
         [
           {
@@ -41899,7 +42078,155 @@
           ]
         }
       ],
-      "value": null,
+      "value": {
+        "kind": "prose",
+        "paragraphs": [
+          [
+            {
+              "t": "text",
+              "v": "A "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": null,
+                  "external": true,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "tibble::tibble()"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " with one row for each dated episode and the columns "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "id"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Start"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "End"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Duration"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Ongoing"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ". A panel result has no "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ". With no episodes the table has these columns and no rows."
+            }
+          ]
+        ]
+      },
       "format": null,
       "examples": "rsim_data <- radf(sim_data)\nds_data <- datestamp(rsim_data)\n\n# One row per detected explosive episode, across all series\ntidy(ds_data)\n\n# Pass the table to ggplot2 if the default layout of autoplot() does not suit you\nlibrary(ggplot2)\ntidy(ds_data) %>%\n  ggplot(aes(y = id)) +\n  geom_segment(aes(x = Start, xend = End, yend = id), linewidth = 3)",
       "references": null,
@@ -42438,7 +42765,38 @@
           ]
         }
       ],
-      "value": null,
+      "value": {
+        "kind": "prose",
+        "paragraphs": [
+          [
+            {
+              "t": "text",
+              "v": "A "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": null,
+                  "external": true,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "tibble::tibble()"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " in long format, with one row for each series, statistic and significance level, holding the test statistic and its critical value. With panel critical values it holds the panel statistic."
+            }
+          ]
+        ]
+      },
       "format": null,
       "examples": "rsim_data <- radf(sim_data, minw = 20)\ncv <- radf_wb_cv(sim_data, minw = 20)\n\n# One row per series/statistic, statistic and critical value side by side\ntidy_join(rsim_data, cv)\n\n# summary() and diagnostics() are themselves built on top of tidy_join()\nsummary(rsim_data, cv = cv)",
       "references": null,

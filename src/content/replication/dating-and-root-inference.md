@@ -1,7 +1,7 @@
 ---
 title: "Dating and root inference"
 blurb: "Origination, collapse and recovery dates, plus confidence intervals on the explosive root itself."
-order: 2
+order: 3
 ---
 Once `radf()` or `datestamp()` has flagged an episode as explosive, two questions follow. **Dating** asks when the episode started, ended or recovered. **Root inference** asks how explosive it was: what the autoregressive root $\rho$ is, what confidence interval it carries and how fast the series was doubling. The two sit in one file because they are consecutive steps in the exuber workflow (`radf()`, then `datestamp()`, then a sub-sample, then refinement). The methods share little statistical machinery. Status labels are the ones used in [volatility-robustness.md](/replication/volatility-robustness).
 
@@ -345,7 +345,9 @@ $$
 
 Because $\hat g_c$ is searched only after $\hat g_e$, $\hat f_c \le \hat f_r$ always. $\hat f_c$ is the collapse-onset date of the original series, derived by reverse regression as an alternative to the collapse date that PSY's forward test already gives, and $\hat f_r$ follows it. Reversing a mildly explosive process followed by a mildly integrated collapse turns the collapse regime into an explosive regime in reverse time, so recovery and crisis dating become the right-tailed test of PSY applied to `rev(x)`.
 
-Theorem 1 shows that the null limit of the reverse statistic, $F_g(W, g_0)$, is not the forward distribution $F_f(W, f_0)$. Reversing a random walk makes the reversed lagged regressor correlated with the reversed current error ($E[X^*_{T-j+2}\,\varepsilon_{T-j+2}] \ne 0$), which changes the critical values even under the null. A paired Monte Carlo ($n = 100$, `minw = 20`, 5000 replications) comparing `radf_mc_cv()` with the same recursion on the reversed path gives critical values that differ by about 0.04 on average and up to about 0.11 at the 95% level.
+Under the null the reverse statistic has exactly the null distribution of the forward one. A reversed random walk is a random walk plus a constant: `rev(cumsum(e))` equals $e_1 + \dots + e_n$ plus the random walk with increments $-e_n, \dots, -e_2$, which are iid $N(0, 1)$. Every window regression has an intercept, so the constant drops out. On single paths the reverse statistic equals `radf()` on that random walk to $6 \times 10^{-13}$ (50 paths, lags 0–2). Theorem 1 writes the limit $F_g(W, g_0)$ in terms of the original-time Brownian motion $W$. The correlation it notes between the reversed regressor and the reversed error ($E[X^*_{T-j+2}\,\varepsilon_{T-j+2}] \ne 0$) runs through the level $X_T$, which the intercept absorbs, and it is the source of the $\tfrac12 g_w$ term. Written in terms of the reversed process $W^*(s) = W(1) - W(1 - s)$, itself a standard Brownian motion, $F_g$ is the forward limit $F_f$.
+
+Until 2026-12-19 this section said the critical values differ, citing a paired Monte Carlo with 5000 replications in which they differed by about 0.04 on average and up to 0.11. At that size the standard error of such a difference is about 0.045, so the gap was simulation noise. With 20000 independent replications each, the reverse and forward 95% `bsadf` boundaries differ by 0.014 on average (at most 0.037), against 0.012 (at most 0.022) between two forward runs.
 
 Section 4.3 of the paper has a separate sequential extension (eq. 10–11). It applies the reverse regression repeatedly on a growing sample from the collapse date $T_c$ forward, and stops at the first sample end for which a correction is detected. It produces the further correction of January 2004 and the full return to normal conditions in May 2004 in their dot-com application. It is not part of the eq. 8–9 pair and is not implemented. It would be an outer loop around `radf_recovery()`, similar in structure to `monitor()`.
 
@@ -353,22 +355,22 @@ In that application (Section 5, NASDAQ price–dividend ratio, reported in prose
 
 ### Implementation
 
-`radf_recovery()` runs the `bsadf` recursion of `radf()` on the reversed series, compares it with a reversal-calibrated boundary and maps the first up-crossing and down-crossing back through $f = n + 1 - g$. `radf_recovery_cv()` produces the boundary by the simulate-then-quantile construction of `radf_mc_cv()`, including its `cummax(badf)` shortcut for the `bsadf` boundary, with one added `rev()` before the recursion. No C++ and no new statistic are needed.
+`radf_recovery()` runs the `bsadf` recursion of `radf()` on the reversed series, compares it with the boundary of `radf_recovery_cv()` and maps the first up-crossing and down-crossing back through $f = n + 1 - g$. `radf_recovery_cv()` produces the boundary by the simulate-then-quantile construction of `radf_mc_cv()`, including its `cummax(badf)` shortcut for the `bsadf` boundary. Because the reverse statistic has the forward null distribution, it runs the same simulation loop (exubercore's `radf_mc()`, since 2026-12-19; it used to reverse each simulated path first, which changed nothing but the draws).
 
 Two additions sit on top of eq. 8–9 (2026-12-03). First, a series is dated only when the GSADF statistic of the reversed series exceeds its own critical value, which `radf_recovery_cv()` returns as `gsadf_cv`. This is the reverse-time counterpart of `datestamp()` giving no episodes to a series that does not reject. Second, `min_duration` is the minimum duration $L_T$ of the paper's eq. 5–6, taken from PSY: a run of exceedances shorter than $L_T$ periods is skipped, and the dates come from the first run that lasts long enough. The default `min_duration = 0` keeps the literal rule, and `psy_ds(n)` gives PSY's $\log T$. The paper notes that $L_T$ is often unnecessary when the interest is in abrupt crises, so the choice is left to the user. Both additions are in pyexuber too.
 
 ### Validation
 
-The numbers below use $n = 100$, `minw = 20`, the 95% level and one reversal-calibrated critical value (1000 replications) reused across all draws: 200 random walks for the null and 40 draws of a smooth collapse-then-recovery process (true collapse at 40, true recovery at 65).
+The numbers below use $n = 100$, `minw = 20`, the 95% level and one critical value from `radf_recovery_cv()` (1000 replications) reused across all draws: 200 random walks for the null and 40 draws of a smooth collapse-then-recovery process (true collapse at 40, true recovery at 65).
 
 | Rule | False detection under H0 | $f_c$ bias | $f_c$ mean abs. error | $f_r$ bias | $f_r$ mean abs. error |
 |---|---|---|---|---|---|
-| eq. 8–9 literally | 0.290 | 13.4 | 18.8 | 2.2 | 9.0 |
-| with the GSADF gate (the default) | 0.045 | 13.4 | 18.8 | 2.2 | 9.0 |
-| gate and `min_duration = psy_ds(n)` (5) | 0.020 | −1.6 | 7.6 | −4.8 | 7.3 |
+| eq. 8–9 literally | 0.265 | 13.4 | 18.6 | 2.1 | 9.1 |
+| with the GSADF gate (the default) | 0.045 | 13.4 | 18.6 | 2.1 | 9.1 |
+| gate and `min_duration = psy_ds(n)` (5) | 0.020 | −1.5 | 7.4 | −4.9 | 7.4 |
 
-- The 29% false-detection rate of the literal rule does not come from the reversal. The forward `bsadf` sequence crosses the pointwise `bsadf_cv` of `radf_mc_cv()` in 29% of the same 200 random walks. A date-by-date critical value controls the size at each date and not over the whole sample, so some crossing somewhere is common. The gate on the sample-wide statistic brings the rate back to the nominal level.
-- Without a minimum duration, $f_c$ is late by 13 observations on average. In reverse time the recovery segment comes first, and a short noise-driven run above the boundary there counts as the up-crossing. The down-crossing that ends it then lies in the recovery period, so $f_c$ lands well after the true collapse, and $f_r$ is noisier for the same reason. With $L_T = 5$ the first run that counts is the reversed collapse itself. The mean absolute error of $f_c$ falls to 7.6, close to that of $f_r$, and $f_r$ is about five observations early, in the same direction and of similar size as the roughly six observations early in Table 5 of the paper.
+- The 26.5% false-detection rate of the literal rule does not come from the reversal. The forward `bsadf` sequence crosses the pointwise `bsadf_cv` of `radf_mc_cv()` in 24.5% of the same 200 random walks. A date-by-date critical value controls the size at each date and not over the whole sample, so some crossing somewhere is common. The gate on the sample-wide statistic brings the rate back to the nominal level.
+- Without a minimum duration, $f_c$ is late by 13 observations on average. In reverse time the recovery segment comes first, and a short noise-driven run above the boundary there counts as the up-crossing. The down-crossing that ends it then lies in the recovery period, so $f_c$ lands well after the true collapse, and $f_r$ is noisier for the same reason. With $L_T = 5$ the first run that counts is the reversed collapse itself. The mean absolute error of $f_c$ falls to 7.4, close to that of $f_r$, and $f_r$ is about five observations early, in the same direction and of similar size as the roughly six observations early in Table 5 of the paper.
 - $f_c \le f_r$ holds by construction whenever both dates are identified and uncensored, and it held in every replication.
 
 The roxygen documentation of `radf_recovery()` gives the same numbers, and the function emits a short caveat when it is called with `min_duration = 0`. Replication script: [replication/dating-and-root-inference/radf_recovery_validation.R](#script-radf_recovery_validation).

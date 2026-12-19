@@ -1,7 +1,7 @@
 ---
 title: "Parity, which method is implemented where"
 blurb: "Which method is implemented in exubercore, exuber and pyexuber, and which are deferred or out of scope, one row per method."
-order: 8
+order: 9
 ---
 The table has one row per method and one column per implementation. We
 keep it by hand, so update the row whenever you ship or port something (see
@@ -40,11 +40,11 @@ marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 
 | Method | Family file | exubercore | exuber | pyexuber | Notes |
 |---|---|---|---|---|---|
-| STADF/GSTADF, time-transformed | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_tt()`, `radf_tt_cv()` | `radf_tt()`, `radf_tt_cv()` | |
+| STADF/GSTADF, time-transformed | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()`, `radf_gls_mc(transform = 0)` (v0.5.0) | `radf_tt()`, `radf_tt_cv()` | `radf_tt()`, `radf_tt_cv()` | |
 | Kernel-purge heteroskedasticity test | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_kp()` | `radf_kp()` | |
 | SBZ (WLS + kernel volatility), union | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | |
 | Hafner skew-corrected wild bootstrap | [volatility-robustness.md](/replication/volatility-robustness) | `radf_wb(dist = 2)` (sim.hpp, v0.4.0) | `radf_wb_cv(dist_skew = TRUE)` | `radf_wb_cv(dist_skew=True)` | |
-| Sign-based sGSADF, + demeaned/level-shift variant | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | |
+| Sign-based sGSADF, + demeaned/level-shift variant | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()`, `radf_gls_mc(transform = 1, 2)` (v0.5.0) | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | |
 | Stochastic explosive-coefficient SSU/GSSU + UR/GUR union | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `ssu_test(type = "gssu", union = TRUE)` | `ssu_test(type="gssu", union=True)` | Table I critical values throughout. In Python the `radf()` side of the union needs `_core` |
 | CUSUM-type tests (CS/GCS/CSSQ/GCSSQ) | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `cusum_test()` | `cusum_test()` | not re-exported from `exuber/__init__.py`, which is also true of the other Python ports in this section |
 | SV-ADF asymmetric-threshold dating | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `datestamp(option = "svadf")` | `datestamp(option="svadf")` | |
@@ -58,7 +58,7 @@ marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 | HLS SSR/BIC dating | [dating-and-root-inference.md](/replication/dating-and-root-inference) | n/a | `dating_hls()` | `dating_hls()` | |
 | HLW multi-bubble dating, with run-joining | [dating-and-root-inference.md](/replication/dating-and-root-inference) | n/a | `dating_hlw(join = )` | `dating_hlw(join=)` | |
 | KNP bias-corrected dating, + multi-bubble DP | [dating-and-root-inference.md](/replication/dating-and-root-inference) | n/a | `dating_knp(breaks = )` | `dating_knp(breaks=)` | number of breaks taken as given, as in the paper |
-| Reverse-regression recovery dating | [dating-and-root-inference.md](/replication/dating-and-root-inference) | n/a | `radf_recovery()`, `radf_recovery_cv()` | `radf_recovery()`, `radf_recovery_cv()` | same in both: reverse-GSADF gate and `min_duration` (2026-12-03). The `f_c` bias of the literal rule, `min_duration = 0`, is documented in the family file |
+| Reverse-regression recovery dating | [dating-and-root-inference.md](/replication/dating-and-root-inference) | `radf_mc()` (the reverse null is the forward one) | `radf_recovery()`, `radf_recovery_cv()` | `radf_recovery()`, `radf_recovery_cv()` | same in both: reverse-GSADF gate and `min_duration` (2026-12-03). The `f_c` bias of the literal rule, `min_duration = 0`, is documented in the family file |
 
 ## Monitoring
 

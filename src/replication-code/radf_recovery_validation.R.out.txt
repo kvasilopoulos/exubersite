@@ -1,31 +1,36 @@
-=== 1. Reversal-calibrated CV differs from forward CV ===
-(paired Monte Carlo on the same draws; Theorem 1 says the reverse
-statistic has a different null limit)
+=== 1. Under H0 the reverse statistic has the forward null distribution ===
+rev(cumsum(e)) is a constant plus the random walk with increments
+-e[n:2], and the intercept removes the constant:
 
-Max abs diff (95% col): 0.1148564 
-Mean abs diff (95% col): 0.03779908 
+max |radf(reversed) - radf(random walk)|, 50 paths, lags 0-2: 6e-13 
+
+Monte Carlo on independent draws (20000 reps each): the reverse and
+forward 95% bsadf boundaries differ by as much as two forward runs do.
+At 5000 reps the standard error of such a difference is about 0.045,
+so the gaps of up to 0.11 an earlier 5000-rep paired run found are noise.
+
+reverse vs forward:  mean |d| 0.014, max |d| 0.037
+forward vs forward:  mean |d| 0.012, max |d| 0.022
 
 === 2. radf_recovery_cv(), one estimate (nrep = 1000) reused below ===
 
-reverse GSADF critical value (95%): 1.940901 
+reverse GSADF critical value (95%): 1.90934 
 
 === 3. False detection under a random walk (200 draws) and dating ===
 === accuracy on the collapse-then-recovery process (40 draws)     ===
 
                                 h0_false_detection alt_detected uncensored
-literal rule (eq. 8-9)                       0.290            1         40
+literal rule (eq. 8-9)                       0.265            1         40
 gate only (default)                          0.045            1         40
 gate + min_duration = psy_ds(n)              0.020            1         40
                                 f_c_bias f_c_mae f_r_bias f_r_mae
-literal rule (eq. 8-9)            13.375  18.775    2.200   9.000
-gate only (default)               13.375  18.775    2.200   9.000
-gate + min_duration = psy_ds(n)   -1.600   7.550   -4.825   7.325
+literal rule (eq. 8-9)            13.400  18.600    2.100   9.050
+gate only (default)               13.400  18.600    2.100   9.050
+gate + min_duration = psy_ds(n)   -1.525   7.425   -4.925   7.425
 
 f_c <= f_r whenever both are identified and uncensored: TRUE 
 
 === 4. The 29% is the pointwise boundary, not the reversal ===
 (forward bsadf against radf_mc_cv()'s bsadf_cv on the same 200 draws)
 
-forward date-by-date crossing rate under H0: 0.290
-
-[exit status 0, 134 s]
+forward date-by-date crossing rate under H0: 0.245

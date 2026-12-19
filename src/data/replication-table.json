@@ -177,7 +177,7 @@
     "check": "structural invariant + Monte Carlo bias/false-detection rate + min_duration",
     "kind": "clean",
     "verdict": "clean",
-    "detail": "the reverse-GSADF gate, in place since 2026-12-03, gives 4.5% false detection (29% without it, the same as the forward pointwise boundary). With the literal rule (min_duration = 0) f_c is 13 observations late; min_duration = psy_ds(n) cuts its mean absolute error from 18.8 to 7.6."
+    "detail": "the reverse-GSADF gate, in place since 2026-12-03, gives 4.5% false detection (26.5% without it, against 24.5% for the forward pointwise boundary). With the literal rule (min_duration = 0) f_c is 13 observations late; min_duration = psy_ds(n) cuts its mean absolute error from 18.6 to 7.4. The reverse statistic equals radf() on a random walk to 6e-13 under the null, so its critical values are the forward ones (2026-12-19)."
   },
   {
     "item": "Quantile-based global test (Wu, Shi & Wu 2025)",

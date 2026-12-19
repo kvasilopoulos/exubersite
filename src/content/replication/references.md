@@ -1,7 +1,7 @@
 ---
 title: "References, full bibliography"
 blurb: "Full bibliography behind the replication record, organised by methodological family."
-order: 9
+order: 10
 ---
 This file lists every paper the project has touched, organized to match the
 family files (`volatility-robustness.md`, `dating-and-root-inference.md` and
@@ -24,7 +24,7 @@ The "Status" column says what exuber does with each paper:
 | Phillips, P.C.B., Wu, Y. & Yu, J. (2011). "Explosive Behavior in the 1990s Nasdaq: When Did Exuberance Escalate Asset Values?" *International Economic Review*, 52(1), 201-226. Working paper: Cowles Foundation DP 1699. | Implemented: `radf()` (`sadf`, `badf`) |
 | Phillips, P.C.B., Shi, S. & Yu, J. (2015a). "Testing for Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the S&P 500." *International Economic Review*, 56(4), 1043-1078. | Implemented: `radf()` (`gsadf`) |
 | Phillips, P.C.B., Shi, S. & Yu, J. (2015b). "Testing for Multiple Bubbles: Limit Theory of Real-Time Detectors." *International Economic Review*, 56(4), 1079-1134. Working paper: Cowles Foundation DP 1915. | Implemented: `radf()` (`bsadf`), `datestamp()` |
-| Pavlidis et al. (2016) (cited by exuber's existing code, not re-verified) | Implemented: `radf_sb_cv()` |
+| Pavlidis, E., Yusupova, A., Paya, I., Peel, D., Martínez-García, E., Mack, A. & Grossman, V. (2016). "Episodes of Exuberance in Housing Markets: In Search of the Smoking Gun." *J. Real Estate Finance and Economics*, 53(4), 419-449. `doi:10.1007/s11146-015-9531-2` | Implemented: `radf_sb_cv()`, `radf_sb_distr()` (panel sieve bootstrap) |
 
 ## Volatility robustness
 
@@ -36,6 +36,10 @@ The "Status" column says what exuber does with each paper:
 | Harvey, D.I., Leybourne, S.J., Taylor, A.M.R. & Zu, Y. (2024/2025). "A new heteroskedasticity-robust test for explosive bubbles." *JTSA*, 46(5), 846-866. `doi:10.1111/jtsa.12784` | Implemented: `radf_kp()` (with-intercept variant) |
 | Hafner, C.M. (2020). "Testing for Bubbles in Cryptocurrencies with Time-Varying Volatility." *J. Financial Econometrics*, 18(2), 233-249. | Implemented: `radf_wb_cv(..., dist_skew = TRUE)` |
 | Pedersen, T.Q. & Montes Schütte, E.C. (2020). "Testing for Explosive Bubbles in the Presence of Autocorrelated Innovations." *J. Empirical Finance*, 58, 207-225. | Implemented: `radf_sb_cv()` |
+| Harvey, D.I., Leybourne, S.J., Sollis, R. & Taylor, A.M.R. (2016). "Tests for explosive financial bubbles in the presence of non-stationary volatility." *J. Empirical Finance*, 38(B), 548-574. `doi:10.1016/j.jempfin.2015.09.002` | Implemented: `radf_wb_cv()`, `radf_wb_distr()` |
+| Phillips, P.C.B. & Shi, S. (2020). "Real time monitoring of asset markets: Bubbles and crises." In *Handbook of Statistics*, Vol. 42, 61-80. `doi:10.1016/bs.host.2018.12.002` | Implemented: `radf_wb_ps_cv()`, `radf_wb_ps_distr()` |
+| Palm, F.C., Smeekes, S. & Urbain, J.-P. (2008). "Bootstrap Unit-Root Tests: Comparison and Extensions." *J. Time Series Analysis*, 29(2), 371-401. `doi:10.1111/j.1467-9892.2007.00565.x` | Background: sieve bootstrap design (residual- vs difference-based, deterministics) |
+| Chang, Y. & Park, J.Y. (2003). "A Sieve Bootstrap for the Test of a Unit Root." *J. Time Series Analysis*, 24(4), 379-400. `doi:10.1111/1467-9892.00312` | Background: the sieve bootstrap for unit root tests |
 | Kurozumi, E. & Nishi, M. (2025). "Testing for a bubble with a stochastically varying explosive coefficient." *JTSA*, 46(5), 945-965. | Implemented: `ssu_test()`, `cusum_test()` |
 | Sarkar, A. & Wells, M.T. (2026). "Is There an AI Bubble? Robust Date-Stamping for Periods of Exuberance." *Frontiers of Mathematical Finance* 10, 1–42. doi:10.3934/fmf.2026005. Preprint arXiv:2604.12062. Theory: Sarkar & Wells, "Double Local-to-Unity," arXiv:2512.06823. | Implemented, experimental: `datestamp(option = "svadf")` |
 | Monschang, V. & Wilfling, B. (2021). "Sup-ADF-style bubble-detection methods under test." *Empirical Economics*, 61, 145-172. `doi:10.1007/s00181-020-01859-7` | Simulation DGP: `sim_vol_garch()` (TGARCH with leverage) and `sim_blan(type = "rotermann_wilfling")`, see [simulation-dgps.md](/replication/simulation-dgps#12-tgarch11-with-leverage-effect) |

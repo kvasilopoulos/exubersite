@@ -1,8 +1,8 @@
 # Validation script for radf_recovery()/radf_recovery_cv() (Phillips &
 # Shi 2014, "Financial Bubble Implosion and Reverse Regression").
 #
-# Checks that the reversal-calibrated critical value differs from the forward
-# one, then measures the false-detection rate under a random walk and the bias
+# Checks that the reverse statistic has the null distribution of the forward
+# one (an exact identity on each path), then measures the false-detection rate under a random walk and the bias
 # of f_c and f_r on a collapse-then-recovery process, for the literal crossing
 # rule of eq. 8-9 and for the two additions radf_recovery() makes: the gate on
 # the reverse GSADF and the minimum duration L_T (min_duration). See
@@ -16,22 +16,42 @@ devtools::load_all("exuber", quiet = TRUE)
 
 n <- 100; minw <- 20; lvl_lab <- "95%"
 
-cat("=== 1. Reversal-calibrated CV differs from forward CV ===\n")
-cat("(paired Monte Carlo on the same draws; Theorem 1 says the reverse\n")
-cat("statistic has a different null limit)\n\n")
-nrep_cv_check <- 5000
+cat("=== 1. Under H0 the reverse statistic has the forward null distribution ===\n")
+cat("rev(cumsum(e)) is a constant plus the random walk with increments\n")
+cat("-e[n:2], and the intercept removes the constant:\n\n")
 set.seed(7)
-res_fwd <- matrix(NA_real_, nrow = n - minw, ncol = nrep_cv_check)
-res_rev <- matrix(NA_real_, nrow = n - minw, ncol = nrep_cv_check)
-for (i in 1:nrep_cv_check) {
-  y <- cumsum(rnorm(n))
-  res_fwd[, i] <- exuber:::rls_gsadf(exuber:::unroot(y, lag = 0), min_win = minw, lag = 0)[1:(n - minw)]
-  res_rev[, i] <- exuber:::rls_gsadf(exuber:::unroot(rev(y), lag = 0), min_win = minw, lag = 0)[1:(n - minw)]
+gap <- 0
+for (i in 1:50) {
+  e <- rnorm(n)
+  for (lag in 0:2) {
+    a <- exuber:::rls_gsadf(exuber:::unroot(rev(cumsum(e)), lag), min_win = minw, lag = lag)
+    b <- exuber:::rls_gsadf(exuber:::unroot(cumsum(c(0, -e[n:2])), lag), min_win = minw, lag = lag)
+    gap <- max(gap, abs(a - b))
+  }
 }
-cv_fwd <- t(apply(apply(res_fwd, 2, cummax), 1, quantile, probs = c(0.9, 0.95, 0.99)))
-cv_rev <- t(apply(apply(res_rev, 2, cummax), 1, quantile, probs = c(0.9, 0.95, 0.99)))
-cat("Max abs diff (95% col):", max(abs(cv_fwd[, "95%"] - cv_rev[, "95%"])), "\n")
-cat("Mean abs diff (95% col):", mean(abs(cv_fwd[, "95%"] - cv_rev[, "95%"])), "\n\n")
+cat("max |radf(reversed) - radf(random walk)|, 50 paths, lags 0-2:", format(gap, digits = 3), "\n\n")
+
+cat("Monte Carlo on independent draws (20000 reps each): the reverse and\n")
+cat("forward 95% bsadf boundaries differ by as much as two forward runs do.\n")
+cat("At 5000 reps the standard error of such a difference is about 0.045,\n")
+cat("so the gaps of up to 0.11 an earlier 5000-rep paired run found are noise.\n\n")
+nrep_cv_check <- 20000
+bsadf_cv95 <- function(reverse) {
+  res <- vapply(seq_len(nrep_cv_check), function(i) {
+    y <- cumsum(rnorm(n))
+    if (reverse) y <- rev(y)
+    exuber:::rls_gsadf(exuber:::unroot(y, lag = 0), min_win = minw, lag = 0)[1:(n - minw)]
+  }, numeric(n - minw))
+  apply(apply(res, 2, cummax), 1, quantile, probs = 0.95)
+}
+set.seed(7)
+cv_rev <- bsadf_cv95(TRUE)
+cv_fwd <- bsadf_cv95(FALSE)
+cv_fwd2 <- bsadf_cv95(FALSE)
+cat(sprintf("reverse vs forward:  mean |d| %.3f, max |d| %.3f\n",
+            mean(abs(cv_rev - cv_fwd)), max(abs(cv_rev - cv_fwd))))
+cat(sprintf("forward vs forward:  mean |d| %.3f, max |d| %.3f\n\n",
+            mean(abs(cv_fwd2 - cv_fwd)), max(abs(cv_fwd2 - cv_fwd))))
 
 cat("=== 2. radf_recovery_cv(), one estimate (nrep = 1000) reused below ===\n\n")
 cv <- radf_recovery_cv(n = n, minw = minw, nrep = 1000, seed = 99)

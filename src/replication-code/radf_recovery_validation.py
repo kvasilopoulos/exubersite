@@ -14,11 +14,12 @@ RNG note: numpy's Generator, not R's RNG (see rootstamp_validation.py's
 module docstring for the same convention elsewhere in this port).
 
 R's own script (docs/dating-and-root-inference.md,
-"Reverse-regression recovery dating"), reports for context (not asserted
-here bit-for-bit): max abs CV diff ~0.11, mean abs CV diff ~0.04 at the
-95% level; H0 false-detection rate ~29% (n=100, minw=20); f_r mean
-|bias| ~a few observations (paper's own ~6-early finding); f_c's bias
-materially larger.
+"Reverse-regression recovery dating") reports for context (not asserted
+here bit-for-bit): the reverse statistic equals radf() on a random walk
+to 1e-12, so the reverse and forward critical values share one null
+distribution; the literal crossing rule detects in about 27% of random
+walks (n=100, minw=20); f_r has a bias of a few observations; f_c's bias
+is larger unless min_duration is set.
 
 Run standalone (needs the built extension):
 uv run --project pyexuber python
@@ -29,25 +30,27 @@ import warnings
 
 import numpy as np
 
-from exuber.cv import radf_mc_cv
-from exuber.radf_recovery import radf_recovery, radf_recovery_cv
+from exuber.radf_recovery import radf_recovery
 
 
-def check_reversal_calibrated_cv_differs_from_forward() -> None:
-    print("=== 1. Reversal-calibrated CV differs from forward CV ===")
-    print("(confirms Theorem 1's endogeneity finding: the reverse-time")
-    print(" regression has no forward-regression analogue, so its null")
-    print(" distribution -- and hence critical values -- genuinely differ)\n")
+def check_reverse_statistic_has_forward_null() -> None:
+    print("=== 1. Under H0 the reverse statistic has the forward null distribution ===")
+    print("(rev(cumsum(e)) is a constant plus the random walk with increments")
+    print(" -e[n:2], and the intercept in every window removes the constant)\n")
+    from exuber import _core
+    from exuber._unroot import unroot
+
     n, minw = 100, 20
-    fwd = radf_mc_cv(n, minw=minw, nrep=2000, seed=7)
-    rev = radf_recovery_cv(n, minw=minw, nrep=2000, seed=7)
-    diff_95 = np.abs(fwd.bsadf_cv[:, 1] - rev.bsadf_cv[:, 1])
-    print(f"  max abs diff (95% col):  {diff_95.max()}")
-    print(f"  mean abs diff (95% col): {diff_95.mean()}")
-    # a genuinely different distribution shows up as a nontrivial gap --
-    # not asserting the exact R figures (different RNG/nrep), just that
-    # the two boundaries aren't the same (would be ~0 diff if they were).
-    assert diff_95.mean() > 0.005
+    rng = np.random.default_rng(7)
+    gap = 0.0
+    for _ in range(20):
+        e = rng.normal(size=n)
+        for lag in range(3):
+            a = _core.radf_stat(unroot(np.cumsum(e)[::-1].copy(), lag=lag), minw, lag)
+            b = _core.radf_stat(unroot(np.cumsum(np.r_[0.0, -e[:0:-1]]), lag=lag), minw, lag)
+            gap = max(gap, float(np.max(np.abs(np.asarray(a) - np.asarray(b)))))
+    print(f"  max |radf(reversed) - radf(random walk)|, lags 0-2: {gap:.2e}")
+    assert gap < 1e-9
 
 
 def check_h0_false_detection_rate() -> None:
@@ -63,9 +66,8 @@ def check_h0_false_detection_rate() -> None:
             out = radf_recovery(y, minw=minw, nrep=cv_nrep, seed=1)
         detected.append(bool(out.detected[0]))
     rate = np.mean(detected)
-    print(f"  False-detection rate: {rate:.3f} (R's own run: ~0.29 -- noisier")
-    print("  than comparable forward-test numbers; flagged honestly as")
-    print("  unresolved, see docs/dating-and-root-inference.md)")
+    print(f"  False-detection rate: {rate:.3f} (gated by the reverse GSADF;")
+    print("  R's own run gives 0.045, see docs/dating-and-root-inference.md)")
     # loose sanity bound only, matching R test-recovery.R's own "<= 0.5" check
     assert rate <= 0.6
 
@@ -110,7 +112,7 @@ def check_detection_accuracy_and_invariant() -> None:
 
 
 def main() -> None:
-    check_reversal_calibrated_cv_differs_from_forward()
+    check_reverse_statistic_has_forward_null()
     check_h0_false_detection_rate()
     check_detection_accuracy_and_invariant()
     print("\nAll radf_recovery() structural checks passed.")

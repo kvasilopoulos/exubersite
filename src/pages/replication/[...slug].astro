@@ -11,7 +11,8 @@ import { replicationSection } from "../../sidebars";
 export async function getStaticPaths() {
   const pages = await getCollection("replication");
   return pages
-    .filter((page) => !familyOfReplication(page.id))
+    // parity has its own page (parity.astro): its tables are too wide for markdown
+    .filter((page) => !familyOfReplication(page.id) && page.id !== "parity")
     .map((page) => ({ params: { slug: page.id }, props: { page } }));
 }
 

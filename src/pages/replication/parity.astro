@@ -1,0 +1,75 @@
+---
+// The parity note as one row per method instead of the six-column markdown
+// tables, which scrolled sideways inside the docs column. Content: src/parity.ts.
+import { getEntry } from "astro:content";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { replicationSection } from "../../sidebars";
+import { loadParity, impls, status, inline } from "../../parity";
+
+const page = (await getEntry("replication", "parity"))!;
+const { intro, sections } = await loadParity();
+const headings = sections.map((s) => ({ depth: 2, slug: s.id, text: s.name }));
+const mark: Record<string, string> = { "n/a": "n/a", none: "not implemented", deferred: "deferred" };
+---
+
+<DocsLayout title={page.data.title} description={page.data.blurb} headings={headings} sidebar={[await replicationSection()]}>
+  <div class="prose">
+    {intro.map((p) => <p set:html={inline(p)} />)}
+  </div>
+
+  {
+    sections.map((sec) => (
+      <section class="mt-12">
+        <h2 id={sec.id} class="scroll-mt-20 text-[1.75rem] font-bold leading-tight tracking-tight text-ink">{sec.name}</h2>
+        <div class="mt-4 hidden grid-cols-[minmax(0,4fr)_minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)] gap-x-5 border-b border-ink pb-2 text-sm text-muted md:grid">
+          <span>Method</span>
+          {impls.map((i) => <span class="font-mono">{i}</span>)}
+        </div>
+        <ul class="max-md:mt-4 max-md:border-t max-md:border-ink">
+          {sec.rows.map((r) => (
+            <li class="grid gap-x-5 gap-y-2 border-b border-border py-4 md:grid-cols-[minmax(0,4fr)_minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]">
+              <div>
+                <p class="font-medium leading-snug text-ink" set:html={inline(r.method)} />
+                {r.family && <p class="parity-cell mt-1 text-sm" set:html={inline(`[Replication note](${r.family}.md)`)} />}
+              </div>
+              {impls.map((i) => {
+                const st = status(r.cells[i]);
+                return (
+                  <div class="text-sm leading-relaxed max-md:grid max-md:grid-cols-[6.5rem_minmax(0,1fr)] max-md:gap-3">
+                    <span class="font-mono text-muted md:hidden">{i}</span>
+                    {st === "done" ? (
+                      <p class="parity-cell text-ink" set:html={inline(r.cells[i])} />
+                    ) : (
+                      <p class="text-muted" set:html={st === "deferred" ? inline(r.cells[i]) : mark[st]} />
+                    )}
+                  </div>
+                );
+              })}
+              {r.notes && <p class="parity-cell max-w-[72ch] text-sm leading-relaxed text-muted md:col-span-4" set:html={inline(r.notes)} />}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</DocsLayout>
+
+<style>
+  .parity-cell :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--color-panel-hi);
+    border-radius: 3px;
+    padding: 0.05em 0.3em;
+    overflow-wrap: anywhere;
+  }
+  .parity-cell :global(a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-muted) 70%, transparent);
+    text-underline-offset: 3px;
+  }
+  .parity-cell :global(a:hover) {
+    text-decoration-color: var(--color-explosive);
+  }
+</style>

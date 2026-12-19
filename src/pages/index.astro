@@ -6,6 +6,7 @@ import HomeChart from "../components/HomeChart.astro";
 import chart from "../data/home-chart.json";
 import { families, mainFunctions } from "../families";
 import { suite } from "../data/suite";
+import { loadParity, status } from "../parity";
 
 const ep = chart.episodes[0];
 const pad = (v: string | number, w: number) => String(v).padStart(w);
@@ -17,6 +18,14 @@ const summaryOut = [
 ].join("\n");
 const dsOut = `Start  Peak  End  Duration\n${pad(ep.start, 5)} ${pad(ep.peak, 5)} ${pad(ep.end, 4)} ${pad(ep.duration, 9)}`;
 const state: Record<string, string> = { core: "Core", stable: "Stable", early: "Early" };
+
+// Per section of the parity note: how many methods exuber and pyexuber implement.
+const parity = (await loadParity()).sections.map((sec) => ({
+  name: sec.name,
+  total: sec.rows.length,
+  r: sec.rows.filter((r) => status(r.cells.exuber) === "done").length,
+  py: sec.rows.filter((r) => status(r.cells.pyexuber) === "done").length,
+}));
 ---
 
 <Base
@@ -32,6 +41,7 @@ const state: Record<string, string> = { core: "Core", stable: "Stable", early: "
         description: s.description,
         programmingLanguage: s.lang.split(",")[0],
         codeRepository: s.href,
+        softwareVersion: s.version,
         author: { "@type": "Person", name: "Kostas Vasilopoulos" },
       })),
     ],
@@ -115,11 +125,13 @@ summary(rsim, cv)</pre>
           It is written once, in C++, and both packages call it.
         </p>
       </div>
+      <div>
       <table class="w-full border-collapse text-left">
         <thead>
           <tr class="border-b border-ink text-sm text-muted">
             <th scope="col" class="pb-2.5 font-normal">Package</th>
             <th scope="col" class="pb-2.5 font-normal">Language</th>
+            <th scope="col" class="pb-2.5 font-normal">Version</th>
             <th scope="col" class="pb-2.5 font-normal">State</th>
           </tr>
         </thead>
@@ -129,12 +141,36 @@ summary(rsim, cv)</pre>
               <tr class="border-b border-border">
                 <td class="py-3.5 pr-4"><a href={s.href} class="font-mono text-[15px] text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive">{s.name}</a></td>
                 <td class="py-3.5 pr-4 text-muted">{s.lang}</td>
+                <td class="py-3.5 pr-4 font-mono text-[15px] text-muted">{s.version}</td>
                 <td class="py-3.5 text-muted">{state[s.status]}</td>
               </tr>
             ))
           }
         </tbody>
       </table>
+      <table class="mt-12 w-full border-collapse text-left">
+        <caption class="mb-3 text-left text-[15px] text-muted">Methods implemented in each package</caption>
+        <thead>
+          <tr class="border-b border-ink text-sm text-muted">
+            <th scope="col" class="pb-2.5 font-normal">Methods</th>
+            <th scope="col" class="pb-2.5 text-right font-normal">exuber</th>
+            <th scope="col" class="pb-2.5 text-right font-normal">pyexuber</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            parity.map((p) => (
+              <tr class="border-b border-border">
+                <th scope="row" class="py-3 pr-4 font-normal text-ink">{p.name}</th>
+                <td class="py-3 text-right font-mono text-[15px] text-muted">{p.r} of {p.total}</td>
+                <td class="py-3 text-right font-mono text-[15px] text-muted">{p.py} of {p.total}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <a href="/replication/parity" class="mt-4 inline-block text-[15px] text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive">The parity table, method by method</a>
+      </div>
     </section>
 
     <section class="border-t border-border py-18">

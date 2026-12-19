@@ -61,7 +61,8 @@ The home page chart is real exuber output: `scripts/home_chart.R` writes
 build time. The Detect and Date guides run the same example and show the same
 chart, plus the console output of `summary()` and `datestamp()` that the
 script saves, so the R code in `src/data/suite.ts` must stay the code the
-script runs. Re-run the script after a change to `radf()`, `radf_mc_cv()`,
+script runs. Its `version` fields are the latest releases shown on the home
+page: bump them after each CRAN or PyPI release and exubercore tag. Re-run the script after a change to `radf()`, `radf_mc_cv()`,
 `datestamp()` or `sim_psy1()`, with `R_LIBS` pointing at a library that has
 the development exuber, as for the guide sync below.
 
@@ -135,6 +136,11 @@ the Cloudflare build (Workers Builds only checks out this repo, `website/`):
 - The "What's actually implemented" table in `docs/README.md` goes to
   `src/data/replication-table.json`, the flat per-method index on
   `/replication`. Its `Family` column must be a published page slug.
+- `docs/parity.md` is one of those pages, but `/replication/parity` does not
+  render it as markdown: `src/parity.ts` parses its tables (one row per method,
+  six columns) and `src/pages/replication/parity.astro` draws one row per
+  method, so keep the six-column table format in the source. The home page
+  counts the implemented methods per section from the same parser.
 - `exuber/_pkgdown.yml` and every `exuber/man/*.Rd` go to
   `src/data/reference.json` through a hand-written Rd parser (not
   `tools::parse_Rd()`). The file holds the full usage, arguments, value,

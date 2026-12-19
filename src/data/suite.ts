@@ -7,8 +7,8 @@ export const suite = [
     name: "exubercore",
     lang: "C++ and Armadillo",
     status: "core" as const,
-    version: "0.4.0",
-    description: "The recursive least-squares statistic and, since 0.4.0, the replication loops of the Monte Carlo and bootstrap critical values. It has no R or Python dependency: it takes plain matrices and returns statistics. Date-stamping and the other methods stay in the host language.",
+    version: "0.5.0",
+    description: "The recursive least-squares statistic, the replication loops of the Monte Carlo and bootstrap critical values (since 0.4.0), and the no-intercept statistic of the sign-based and time-transformed tests (since 0.5.0). It has no R or Python dependency: it takes plain matrices and returns statistics. Date-stamping and the other methods stay in the host language.",
     href: "https://github.com/kvasilopoulos/exubercore",
   },
   {

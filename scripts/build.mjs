@@ -15,7 +15,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const RELEASE = { ref: "release/exuber-2.0.0", label: "exuber 2.0.0 and pyexuber 0.2.0" };
+// The released versions, shown in the home page's table on /. Both packages
+// shipped with exubercore 0.3.1.
+const RELEASE = { ref: "release/exuber-2.0.0", versions: { exuber: "2.0.0", pyexuber: "0.2.0", exubercore: "0.3.1" } };
+RELEASE.label = `exuber ${RELEASE.versions.exuber} and pyexuber ${RELEASE.versions.pyexuber}`;
 const SITE = "https://exuber.kvasilopoulos.com";
 const CONTENT = ["src/content", "src/data/*.json", "src/replication-code", "public/guide-figs", "public/reference-figs", "public/speed"];
 
@@ -56,6 +59,7 @@ for (const f of git("ls-files", "-z").split("\0")) {
 }
 const tagged = git("ls-tree", "-r", "-z", "--name-only", RELEASE.ref).split("\0").filter((f) => f && content(f));
 execFileSync("tar", ["-x", "-f", "-"], { cwd: src, input: execFileSync("git", ["archive", RELEASE.ref, "--", ...tagged], { maxBuffer: 1 << 30 }) });
+fs.writeFileSync(path.join(src, "src/data/versions.json"), JSON.stringify(RELEASE.versions, null, 2) + "\n");
 fs.symlinkSync(path.join(root, "node_modules"), path.join(src, "node_modules"), "junction");
 build(dist, src);
 

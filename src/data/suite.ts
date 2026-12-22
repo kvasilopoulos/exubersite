@@ -1,13 +1,15 @@
 // The three implementations and the same run in each language. The homepage's
 // "get started" section and /guide (Getting started) both use this.
-// `version` is the latest release (CRAN, PyPI, exubercore tag): bump it after each one.
+// `version` comes from versions.json: on /dev the versions on main (written by
+// scripts/sync_content.py), on / the released ones (written by scripts/build.mjs).
+import versions from "./versions.json";
 
 export const suite = [
   {
     name: "exubercore",
     lang: "C++ and Armadillo",
     status: "core" as const,
-    version: "0.5.0",
+    version: versions.exubercore,
     description: "The recursive least-squares statistic, the replication loops of the Monte Carlo and bootstrap critical values (since 0.4.0), and the no-intercept statistic of the sign-based and time-transformed tests (since 0.5.0). It has no R or Python dependency: it takes plain matrices and returns statistics. Date-stamping and the other methods stay in the host language.",
     href: "https://github.com/kvasilopoulos/exubercore",
   },
@@ -15,7 +17,7 @@ export const suite = [
     name: "exuber",
     lang: "R, on CRAN",
     status: "stable" as const,
-    version: "2.0.0",
+    version: versions.exuber,
     description: "The complete package: the statistic, Monte Carlo and wild-bootstrap critical values, date-stamping, plotting and panel methods.",
     install: 'install.packages("exuber")',
     href: "https://github.com/kvasilopoulos/exuber",
@@ -24,7 +26,7 @@ export const suite = [
     name: "pyexuber",
     lang: "Python, via pybind11",
     status: "early" as const,
-    version: "0.2.0",
+    version: versions.pyexuber,
     description: "Bindings to the same core, imported as exuber. The R functions are ported method by method (tests, bootstraps, dating, monitoring, multivariate methods, simulation and plotting) and cross-checked against R.",
     install: "pip install pyexuber",
     href: "https://github.com/kvasilopoulos/pyexuber",

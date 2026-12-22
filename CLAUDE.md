@@ -61,8 +61,11 @@ The home page chart is real exuber output: `scripts/home_chart.R` writes
 build time. The Detect and Date guides run the same example and show the same
 chart, plus the console output of `summary()` and `datestamp()` that the
 script saves, so the R code in `src/data/suite.ts` must stay the code the
-script runs. Its `version` fields are the latest releases shown on the home
-page: bump them after each CRAN or PyPI release and exubercore tag. Re-run the script after a change to `radf()`, `radf_mc_cv()`,
+script runs. The versions in its table come from `src/data/versions.json`,
+which `npm run sync` writes from exuber's `DESCRIPTION`, pyexuber's
+`pyproject.toml` and the exubercore commit both pin (a version past its tag
+reads `0.2.0+22`, 22 commits on); the release build writes the released ones
+from `RELEASE` instead. Re-run the script after a change to `radf()`, `radf_mc_cv()`,
 `datestamp()` or `sim_psy1()`, with `R_LIBS` pointing at a library that has
 the development exuber, as for the guide sync below.
 
@@ -171,7 +174,8 @@ b08e346 of 2026-12-18, for exuber 2.0.0 and pyexuber 0.2.0). `/dev/` shows
 the content of `main`. Content is what the syncs generate, listed in `CONTENT`
 in that script: `src/content/`, `src/data/*.json`, `src/replication-code/`,
 `public/guide-figs/`, `public/reference-figs/` and `public/speed/`.
-Hand-written pages and `src/data/suite.ts` come from `main` in both states.
+Hand-written pages and `src/data/suite.ts` come from `main` in both states;
+the versions in the home page's table are content (`versions.json`).
 
 `scripts/build.mjs` builds `main`, then a copy of `main` with the tag's
 content in place of its own, and moves the `main` build under `/dev/` by
@@ -187,7 +191,7 @@ replication note is missing from it loses its Replication tab
 content file.
 
 At a CRAN or PyPI release, once `main` documents it: tag that commit
-`release/exuber-<version>`, set `RELEASE` (the tag and its label) in
+`release/exuber-<version>`, set `RELEASE` (the tag and the released versions) in
 `scripts/build.mjs`, push the tag, then push `main`.
 
 ## Deploy mechanism

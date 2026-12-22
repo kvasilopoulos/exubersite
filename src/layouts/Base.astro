@@ -50,6 +50,30 @@ const image = new URL("/logo.png", Astro.site);
     <slot />
 
     <script>
+      // From 64rem up a display formula wider than its column is scaled down
+      // to fit (to 55% at most), so the page never scrolls sideways there.
+      const fitMath = () => {
+        const wide = matchMedia("(min-width: 64rem)").matches;
+        for (const box of document.querySelectorAll<HTMLElement>(".katex-display")) {
+          const k = box.firstElementChild as HTMLElement | null;
+          if (!k) continue;
+          k.style.fontSize = "";
+          if (!wide || box.scrollWidth <= box.clientWidth) continue;
+          const px = parseFloat(getComputedStyle(k).fontSize);
+          k.style.fontSize = `${px * Math.max(0.55, (box.clientWidth / box.scrollWidth) * 0.98)}px`;
+        }
+      };
+      fitMath();
+      // The KaTeX fonts widen a formula once they load.
+      document.fonts.ready.then(fitMath);
+      let frame = 0;
+      addEventListener("resize", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(fitMath);
+      });
+    </script>
+
+    <script>
       // Adds one copy button per highlighted block after render, so every
       // page, whether markdown or hand-authored, gets it without opting in.
       for (const pre of document.querySelectorAll<HTMLElement>("pre.astro-code")) {

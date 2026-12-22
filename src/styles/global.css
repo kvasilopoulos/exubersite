@@ -361,3 +361,21 @@ pre.astro-code code {
    equation inside its own box and use the ink colour, not the muted body text. */
 .prose .katex { color: var(--color-ink); overflow-wrap: normal; }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+
+/* From 64rem (lg) up nothing scrolls sideways: code and console output wrap,
+   table cells wrap, and Base.astro scales a display formula that is wider than
+   the column. Below that, narrow screens keep the scrolling boxes above. */
+@media (min-width: 64rem) {
+  pre.astro-code,
+  .output,
+  pre.result {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prose th,
+  .prose td,
+  .prose td code {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}

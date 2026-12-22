@@ -125,7 +125,7 @@ const railLink = "text-ink underline decoration-muted/70 underline-offset-4 hove
       }
     </main>
 
-    <aside aria-label={`In ${f.label}`} class="space-y-9 text-[15px] lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto">
+    <aside aria-label={`In ${f.label}`} class="space-y-9 text-[15px] [overflow-wrap:anywhere] lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto">
       {
         f.guide.length > 1 && tab === "guide" && (
           <div>

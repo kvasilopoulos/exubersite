@@ -163,24 +163,32 @@ automatically.
 
 ## Two states: release at /, development at /dev
 
-The site is served in two states from one build. `/` is the site as it was
-released with the current CRAN and PyPI versions: this repo at the tag named by
-`RELEASE` in `scripts/build.mjs` (now `release/exuber-2.0.0`, commit b08e346 of
-2026-12-18, for exuber 2.0.0 and pyexuber 0.2.0). `/dev/` is `main`, which
-documents the code on GitHub. `scripts/build.mjs` builds `main`, then the tag,
-and moves the `main` build under `/dev/` by rewriting every root-relative URL
-in its pages, scripts, styles and data, so the source keeps plain `/detect`
-links and `npm run dev` still serves `main` at `/`. It adds a Release |
-Dev toggle to the header of every page (right of Search, and in the Menu panel
-on a phone), which opens the same page in the other state (or that
-state's home page when the page exists in only one), marks
-the dev pages `noindex` and leaves them out of the sitemap. Both builds share `node_modules`, which holds
-only while the tag's `package-lock.json` matches `main`'s.
+The site is served in two states from one build, and both use the code of
+`main`, so they share one design. They differ in content only. `/` shows the
+content generated for the current CRAN and PyPI versions, taken from the tag
+named by `RELEASE` in `scripts/build.mjs` (now `release/exuber-2.0.0`, commit
+b08e346 of 2026-12-18, for exuber 2.0.0 and pyexuber 0.2.0). `/dev/` shows
+the content of `main`. Content is what the syncs generate, listed in `CONTENT`
+in that script: `src/content/`, `src/data/*.json`, `src/replication-code/`,
+`public/guide-figs/`, `public/reference-figs/` and `public/speed/`.
+Hand-written pages and `src/data/suite.ts` come from `main` in both states.
+
+`scripts/build.mjs` builds `main`, then a copy of `main` with the tag's
+content in place of its own, and moves the `main` build under `/dev/` by
+rewriting every root-relative URL in its pages, scripts, styles and data, so
+the source keeps plain `/detect` links and `npm run dev` still serves `main`
+at `/`. It adds a Release | Dev toggle to the header of every page (right of
+Search, and in the Menu panel on a phone), which opens the same page in the
+other state (or that state's home page when the page exists in only one),
+marks the dev pages `noindex` and leaves them out of the sitemap. Code on
+`main` must therefore build against the release content too: a family whose
+replication note is missing from it loses its Replication tab
+(`src/families.ts`), and the same care applies to any new code that expects a
+content file.
 
 At a CRAN or PyPI release, once `main` documents it: tag that commit
 `release/exuber-<version>`, set `RELEASE` (the tag and its label) in
-`scripts/build.mjs`, push the tag, then push `main`. Until then, fixes to the
-released pages go on `main` and show up at `/` only at the next release.
+`scripts/build.mjs`, push the tag, then push `main`.
 
 ## Deploy mechanism
 

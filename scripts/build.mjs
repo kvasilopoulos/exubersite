@@ -1,10 +1,14 @@
-// Builds the two states of the site into dist/:
-//   /      the released site: this repo at the tag RELEASE.ref, built as it was
-//   /dev/  the development site: the working tree (main), with its
+// Builds the two states of the site into dist/, both from the code of the
+// working tree (main), so they share one design:
+//   /      the release: the content generated for the current CRAN and PyPI
+//          versions, taken from the tag RELEASE.ref
+//   /dev/  the development version: the working tree as it is, with its
 //          root-relative URLs rewritten under /dev/
-// A toggle in the header of every page switches between the two states. At a
-// CRAN or PyPI release, tag the website commit that documents it and update
-// RELEASE.
+// Content means what the syncs generate (CONTENT below): guide, replication
+// and methodology pages, the function reference, replication scripts and their
+// figures. A toggle in the header of every page switches between the states.
+// At a CRAN or PyPI release, tag the website commit whose content documents it
+// and update RELEASE.
 //
 //   npm run build   (Cloudflare Workers Builds runs the same command)
 import { execFileSync } from "node:child_process";
@@ -13,6 +17,7 @@ import path from "node:path";
 
 const RELEASE = { ref: "release/exuber-2.0.0", label: "exuber 2.0.0 and pyexuber 0.2.0" };
 const SITE = "https://exuber.kvasilopoulos.com";
+const CONTENT = ["src/content", "src/data/*.json", "src/replication-code", "public/guide-figs", "public/reference-figs", "public/speed"];
 
 const root = process.cwd();
 const work = path.join(root, ".build");
@@ -34,16 +39,23 @@ fs.mkdirSync(work);
 const dev = path.join(work, "dev");
 build(dev);
 
-// 2. The released site, from the tag. A shallow CI clone may lack it.
+// 2. The release: the working tree's tracked files with the tag's content in
+// place of its own. A shallow CI clone may lack the tag.
 try {
   git("rev-parse", "--verify", "-q", `${RELEASE.ref}^{commit}`);
 } catch {
   run("git", ["fetch", "--depth=1", "origin", "tag", RELEASE.ref]);
 }
 const src = path.join(work, "release");
-fs.mkdirSync(src);
-execFileSync("tar", ["-x", "-f", "-"], { cwd: src, input: execFileSync("git", ["archive", RELEASE.ref], { maxBuffer: 1 << 30 }) });
-// ponytail: shares node_modules with main; give the release its own `npm ci` once its package-lock differs
+const content = (f) =>
+  CONTENT.some((c) => (c.endsWith("/*.json") ? path.posix.dirname(f) === path.posix.dirname(c) && f.endsWith(".json") : f.startsWith(c + "/")));
+for (const f of git("ls-files", "-z").split("\0")) {
+  if (!f || content(f) || !fs.existsSync(f)) continue;
+  fs.mkdirSync(path.join(src, path.dirname(f)), { recursive: true });
+  fs.copyFileSync(f, path.join(src, f));
+}
+const tagged = git("ls-tree", "-r", "-z", "--name-only", RELEASE.ref).split("\0").filter((f) => f && content(f));
+execFileSync("tar", ["-x", "-f", "-"], { cwd: src, input: execFileSync("git", ["archive", RELEASE.ref, "--", ...tagged], { maxBuffer: 1 << 30 }) });
 fs.symlinkSync(path.join(root, "node_modules"), path.join(src, "node_modules"), "junction");
 build(dist, src);
 

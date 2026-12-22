@@ -41,7 +41,7 @@ for (const [route, html] of Object.entries(pages)) {
   }
   for (const [, href] of html.matchAll(/href="(\/[^"#]*)"/g)) {
     const target = norm(href, route);
-    if (!(target in pages) && !/^\/(favicon|apple-touch-icon|site\.webmanifest|_astro)/.test(target)) {
+    if (!(target in pages) && !fs.existsSync(path.join(dist, decodeURIComponent(target)))) {
       console.error(`missing link   ${route} -> ${target}`);
       broken++;
     }

@@ -84,9 +84,9 @@ const toggle = (which, rel) => {
   const href = (s) => (rel !== "404.html" && fs.existsSync(path.join(s.dir, rel)) ? `${s.base}/${route}` : `${s.base}/`).replace(/(.)\/$/, "$1");
   const seg = (k) => {
     const on = k === which;
-    return `<a href="${href(states[k])}" title="${states[k].title}"${on ? ' aria-current="page"' : ""} style="padding:1px 8px;text-decoration:none;${on ? "background:#efede7;color:#16181b;font-weight:600" : "color:#555a62"}">${states[k].label}</a>`;
+    return `<a href="${href(states[k])}" title="${states[k].title}"${on ? ' aria-current="page"' : ""} style="display:flex;align-items:center;padding:0 12px;text-decoration:none;${on ? "background:#efede7;color:#16181b;font-weight:600" : "color:#555a62"}">${states[k].label}</a>`;
   };
-  return `<span role="group" aria-label="Documentation version" style="display:inline-flex;border:1px solid #d9d6cd;border-radius:6px;overflow:hidden;font-size:13px;line-height:1.6">${seg("release")}${seg("dev")}</span>`;
+  return `<span role="group" aria-label="Documentation version" style="display:inline-flex;height:30px;border:1px solid #d9d6cd;border-radius:6px;overflow:hidden;font-size:14px;line-height:20px">${seg("release")}${seg("dev")}</span>`;
 };
 const github = '<a href="https://github.com/kvasilopoulos/exuber"';
 const inject = (which) => {

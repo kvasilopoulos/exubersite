@@ -98,7 +98,7 @@ const toggle = (which, rel) => {
     const on = k === which;
     return `<a href="${href(states[k])}" title="${states[k].title}"${on ? ' aria-current="page"' : ""} style="display:flex;align-items:center;padding:0 14px;text-decoration:none;${on ? "background:#efede7;color:#16181b;font-weight:600" : "color:#555a62"}">${states[k].label}</a>`;
   };
-  return `<span role="group" aria-label="Documentation version" style="display:inline-flex;height:34px;border:1px solid #d9d6cd;border-radius:6px;overflow:hidden;font-size:15px;line-height:20px">${seg("release")}${seg("dev")}</span>`;
+  return `<span role="group" aria-label="Documentation version" style="display:inline-flex;height:34px;border:1px solid #d9d6cd;border-radius:6px;overflow:hidden;font-size:14px;line-height:20px">${seg("release")}${seg("dev")}</span>`;
 };
 const github = '<a href="https://github.com/kvasilopoulos/exuber"';
 const inject = (which) => {

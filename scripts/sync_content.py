@@ -907,23 +907,24 @@ def short_describe(d: str) -> str:
     return f"{m.group(1)}+{m.group(2)}" if m else d.removeprefix("v")
 
 
-def dev_version(repo: Path, version: str) -> str:
-    """The manifest version, or that version plus the commits since its tag
-    (0.2.0+22) once the repo is past the tag."""
-    tag = f"v{version}"
-    has_tag = subprocess.run(["git", "-C", str(repo), "rev-parse", "-q", "--verify", f"{tag}^{{commit}}"], capture_output=True).returncode == 0
-    if not has_tag:
-        return version
-    out = subprocess.run(["git", "-C", str(repo), "describe", "--tags", "--match", tag], capture_output=True, text=True, check=True)
-    return short_describe(out.stdout.strip())
+def scm_version(repo: Path) -> str:
+    """The version setuptools-scm gives a build of the repo: the tag on a tagged
+    commit, else the next patch as a dev release (v0.2.0-22-g... -> 0.2.1.dev22)."""
+    out = subprocess.run(["git", "-C", str(repo), "describe", "--tags", "--match", "v*", "--long"], capture_output=True, text=True, check=True)
+    base, n = re.fullmatch(r"v(.+)-(\d+)-g[0-9a-f]+", out.stdout.strip()).groups()
+    if n == "0":
+        return base
+    major, minor, patch = base.split(".")
+    return f"{major}.{minor}.{int(patch) + 1}.dev{n}"
 
 
 def sync_versions() -> None:
+    # exuber keeps its version in DESCRIPTION (2.0.0.9000 between releases),
+    # pyexuber takes it from its git tags.
     exuber = re.search(r"^Version:\s*(\S+)", (EXUBER / "DESCRIPTION").read_text(encoding="utf-8"), re.M).group(1)
-    pyexuber = re.search(r'^version\s*=\s*"([^"]+)"', (PYEXUBER / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
     # The exubercore commit exuber vendors, as `git describe` recorded it (pyexuber pins the same one).
     core = short_describe((EXUBER / "src" / "vendor" / "exubercore" / "VERSION").read_text(encoding="utf-8").strip())
-    versions = {"exuber": dev_version(EXUBER, exuber), "pyexuber": dev_version(PYEXUBER, pyexuber), "exubercore": core}
+    versions = {"exuber": exuber, "pyexuber": scm_version(PYEXUBER), "exubercore": core}
     (WEB / "src" / "data" / "versions.json").write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
     print(f"versions: {versions} -> src/data/versions.json")
 

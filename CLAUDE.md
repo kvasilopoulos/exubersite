@@ -62,9 +62,10 @@ build time. The Detect and Date guides run the same example and show the same
 chart, plus the console output of `summary()` and `datestamp()` that the
 script saves, so the R code in `src/data/suite.ts` must stay the code the
 script runs. The versions in its table come from `src/data/versions.json`,
-which `npm run sync` writes from exuber's `DESCRIPTION`, pyexuber's
-`pyproject.toml` and the exubercore commit both pin (a version past its tag
-reads `0.2.0+22`, 22 commits on); the release build writes the released ones
+which `npm run sync` writes from exuber's `DESCRIPTION` (`2.0.0.9000`
+between releases), pyexuber's git tags (the version setuptools-scm builds,
+such as `0.2.1.dev22`) and the exubercore commit both pin (`0.7.0+1`, one
+commit past `v0.7.0`); the release build writes the released ones
 from `RELEASE` instead. Re-run the script after a change to `radf()`, `radf_mc_cv()`,
 `datestamp()` or `sim_psy1()`, with `R_LIBS` pointing at a library that has
 the development exuber, as for the guide sync below.

@@ -1,5 +1,5 @@
 {
-  "exuber": "2.1.0",
-  "pyexuber": "0.2.0+22",
+  "exuber": "2.0.0.9000",
+  "pyexuber": "0.2.1.dev24",
   "exubercore": "0.7.0+1"
 }

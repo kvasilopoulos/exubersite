@@ -22,19 +22,28 @@ interface Props {
 const { title, description, trail, headings = [], sidebar } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+// One rail on the right, as on the family pages: the section links, then the
+// headings of this page.
+const rail = sidebar.length > 0 || headings.some((h) => h.depth === 2);
 ---
 
 <Base title={`${title} | exuber`} description={description}>
   <Nav />
-  <div
-    class:list={[
-      "mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-6 py-10",
-      sidebar.length > 0 && "lg:grid-cols-[13rem_minmax(0,1fr)]",
-      headings.some((h) => h.depth === 2) &&
-        (sidebar.length > 0 ? "xl:grid-cols-[13rem_minmax(0,1fr)_13rem]" : "xl:grid-cols-[minmax(0,1fr)_13rem]"),
-    ]}
-  >
-    <aside class:list={[sidebar.length === 0 && "hidden", "lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden"]}>
+  <div class:list={["mx-auto grid max-w-6xl gap-x-16 gap-y-12 px-6 py-10", rail && "lg:grid-cols-[minmax(0,1fr)_15rem]"]}>
+    <main id="main" class="min-w-0">
+      {
+        trail && (
+          <p class="text-sm text-muted">Reference<span aria-hidden="true" class="mx-2 text-border">/</span>{trail}</p>
+        )
+      }
+      <h1 class="mt-2 text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">{title}</h1>
+      <p class="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted">{description}</p>
+      <div class="mt-10">
+        <slot />
+      </div>
+    </main>
+
+    <aside class:list={[!rail && "hidden", "space-y-9 lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden"]}>
       {
         sidebar.map((section) => (
           <div class="mb-6 last:mb-0">
@@ -61,22 +70,8 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
           </div>
         ))
       }
+      <Toc headings={headings} />
     </aside>
-
-    <main id="main" class="min-w-0">
-      {
-        trail && (
-          <p class="text-sm text-muted">Reference<span aria-hidden="true" class="mx-2 text-border">/</span>{trail}</p>
-        )
-      }
-      <h1 class="mt-2 text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">{title}</h1>
-      <p class="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted">{description}</p>
-      <div class="mt-10">
-        <slot />
-      </div>
-    </main>
-
-    <Toc headings={headings} />
   </div>
   <Footer />
 </Base>

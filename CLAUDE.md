@@ -8,7 +8,7 @@ at [exuber.kvasilopoulos.com](https://exuber.kvasilopoulos.com/).
 
 ```sh
 npm run dev           # local dev server
-npm run build         # production build, then the link check
+npm run build         # both states (release at /, main at /dev), then the link check
 npm run preview       # serve the build locally
 npm run check:links   # scripts/check-links.mjs
 npm run sync          # scripts/sync_content.py, see below
@@ -160,6 +160,25 @@ Edit the source, which is `docs/*.md` or the roxygen comments in
 `npm run build`, which ends with the link check. The source lives outside this repo, so
 this is a manual step and not part of CI. Nothing updates the vendored copy
 automatically.
+
+## Two states: release at /, development at /dev
+
+The site is served in two states from one build. `/` is the site as it was
+released with the current CRAN and PyPI versions: this repo at the tag named by
+`RELEASE` in `scripts/build.mjs` (now `release/exuber-2.0.0`, commit b08e346 of
+2026-12-18, for exuber 2.0.0 and pyexuber 0.2.0). `/dev/` is `main`, which
+documents the code on GitHub. `scripts/build.mjs` builds `main`, then the tag,
+and moves the `main` build under `/dev/` by rewriting every root-relative URL
+in its pages, scripts, styles and data, so the source keeps plain `/detect`
+links and `npm run dev` still serves `main` at `/`. It adds a bar to every page
+that names the state and links to the other, marks the dev pages `noindex` and
+leaves them out of the sitemap. Both builds share `node_modules`, which holds
+only while the tag's `package-lock.json` matches `main`'s.
+
+At a CRAN or PyPI release, once `main` documents it: tag that commit
+`release/exuber-<version>`, set `RELEASE` (the tag and its label) in
+`scripts/build.mjs`, push the tag, then push `main`. Until then, fixes to the
+released pages go on `main` and show up at `/` only at the next release.
 
 ## Deploy mechanism
 

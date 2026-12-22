@@ -15,3 +15,6 @@ dist/
 # Digests and cached output that let the syncs skip unchanged work (sync_cache.py)
 .cache/
 __pycache__/
+
+# Scratch tree of scripts/build.mjs
+.build/

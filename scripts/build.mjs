@@ -2,9 +2,9 @@
 //   /      the released site: this repo at the tag RELEASE.ref, built as it was
 //   /dev/  the development site: the working tree (main), with its
 //          root-relative URLs rewritten under /dev/
-// A bar at the top of every page says which state the reader is on and links
-// to the other. At a CRAN or PyPI release, tag the website commit that
-// documents it and update RELEASE.
+// A toggle in the header of every page switches between the two states. At a
+// CRAN or PyPI release, tag the website commit that documents it and update
+// RELEASE.
 //
 //   npm run build   (Cloudflare Workers Builds runs the same command)
 import { execFileSync } from "node:child_process";
@@ -71,27 +71,47 @@ const copy = (from, to) => {
 };
 copy(dev, path.join(dist, "dev"));
 
-// 4. The bar that names the state, and noindex on the development pages.
-const bar = (msg, href, link) =>
-  `<div style="background:#efede7;border-bottom:1px solid #d9d6cd;color:#16181b;font:14px/1.4 'Schibsted Grotesk',system-ui,sans-serif;padding:6px 16px;text-align:center">${msg} <a href="${href}" style="color:#2f6468;text-decoration:underline">${link}</a></div>`;
-const bars = {
-  release: bar(`Documentation for ${RELEASE.label}.`, "/dev/", "Development version"),
-  dev: bar("Development version, for the code on GitHub.", "/", `Released version (${RELEASE.label})`),
+// 4. A Release | Dev toggle in the header of every page (desktop: right of
+// Search; phone: in the Menu panel), and noindex on the development
+// pages. It links to the same page in the other state, or to that state's home
+// page when the page exists in only one of them.
+const states = {
+  release: { dir: dist, base: "", label: "Release", title: RELEASE.label },
+  dev: { dir: path.join(dist, "dev"), base: "/dev", label: "Dev", title: "Development version, for the code on GitHub" },
 };
-const inject = (dir, which) => {
+const toggle = (which, rel) => {
+  const route = rel.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "");
+  const href = (s) => (rel !== "404.html" && fs.existsSync(path.join(s.dir, rel)) ? `${s.base}/${route}` : `${s.base}/`).replace(/(.)\/$/, "$1");
+  const seg = (k) => {
+    const on = k === which;
+    return `<a href="${href(states[k])}" title="${states[k].title}"${on ? ' aria-current="page"' : ""} style="padding:1px 8px;text-decoration:none;${on ? "background:#efede7;color:#16181b;font-weight:600" : "color:#555a62"}">${states[k].label}</a>`;
+  };
+  return `<span role="group" aria-label="Documentation version" style="display:inline-flex;border:1px solid #d9d6cd;border-radius:6px;overflow:hidden;font-size:13px;line-height:1.6">${seg("release")}${seg("dev")}</span>`;
+};
+const github = '<a href="https://github.com/kvasilopoulos/exuber"';
+const inject = (which) => {
+  const { dir } = states[which];
   for (const e of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
     if (!e.isFile() || !e.name.endsWith(".html")) continue;
     const p = path.join(e.parentPath, e.name);
-    if (which === "release" && path.relative(dist, p).startsWith(`dev${path.sep}`)) continue;
+    const rel = path.relative(dir, p).split(path.sep).join("/");
+    if (which === "release" && rel.startsWith("dev/")) continue;
     let html = fs.readFileSync(p, "utf8");
-    if (!html.includes("<body")) continue; // redirect stubs
+    if (!html.includes("<header")) continue; // redirect stubs
     if (which === "dev") html = html.replace("<head>", '<head><meta name="robots" content="noindex">');
-    // After the skip link, so it stays the first stop for the keyboard.
-    fs.writeFileSync(p, html.replace(/<body[^>]*>(\s*<a[^>]*href="#main"[^>]*>[^<]*<\/a>)?/, (m) => m + bars[which]));
+    const t = toggle(which, rel);
+    html = html
+      // The GitHub links live in the footer; the released header still has them.
+      .replace(new RegExp(`${github} aria-label="exuber on GitHub"[\\s\\S]*?</a>`), "")
+      .replace(new RegExp(`${github} class="block[^>]*>GitHub</a>`), "")
+      .replace('<details data-menu class="relative lg:hidden">', (m) => `<span class="hidden sm:block">${t}</span> ${m}`)
+      .replace(/<a href="(?:\/dev)?\/reference" class="block[^>]*>Reference<\/a>/, (m) => `${m}<div class="px-4 py-1.5">${t}</div>`);
+    if (html.split('aria-label="Documentation version"').length !== 3) throw new Error(`toggle not placed twice: ${p}`);
+    fs.writeFileSync(p, html);
   }
 };
-inject(dist, "release");
-inject(path.join(dist, "dev"), "dev");
+inject("release");
+inject("dev");
 
 fs.rmSync(work, { recursive: true, force: true });
 

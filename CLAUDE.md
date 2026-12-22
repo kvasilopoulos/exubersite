@@ -170,9 +170,11 @@ released with the current CRAN and PyPI versions: this repo at the tag named by
 documents the code on GitHub. `scripts/build.mjs` builds `main`, then the tag,
 and moves the `main` build under `/dev/` by rewriting every root-relative URL
 in its pages, scripts, styles and data, so the source keeps plain `/detect`
-links and `npm run dev` still serves `main` at `/`. It adds a bar to every page
-that names the state and links to the other, marks the dev pages `noindex` and
-leaves them out of the sitemap. Both builds share `node_modules`, which holds
+links and `npm run dev` still serves `main` at `/`. It adds a Release |
+Dev toggle to the header of every page (right of Search, and in the Menu panel
+on a phone), which opens the same page in the other state (or that
+state's home page when the page exists in only one), marks
+the dev pages `noindex` and leaves them out of the sitemap. Both builds share `node_modules`, which holds
 only while the tag's `package-lock.json` matches `main`'s.
 
 At a CRAN or PyPI release, once `main` documents it: tag that commit

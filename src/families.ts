@@ -186,6 +186,11 @@ export const families: Family[] = [
   },
 ];
 
+// The release build (scripts/build.mjs) pairs this code with older content, so
+// a family keeps its Replication tab only when its note is in the content.
+const notes = new Set(Object.keys(import.meta.glob("./content/replication/*.md")).map((p) => p.replace(/^.*\/|\.md$/g, "")));
+for (const f of families) if (f.replication && !notes.has(f.replication)) delete f.replication;
+
 export const bySlug = (slug: string) => families.find((f) => f.slug === slug)!;
 
 export const sectionOf = (f: Family) => sections.find((s) => s.id === f.section)!;

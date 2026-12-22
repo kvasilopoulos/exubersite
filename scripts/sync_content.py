@@ -16,6 +16,9 @@ Three jobs:
      including a full parse of every Rd file (usage, arguments, value,
      examples, seealso, ...) so /reference/[topic] pages render natively
      instead of linking out to pkgdown.
+  4. the versions of exuber, pyexuber and the exubercore they build on
+     -> src/data/versions.json (the home page's table on /dev; the release
+     build writes the released ones, see scripts/build.mjs)
 
 Requires PyYAML (``pip install pyyaml``); everything else is stdlib.
 """
@@ -24,6 +27,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -35,6 +39,7 @@ WEB = Path(__file__).resolve().parent.parent
 ROOT = WEB.parent
 ENH = ROOT / "docs"
 EXUBER = ROOT / "exuber"
+PYEXUBER = ROOT / "pyexuber"
 
 assert ENH.is_dir(), ENH
 assert (EXUBER / "man").is_dir(), EXUBER / "man"
@@ -896,7 +901,35 @@ def build_reference() -> None:
         print(f"    {', '.join(ungrouped)}")
 
 
+def short_describe(d: str) -> str:
+    """v0.2.0-22-g75e4646 -> 0.2.0+22 (22 commits past 0.2.0); v0.2.0 -> 0.2.0."""
+    m = re.fullmatch(r"v?(.+?)-(\d+)-g[0-9a-f]+", d)
+    return f"{m.group(1)}+{m.group(2)}" if m else d.removeprefix("v")
+
+
+def dev_version(repo: Path, version: str) -> str:
+    """The manifest version, or that version plus the commits since its tag
+    (0.2.0+22) once the repo is past the tag."""
+    tag = f"v{version}"
+    has_tag = subprocess.run(["git", "-C", str(repo), "rev-parse", "-q", "--verify", f"{tag}^{{commit}}"], capture_output=True).returncode == 0
+    if not has_tag:
+        return version
+    out = subprocess.run(["git", "-C", str(repo), "describe", "--tags", "--match", tag], capture_output=True, text=True, check=True)
+    return short_describe(out.stdout.strip())
+
+
+def sync_versions() -> None:
+    exuber = re.search(r"^Version:\s*(\S+)", (EXUBER / "DESCRIPTION").read_text(encoding="utf-8"), re.M).group(1)
+    pyexuber = re.search(r'^version\s*=\s*"([^"]+)"', (PYEXUBER / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    # The exubercore commit exuber vendors, as `git describe` recorded it (pyexuber pins the same one).
+    core = short_describe((EXUBER / "src" / "vendor" / "exubercore" / "VERSION").read_text(encoding="utf-8").strip())
+    versions = {"exuber": dev_version(EXUBER, exuber), "pyexuber": dev_version(PYEXUBER, pyexuber), "exubercore": core}
+    (WEB / "src" / "data" / "versions.json").write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
+    print(f"versions: {versions} -> src/data/versions.json")
+
+
 def main() -> None:
+    sync_versions()
     sync_figures()
     sync_markdown()
     sync_replication_scripts()

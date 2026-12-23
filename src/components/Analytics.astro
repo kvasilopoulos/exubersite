@@ -1,0 +1,83 @@
+---
+// Google Analytics, loaded only after the reader accepts it (it sets cookies,
+// so EU and UK rules ask for consent first) and only on the live host, so
+// local builds stay out of the numbers. The "Cookie settings" button in the
+// footer ([data-consent-open]) reopens the question.
+---
+
+<section
+  id="consent"
+  hidden
+  aria-label="Cookie consent"
+  class="fixed inset-x-4 bottom-4 z-40 rounded-md border border-border bg-void p-4 text-[15px] text-ink shadow-lg sm:left-auto sm:max-w-sm"
+>
+  <p class="leading-relaxed">
+    May we use Google Analytics cookies to count visits and see which pages are read? Nothing is sent to Google unless
+    you accept.
+  </p>
+  <div class="mt-3 flex gap-2">
+    <button type="button" data-consent="yes" class="cursor-pointer rounded border border-border px-4 py-1.5 font-medium hover:bg-panel">Accept</button>
+    <button type="button" data-consent="no" class="cursor-pointer rounded border border-border px-4 py-1.5 font-medium hover:bg-panel">Decline</button>
+  </div>
+</section>
+
+<script>
+  const ID = "G-E7MXGFPF60";
+  const KEY = "exuber-analytics";
+  const w = window as any;
+  const bar = document.getElementById("consent")!;
+
+  let choice: string | null = null;
+  try {
+    choice = localStorage.getItem(KEY);
+  } catch {
+    // storage can be refused (private windows); the choice then lasts for this page only
+  }
+
+  const load = () => {
+    if (location.hostname !== "exuber.kvasilopoulos.com") return;
+    w[`ga-disable-${ID}`] = false;
+    if (w.gtag) return;
+    w.dataLayer = [];
+    // gtag.js reads the arguments object itself, so an array will not do.
+    w.gtag = function () {
+      w.dataLayer.push(arguments);
+    };
+    w.gtag("js", new Date());
+    w.gtag("config", ID);
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+    document.head.append(s);
+  };
+
+  const unload = () => {
+    w[`ga-disable-${ID}`] = true;
+    // gtag sets its cookies on the widest domain it can, .kvasilopoulos.com.
+    for (const name of ["_ga", `_ga_${ID.slice(2)}`])
+      for (const domain of ["", "; domain=.kvasilopoulos.com"])
+        document.cookie = `${name}=; path=/; max-age=0${domain}`;
+  };
+
+  if (choice === "yes") load();
+  else if (choice !== "no") bar.hidden = false;
+
+  bar.addEventListener("click", (e) => {
+    const pick = (e.target as HTMLElement).closest<HTMLElement>("[data-consent]")?.dataset.consent;
+    if (!pick) return;
+    try {
+      localStorage.setItem(KEY, pick);
+    } catch {
+      // see above
+    }
+    bar.hidden = true;
+    if (pick === "yes") load();
+    else unload();
+  });
+
+  for (const b of document.querySelectorAll("[data-consent-open]"))
+    b.addEventListener("click", () => {
+      bar.hidden = false;
+      bar.querySelector("button")!.focus();
+    });
+</script>

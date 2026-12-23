@@ -209,6 +209,15 @@ Cloudflare Workers Builds builds (`npm run build`) and deploys (`npx wrangler de
 so a broken internal link fails the build and the live site stays as it was. Confirm before pushing, and prefer a
 branch and pull request if the change needs review first.
 
+## Analytics
+
+`src/components/Analytics.astro`, included by `Base.astro`, holds the Google
+Analytics tag (`G-E7MXGFPF60`, property "exuber.kvasilopoulos.com" in the
+"kvasilopoulo" Analytics account). It loads nothing from Google until the
+reader accepts in the consent box, and never on another hostname, so local
+builds are not counted. "Cookie settings" in the footer reopens the box.
+Pages of the development state show up under `/dev/`.
+
 ## Writing style (all user-facing text)
 
 Applies to READMEs, vignettes, the website, `docs/`, NEWS/CHANGELOG,

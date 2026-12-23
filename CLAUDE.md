@@ -41,7 +41,11 @@ vignette and served at its `href` by `src/pages/[family]/[page].astro`: Date
 continues with `/date/estimators`, `/date/root-inference` and
 `/date/experimental`. `/start` (Get started)
 holds installation and the question-to-family map. `/reference` and
-`/replication` (the overview and the bibliography) keep their own docs layout.
+`/replication` (the overview and the bibliography) keep their own docs layout,
+as does `/speed`, the timings of `radf()` and how they were made (in the
+Workflow menu through `src/nav.ts`). The home page
+repeats its `n = 1000` table, so change `timings` in `src/pages/index.astro`
+together with `docs/speed.md`.
 
 `src/layouts/FamilyLayout.astro` is the secondary navigation: the menu and
 section above the title, tabs that stick under the header, one right rail with
@@ -136,7 +140,8 @@ the Cloudflare build (Workers Builds only checks out this repo, `website/`):
 
 - The curated subset of `docs/*.md` (the `PAGES` list at the top of
   `scripts/sync_content.py`) goes to `src/content/replication/*.md`. Every
-  `docs/replication/**/*.R` goes to `src/replication-code/*.R`.
+  `docs/replication/**/*.R` goes to `src/replication-code/*.R`. `docs/speed.md`
+  goes to `src/speed/speed.md`, outside the content of the two states.
 - The "What's actually implemented" table in `docs/README.md` goes to
   `src/data/replication-table.json`, the flat per-method index on
   `/replication`. Its `Family` column must be a published page slug.
@@ -174,7 +179,9 @@ named by `RELEASE` in `scripts/build.mjs` (now `release/exuber-2.0.0`, commit
 b08e346 of 2026-12-18, for exuber 2.0.0 and pyexuber 0.2.0). `/dev/` shows
 the content of `main`. Content is what the syncs generate, listed in `CONTENT`
 in that script: `src/content/`, `src/data/*.json`, `src/replication-code/`,
-`public/guide-figs/`, `public/reference-figs/` and `public/speed/`.
+`public/guide-figs/` and `public/reference-figs/`. The speed note and its
+figures (`src/speed/`, `public/speed/`) name the versions they timed and come
+from `main` in both states.
 Hand-written pages and `src/data/suite.ts` come from `main` in both states;
 the versions in the home page's table are content (`versions.json`).
 

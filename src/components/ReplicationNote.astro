@@ -1,7 +1,8 @@
 ---
 // The body of a replication note: the vendored markdown, then the scripts
-// that back its claims. Used by the family Replication tabs and by
-// /replication/references.
+// that back its claims. Used by the family Replication tabs, by
+// /replication/references and by /speed, which fills the "scripts" slot with
+// its own introduction to the scripts.
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { Code } from "astro:components";
@@ -9,7 +10,7 @@ import { panelTheme } from "../shiki-theme.mjs";
 import manifest from "../data/replication-scripts.json";
 
 interface Props {
-  page: CollectionEntry<"replication">;
+  page: CollectionEntry<"replication"> | CollectionEntry<"speed">;
 }
 const { page } = Astro.props;
 const { Content } = await render(page);
@@ -43,9 +44,11 @@ const nPy = scripts.filter((s) => s.lang === "python").length;
       <section class="mt-16 border-t border-border pt-10">
         <h2 id="replication-scripts" class="text-2xl font-bold tracking-tight text-ink">Replication scripts</h2>
         <p class="mt-3 max-w-2xl leading-relaxed text-muted">
-          {scripts.length} standalone {scripts.length === 1 ? "script supports" : "scripts support"}
-          the claims above, and none depends on another. The R scripts run from the{" "}
-          <code class="font-mono">exuber/</code> package root{nPy > 0 && <>. The {nPy} Python {nPy === 1 ? "script checks" : "scripts check"} that pyexuber reproduces the same numbers</>}.
+          <slot name="scripts">
+            {scripts.length} standalone {scripts.length === 1 ? "script supports" : "scripts support"}
+            the claims above, and none depends on another. The R scripts run from the{" "}
+            <code class="font-mono">exuber/</code> package root{nPy > 0 && <>. The {nPy} Python {nPy === 1 ? "script checks" : "scripts check"} that pyexuber reproduces the same numbers</>}.
+          </slot>
         </p>
         <div class="mt-6 space-y-3">
           {scripts.map((s) => (

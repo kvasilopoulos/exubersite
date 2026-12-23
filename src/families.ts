@@ -51,7 +51,6 @@ export const families: Family[] = [
     blurb: "Test a series for explosive behaviour with ADF, SADF, GSADF and BSADF, and read the result against its critical values.",
     guide: [{ href: "/detect", label: "Running the test" }],
     methodology: "/detect/methodology",
-    replication: "speed",
     groups: [
       { title: "Recursive Augmented Dickey-Fuller", subtitle: "radf()" },
       { title: "Analysis", subtitle: "diagnostics()" },

@@ -1,0 +1,21 @@
+---
+// The timings of radf() and how they were made. Content: src/speed/speed.md,
+// synced from docs/speed.md.
+import { getEntry, render } from "astro:content";
+import DocsLayout from "../layouts/DocsLayout.astro";
+import ReplicationNote from "../components/ReplicationNote.astro";
+
+const page = (await getEntry("speed", "speed"))!;
+const { headings } = await render(page);
+---
+
+<DocsLayout
+  title={page.data.title}
+  description={page.data.blurb}
+  headings={[...headings, { depth: 2, slug: "replication-scripts", text: "Replication scripts" }]}
+  sidebar={[]}
+>
+  <ReplicationNote page={page}>
+    <Fragment slot="scripts">These scripts produce the R and Python comparison. Run them from the root of the project, the timings before the plot.</Fragment>
+  </ReplicationNote>
+</DocsLayout>

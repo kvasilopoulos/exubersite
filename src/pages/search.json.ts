@@ -84,6 +84,8 @@ export async function GET() {
     index.push(...(await markdownEntries(page, base, "Replication")));
   }
 
+  for (const page of await getCollection("speed")) index.push(...(await markdownEntries(page, "/speed", "Speed")));
+
   // Only the topics the reference index lists. The rest are internal helpers
   // (parse_crit_bin, crit_cache_dir, ...) and deprecated aliases.
   const listed = new Set(reference.r.flatMap((g) => g.sections.flatMap((s) => s.entries.map((e) => e.topic))));

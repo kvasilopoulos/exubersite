@@ -22,7 +22,9 @@ export const redirects = {
   "/guide/multivariate": "/panel",
   "/guide/alternatives": "/alternatives",
   "/guide/simulation": "/simulate",
-  "/replication/speed": "/detect/replication",
+  "/replication/speed": "/speed",
+  // The timings were the Replication tab of Detect until 2026-12.
+  "/detect/replication": "/speed",
   "/replication/dating-and-root-inference": "/date/replication",
   "/replication/volatility-robustness": "/volatility/replication",
   "/replication/monitoring": "/monitor/replication",

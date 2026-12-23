@@ -6,7 +6,8 @@
 //          root-relative URLs rewritten under /dev/
 // Content means what the syncs generate (CONTENT below): guide, replication
 // and methodology pages, the function reference, replication scripts and their
-// figures. A toggle in the header of every page switches between the states.
+// figures. The speed page (src/speed, public/speed and its scripts) names the
+// versions it timed and is the same in both states. A toggle in the header of every page switches between the states.
 // At a CRAN or PyPI release, tag the website commit whose content documents it
 // and update RELEASE.
 //
@@ -20,7 +21,7 @@ import path from "node:path";
 const RELEASE = { ref: "release/exuber-2.0.0", versions: { exuber: "2.0.0", pyexuber: "0.2.0", exubercore: "0.3.1" } };
 RELEASE.label = `exuber ${RELEASE.versions.exuber} and pyexuber ${RELEASE.versions.pyexuber}`;
 const SITE = "https://exuber.kvasilopoulos.com";
-const CONTENT = ["src/content", "src/data/*.json", "src/replication-code", "public/guide-figs", "public/reference-figs", "public/speed"];
+const CONTENT = ["src/content", "src/data/*.json", "src/replication-code", "public/guide-figs", "public/reference-figs"];
 
 const root = process.cwd();
 const work = path.join(root, ".build");
@@ -51,6 +52,7 @@ try {
 }
 const src = path.join(work, "release");
 const content = (f) =>
+  !f.startsWith("src/replication-code/speed_") &&
   CONTENT.some((c) => (c.endsWith("/*.json") ? path.posix.dirname(f) === path.posix.dirname(c) && f.endsWith(".json") : f.startsWith(c + "/")));
 for (const f of git("ls-files", "-z").split("\0")) {
   if (!f || content(f) || !fs.existsSync(f)) continue;

@@ -2,13 +2,15 @@
 import { noteHref } from "../../families";
 import { getCollection } from "astro:content";
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import scripts from "../../data/replication-scripts.json";
+import manifest from "../../data/replication-scripts.json";
 import table from "../../data/replication-table.json";
 import reference from "../../data/reference.json";
 import { replicationSection } from "../../sidebars";
 
 const pages = (await getCollection("replication")).sort((a, b) => a.data.order - b.data.order);
 const sidebar = [await replicationSection()];
+// The timing scripts belong to /speed.
+const scripts = manifest.filter((s) => s.family !== "speed");
 const topics: Record<string, unknown> = reference.topics;
 
 const families = pages

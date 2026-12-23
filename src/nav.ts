@@ -3,7 +3,14 @@
 // reference. Active state is derived from the pathname.
 import { families, menuGroups } from "./families";
 
-export const menus = (["Methods", "Workflow"] as const).map((label) => ({ label, groups: menuGroups(label) }));
+type Item = { slug: string; label: string; question: string };
+// Speed is a single page and no family, so it joins the Workflow menu here.
+const speed: Item = { slug: "speed", label: "Speed", question: "How long does the test take?" };
+
+export const menus = (["Methods", "Workflow"] as const).map((label) => ({
+  label,
+  groups: menuGroups(label).map((g) => ({ ...g, families: [...g.families, ...(g.id === "workflow" ? [speed] : [])] as Item[] })),
+}));
 
 export const primary = [
   { href: "/start", label: "Get started" },

@@ -25,6 +25,7 @@ export function GET() {
     "",
     `- [Get started](${site}/start): install exuber in R, Python or C++, and find the page that answers your question.`,
     `- [Function reference](${site}/reference): every exported function with usage, arguments and examples.`,
+    `- [Speed](${site}/speed): how long radf() takes next to other software and in R and Python, and how the timings were made.`,
     `- [Replication record](${site}/replication): the source paper's numbers, ours, and the script behind each.`,
     "",
   ];

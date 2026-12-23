@@ -9,7 +9,7 @@ output is committed. No submodule, no CI step, no build change.
     python website/scripts/sync_content.py
 
 Three jobs:
-  1. curated docs/*.md  -> src/content/replication/*.md
+  1. curated docs/*.md  -> src/content/replication/*.md (speed.md -> src/speed/)
   2. docs/replication/**/*.{R,py} -> src/replication-code/ (R validation +
      pyexuber's Python cross-checks)
   3. exuber/_pkgdown.yml + man/*.Rd  -> src/data/reference.json,
@@ -56,11 +56,14 @@ PAGES = [
     ("multivariate", "Panel and cross-series tests -- common bubbles, co-bubbles, and bubble contagion."),
     ("alternative-paradigms", "Non-ADF-family approaches, principally the quantile-based global test and its recursive monitoring extension."),
     ("simulation-dgps", "Data-generating processes for the axes the original sim_*() functions do not cover."),
-    ("speed", "Computation time of radf() across software, and of the R and Python implementations of exuber on the same grid."),
+    ("speed", "How long radf() takes next to other software and in R and Python, and how the timings were made."),
     ("parity", "Which method is implemented in exubercore, exuber and pyexuber, and which are deferred or out of scope, one row per method."),
     ("references", "Full bibliography behind the replication record, organised by methodological family."),
 ]
 PUBLISHED = {slug for slug, _ in PAGES}
+# The speed note has its own page (/speed) and is the same in both states of the
+# site, so it stays out of src/content, which the release build takes from its tag.
+SPEED_DIR = WEB / "src" / "speed"
 
 # User-facing rewrites live in docs/site/. A family with a file there is
 # published from it, and the full research record in docs/<slug>.md stays in
@@ -242,9 +245,11 @@ def sync_markdown() -> None:
             "---",
             "",
         ])
-        (out_dir / f"{slug}.md").write_text(frontmatter + body.lstrip("\n") + "\n", encoding="utf-8")
+        dest = SPEED_DIR if slug == "speed" else out_dir
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / f"{slug}.md").write_text(frontmatter + body.lstrip("\n") + "\n", encoding="utf-8")
 
-    print(f"md      : {len(PAGES)} pages -> src/content/replication/")
+    print(f"md      : {len(PAGES)} pages -> src/content/replication/ and src/speed/")
 
     meth_dir = WEB / "src" / "content" / "methodology"
     meth_dir.mkdir(parents=True, exist_ok=True)

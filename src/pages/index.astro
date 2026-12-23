@@ -17,6 +17,18 @@ const summaryOut = [
     .map((s) => `${s.stat.padEnd(5)} ${pad(s.tstat.toFixed(2), 6)} ${pad(s.cv90.toFixed(2), 5)} ${pad(s.cv95.toFixed(2), 5)} ${pad(s.cv99.toFixed(2), 5)}`),
 ].join("\n");
 const dsOut = `Start  Peak  End  Duration\n${pad(ep.start, 5)} ${pad(ep.peak, 5)} ${pad(ep.end, 4)} ${pad(ep.duration, 9)}`;
+// Median seconds at n = 1000, from the first table of docs/speed.md (/speed).
+const timings = [
+  { name: "exuber 2.0.0", s: 0.036, label: "0.036 s", ours: true },
+  { name: "exuber 0.4.1", s: 0.77, label: "0.77 s", ours: true },
+  { name: "MATLAB (PSY)", s: 10.7, label: "10.7 s" },
+  { name: "Stata (radf)", s: 20.8, label: "20.8 s" },
+  { name: "psymonitor", s: 59.2, label: "59 s" },
+  { name: "MultipleBubbles", s: 102.4, label: "102 s" },
+  { name: "EViews (rtadf)", s: 1496, label: "25 min" },
+];
+// Position on a log axis from 0.03 s to the slowest run, which leaves 4.5rem for its label.
+const at = (s: number) => `left:calc((100% - 4.5rem) * ${(Math.log10(s / 0.03) / Math.log10(1496 / 0.03)).toFixed(3)})`;
 const state: Record<string, string> = { core: "Core", stable: "Stable", early: "Early" };
 
 // Per section of the parity note: how many methods exuber and pyexuber implement.
@@ -171,6 +183,36 @@ summary(rsim, cv)</pre>
       </table>
       <a href="/replication/parity" class="mt-4 inline-block text-[15px] text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive">The parity table, method by method</a>
       </div>
+    </section>
+
+    <section id="speed" class="grid scroll-mt-24 gap-10 border-t border-border py-18 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+      <div>
+        <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">A long series in under a second.</h2>
+        <p class="mt-5 max-w-[46ch] leading-relaxed text-muted">
+          On 1,000 observations the GSADF test fits about 470,000 regressions. exuber updates each one from
+          the last, where the other software we timed solves every window from scratch.
+        </p>
+        <a href="/speed" class="mt-7 inline-block rounded-md border border-ink px-5 py-2.5 font-medium text-ink transition-colors hover:bg-panel">See the timings and the method</a>
+      </div>
+      <figure>
+        <ul class="border-t border-ink">
+          {
+            timings.map((t) => (
+              <li class="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4 border-b border-border py-3 text-[15px]">
+                <span class={t.ours ? "font-medium text-ink" : "text-muted"}>{t.name}</span>
+                <span class="relative block h-6">
+                  <span aria-hidden="true" class={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${t.ours ? "bg-explosive" : "bg-threshold"}`} style={at(t.s)} />
+                  <span class={`absolute top-0 pl-3 font-mono text-sm leading-6 whitespace-nowrap ${t.ours ? "text-ink" : "text-muted"}`} style={at(t.s)}>{t.label}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <figcaption class="mt-3 text-sm leading-relaxed text-muted">
+          Median time of one run at 1,000 observations, on a log scale. exuber 2.0.0 was timed in 2026,
+          and the rest are the runs of our 2022 paper.
+        </figcaption>
+      </figure>
     </section>
 
     <section class="border-t border-border py-18">

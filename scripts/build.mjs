@@ -15,6 +15,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { redirects } from "../src/redirects.mjs";
 
 // The released versions, shown in the home page's table on /. Both packages
 // shipped with exubercore 0.3.1.
@@ -133,5 +134,13 @@ inject("dev");
 
 fs.rmSync(work, { recursive: true, force: true });
 
-// 5. Every internal link of both states resolves.
+// 5. Permanent redirects for the old URLs, which Cloudflare follows ahead of
+// Astro's redirect pages (a 200 with a meta refresh; they still serve
+// `npm run preview`).
+fs.writeFileSync(
+  path.join(dist, "_redirects"),
+  ["", "/dev"].flatMap((base) => Object.entries(redirects).map(([from, to]) => `${base}${from} ${base}${to} 301\n`)).join(""),
+);
+
+// 6. Every internal link of both states resolves.
 run(process.execPath, [path.join(root, "scripts", "check-links.mjs")]);

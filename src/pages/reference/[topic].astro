@@ -8,6 +8,7 @@ import RdProse from "../../components/RdProse.astro";
 import reference from "../../data/reference.json";
 import output from "../../data/reference-output.json";
 import { referenceSection } from "../../sidebars";
+import { clip, rdText } from "../../seo";
 
 export function getStaticPaths() {
   return Object.keys(reference.topics).map((topic) => ({ params: { topic } }));
@@ -53,6 +54,8 @@ const sidebar = primaryGroup
 <DocsLayout
   trail={primaryGroup ? primaryGroup.title : "R (exuber)"}
   title={doc.title}
+  headTitle={clip(`${/^\w+$/.test(topic!) && doc.usage ? `${topic}()` : topic}: ${doc.title}`, 60)}
+  headDescription={rdText(doc.description?.[0]) || `${doc.title}, from the R package exuber.`}
   description={doc.aliases.length > 1 ? `Also: ${doc.aliases.filter((a: string) => a !== topic).join(", ")}` : ""}
   headings={headings}
   sidebar={sidebar}

@@ -218,6 +218,20 @@ reader accepts in the consent box, and never on another hostname, so local
 builds are not counted. "Cookie settings" in the footer reopens the box.
 Pages of the development state show up under `/dev/`.
 
+## Search and answer engines
+
+`src/seo.ts` holds what a search result shows when the visible title is too
+short for one: a title and description per path, the schema.org data
+(breadcrumbs and `TechArticle` on inner pages, `SoftwareSourceCode` on the
+home page) and the JSS citation that `/start#cite` and `llms.txt` print. A new
+page needs an entry there if its own title does not stand alone. Reference
+pages build theirs from the Rd title and description. `llms.txt` is the map
+for language models and `llms-full.txt` holds the guides as one file.
+`scripts/build.mjs` writes `src/redirects.mjs` to `dist/_redirects`, so old
+URLs answer with a 301 on Cloudflare. `public/og.png` (1200 by 630) is the
+image of shared links. Search Console has the property
+`https://exuber.kvasilopoulos.com/`, verified by the meta tag in `Base.astro`.
+
 ## Writing style (all user-facing text)
 
 Applies to READMEs, vignettes, the website, `docs/`, NEWS/CHANGELOG,

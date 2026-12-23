@@ -14,20 +14,25 @@ export interface SidebarSection {
 interface Props {
   title: string;
   description: string;
+  /** Title and description for the head, when the visible ones do not stand alone in a search result. */
+  headTitle?: string;
+  headDescription?: string;
   /** The reference group of a topic page, shown above the title as "Reference / group". */
   trail?: string;
   headings?: MarkdownHeading[];
   sidebar: SidebarSection[];
 }
-const { title, description, trail, headings = [], sidebar } = Astro.props;
+const { title, description, headTitle = title, headDescription = description, trail, headings = [], sidebar } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const parent = [["Reference", "/reference"], ["Replication", "/replication"]].find(([, p]) => path.startsWith(`${p}/`));
+const crumbs = [...(parent ? [parent] : []), [title, path]] as [string, string][];
 // One rail on the right, as on the family pages: the section links, then the
 // headings of this page.
 const rail = sidebar.length > 0 || headings.some((h) => h.depth === 2);
 ---
 
-<Base title={`${title} | exuber`} description={description}>
+<Base title={`${headTitle} | exuber`} description={headDescription} crumbs={crumbs}>
   <Nav />
   <div class:list={["mx-auto grid max-w-6xl gap-x-16 gap-y-12 px-6 py-10", rail && "lg:grid-cols-[minmax(0,1fr)_15rem]"]}>
     <main id="main" class="min-w-0">

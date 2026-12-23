@@ -1,18 +1,25 @@
 ---
 import "../styles/global.css";
 import Analytics from "../components/Analytics.astro";
+import { clip, homeGraph, pageGraph, seo } from "../seo";
 
 interface Props {
   title: string;
   description: string;
-  /** Schema.org JSON-LD for this page, serialised into the head. */
-  jsonLd?: Record<string, unknown>;
+  /** Breadcrumb trail as [label, path], the page itself last. Omitted on the home page and the 404 page. */
+  crumbs?: [string, string][];
 }
 
-const { title, description, jsonLd } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+// src/seo.ts has the head title and description of a page where the visible ones are too short for a search result.
+const own = seo[path];
+const title = own ? (own.title.includes("exuber") ? own.title : `${own.title} | exuber`) : Astro.props.title;
+const description = clip(own?.description ?? Astro.props.description);
+const { crumbs } = Astro.props;
+const graph = path === "/" ? homeGraph : crumbs && pageGraph(title.replace(/ \| exuber$/, ""), description, crumbs);
 // Absolute and without a trailing slash, the form the host serves (wrangler.jsonc).
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site);
-const image = new URL("/logo.png", Astro.site);
+const canonical = new URL(path, Astro.site);
+const image = new URL("/og.png", Astro.site);
 ---
 
 <!doctype html>
@@ -28,7 +35,10 @@ const image = new URL("/logo.png", Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="exuber: tests for bubbles in time series, in R, Python and C++" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
@@ -39,7 +49,9 @@ const image = new URL("/logo.png", Astro.site);
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonical} />
-    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {/* Search Console ownership; the property is lost if this goes. */}
+    {path === "/" && <meta name="google-site-verification" content="tNSkrKd6f0ysfcGy5l-TS9PAjxoiYaBbA8mNCd60jP0" />}
+    {graph && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")} />}
   </head>
   <body class="min-h-screen antialiased">
     <a

@@ -5,6 +5,7 @@ import { Code } from "astro:components";
 import { panelTheme } from "../shiki-theme.mjs";
 import DocsLayout from "../layouts/DocsLayout.astro";
 import { menuGroups } from "../families";
+import { paper } from "../seo";
 
 const install = [
   {
@@ -51,6 +52,7 @@ const headings = [
   { depth: 2, slug: "first-test", text: "Your first test" },
   { depth: 2, slug: "which-method", text: "Which method do I need?" },
   { depth: 2, slug: "page-layout", text: "How each page is laid out" },
+  { depth: 2, slug: "cite", text: "Cite exuber" },
 ];
 
 const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
@@ -128,5 +130,15 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
       and the <a href="/replication" class={link}>replication record</a> collects the validation
       notes of all families.
     </p>
+  </section>
+
+  <section id="cite" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+    <h2 class="font-display text-2xl text-ink">Cite exuber</h2>
+    <p class="prose mt-4">
+      If you use exuber in a publication, please cite the article that describes it, in the
+      {" "}<a href={`https://doi.org/${paper.doi}`} class={link}>{paper.journal}</a>.
+    </p>
+    <p class="prose mt-4">{paper.text}</p>
+    <div class="mt-6 text-[13px]"><Code theme={panelTheme} code={paper.bibtex} lang="bibtex" /></div>
   </section>
 </DocsLayout>

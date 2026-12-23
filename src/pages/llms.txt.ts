@@ -1,9 +1,8 @@
 // llms.txt: a plain-text map of the site for language-model crawlers, built
 // from src/families.ts so it follows the site without a second list to edit.
 import { menuGroups } from "../families";
-import { suite } from "../data/suite";
-
-const site = "https://exuber.kvasilopoulos.com";
+import { suite, examples } from "../data/suite";
+import { SITE as site, paper } from "../seo";
 
 export function GET() {
   const lines = [
@@ -11,10 +10,15 @@ export function GET() {
     "",
     "> Recursive right-tailed unit root tests (ADF, SADF, GSADF, BSADF; Phillips, Shi and Yu 2015) for detecting explosive dynamics and bubbles in time series, in R, Python and C++. Each method is replicated against its source paper.",
     "",
+    "A series is explosive when it grows faster than a random walk would allow, which is the signature of a bubble. SADF takes the largest right-tailed ADF statistic over windows that start at the first observation, GSADF lets the start of the window vary too, and BSADF gives one statistic per date, which dates the episodes.",
+    "",
     "## Packages",
     "",
     ...suite.map((s) => `- [${s.name}](${s.href}): ${s.lang}. ${s.description}`),
     "",
+    "## Example",
+    "",
+    ...examples.filter((e) => e.label !== "C++").flatMap((e) => ["```" + e.lang, e.code, "```", ""]),
     ...(["Methods", "Workflow"] as const).flatMap((menu) => [
       `## ${menu}`,
       "",
@@ -27,6 +31,11 @@ export function GET() {
     `- [Function reference](${site}/reference): every exported function with usage, arguments and examples.`,
     `- [Speed](${site}/speed): how long radf() takes next to other software and in R and Python, and how the timings were made.`,
     `- [Replication record](${site}/replication): the source paper's numbers, ours, and the script behind each.`,
+    `- [Full text](${site}/llms-full.txt): the guides as one markdown file.`,
+    "",
+    "## Citation",
+    "",
+    paper.text,
     "",
   ];
   return new Response(lines.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });

@@ -50,10 +50,12 @@ const next: Step | undefined =
   at >= 0 && f.guide[at + 1] ? { ...f.guide[at + 1], note: "Next page" } : asStep(families[i + 1], "Next");
 
 const title = tab === "guide" || tab === "methodology" ? (pageTitle ?? f.label) : `${f.label}: ${tabs.find((t) => t.id === tab)!.label}`;
+const crumbs: [string, string][] = [[f.label, `/${f.slug}`]];
+if (path !== `/${f.slug}`) crumbs.push([tabs.find((t) => t.id === tab && t.id !== "guide")?.label ?? pageTitle ?? f.label, path]);
 const railLink = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
 ---
 
-<Base title={`${title} | exuber`} description={description ?? f.blurb}>
+<Base title={`${title} | exuber`} description={description ?? f.blurb} crumbs={crumbs}>
   <Nav />
   <div class="mx-auto max-w-6xl px-6">
     <header class="pt-10 sm:pt-12">

@@ -43,21 +43,6 @@ const parity = (await loadParity()).sections.map((sec) => ({
 <Base
   title="exuber: testing for explosive dynamics"
   description="Recursive right-tailed unit root tests for time series in R, Python and C++. Detect bubbles, date them, monitor in real time, and allow for changing volatility or several markets. Each method is replicated against its source paper."
-  jsonLd={{
-    "@context": "https://schema.org",
-    "@graph": [
-      { "@type": "WebSite", name: "exuber", url: "https://exuber.kvasilopoulos.com/" },
-      ...suite.filter((s) => s.status !== "core").map((s) => ({
-        "@type": "SoftwareSourceCode",
-        name: s.name,
-        description: s.description,
-        programmingLanguage: s.lang.split(",")[0],
-        codeRepository: s.href,
-        softwareVersion: s.version,
-        author: { "@type": "Person", name: "Kostas Vasilopoulos" },
-      })),
-    ],
-  }}
 >
   <Nav />
   <main id="main" class="mx-auto max-w-6xl px-6">

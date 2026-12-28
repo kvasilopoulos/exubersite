@@ -92,6 +92,10 @@ export const seo: Record<string, { title: string; description?: string }> = {
     description: "What exuber reproduces from each source paper on testing for bubbles, with the paper's numbers, ours, the script behind them and where the result falls short.",
   },
   "/replication/parity": { title: "Bubble tests available in R, Python and C++" },
+  "/replication/settings": {
+    title: "Bubble test settings: paper defaults and recommendations",
+    description: "Where the defaults of exuber differ from the papers on testing for bubbles, how much each recommended setting improves the test, and the scripts that show it.",
+  },
   "/replication/references": { title: "Bibliography on testing for bubbles" },
 };
 

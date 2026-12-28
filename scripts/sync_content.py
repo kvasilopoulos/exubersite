@@ -58,6 +58,7 @@ PAGES = [
     ("simulation-dgps", "Data-generating processes for the axes the original sim_*() functions do not cover."),
     ("speed", "How long radf() takes next to other software and in R and Python, and how the timings were made."),
     ("parity", "Which method is implemented in exubercore, exuber and pyexuber, and which are deferred or out of scope, one row per method."),
+    ("settings", "Where the defaults of exuber differ from the paper behind each method, what the recommended setting improves, and the script that measures it."),
     ("references", "Full bibliography behind the replication record, organised by methodological family."),
 ]
 PUBLISHED = {slug for slug, _ in PAGES}
@@ -81,7 +82,7 @@ METHODOLOGY = {
 LINK_RE = re.compile(r"\[[^\]]*\]\([^)\s]+\)")
 
 
-def rewrite_one(m: re.Match) -> str:
+def rewrite_one(m: re.Match, slug: str = "") -> str:
     lnk = m.group(0)
     text = re.sub(r"^\[((?:.|\n)*)\]\([^)]*\)$", r"\1", lnk)
     target = re.sub(r"^\[(?:.|\n)*\]\(([^)]*)\)$", r"\1", lnk)
@@ -108,13 +109,17 @@ def rewrite_one(m: re.Match) -> str:
         if slug in PUBLISHED:
             return f"[{text}](/replication/{slug}{anchor})"
         return text
-    if re.match(r"^replication/.*\.R$", path):
-        return f"[{text}](#script-{Path(path).stem})"
+    script = re.match(r"^replication/([^/]+)/([^/]+)\.(R|py)$", path)
+    if script:
+        # The scripts are listed on the page of their own family.
+        family, name, ext = script.groups()
+        page = "" if family == slug or not slug else f"/replication/{family}"
+        return f"[{text}]({page}#script-{name}{'-py' if ext == 'py' else ''})"
     return text
 
 
-def rewrite_links(txt: str) -> str:
-    return LINK_RE.sub(rewrite_one, txt)
+def rewrite_links(txt: str, slug: str = "") -> str:
+    return LINK_RE.sub(lambda m: rewrite_one(m, slug), txt)
 
 
 # Bare prose references to withheld or project-root paths -- "Local copy:
@@ -235,7 +240,7 @@ def sync_markdown() -> None:
                 del lines[idx]
                 break
 
-        body = drop_access_column(normalise_headings(strip_local_paths(rewrite_links("\n".join(lines)))))
+        body = drop_access_column(normalise_headings(strip_local_paths(rewrite_links("\n".join(lines), slug))))
 
         frontmatter = "\n".join([
             "---",

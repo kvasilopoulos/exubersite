@@ -293,6 +293,7 @@ body {
   padding: 0.5rem 0.75rem;
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word; /* a column is never narrower than its longest word */
 }
 
 /* The table scrolls sideways, so a function name in a cell stays on one line

@@ -365,6 +365,13 @@
   },
   {
     "family": "dating-and-root-inference",
+    "name": "radf_recovery_min_duration",
+    "file": "radf_recovery_min_duration.R",
+    "lang": "r",
+    "output": false
+  },
+  {
+    "family": "dating-and-root-inference",
     "name": "radf_recovery_validation",
     "file": "radf_recovery_validation.R",
     "lang": "r",

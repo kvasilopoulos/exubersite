@@ -17,10 +17,10 @@ The first five recommendations are the defaults, so you get them without setting
 |---|---|---|---|
 | `center` in `radf_sb_cv()` | `FALSE`, Pavlidis et al. (2016) | `TRUE` (default) | The size for a panel of 5 random walks is 4.3%, against 1.3%. The paper's version misses bubbles because its critical values are too high ([script](/replication/volatility-robustness#script-radf_sb_dgp_variants)) |
 | `extra_lag` in `radf_sb_cv()` | `0`, Pavlidis et al. (2016) | `1` (default) | The size is 3.2%, against 24.0%, when the differences are autocorrelated (0.3) and `lag = 0` is too short. Power is the same or slightly higher ([script](/replication/volatility-robustness#script-radf_sb_settings_validation)) |
-| `intercept` in `radf_sb_cv()` | `FALSE`, Pedersen & Montes Schütte (2020). Pavlidis et al. (2016) keep it | `TRUE` (default) | The size for a panel of 5 random walks with a drift of 0.2 is 4.0%, against 70.3% ([script](/replication/volatility-robustness#script-radf_sb_dgp_variants)) |
+| `drift` in `radf_sb_cv()` | `FALSE`, Pedersen & Montes Schütte (2020). Pavlidis et al. (2016) keep it | `TRUE` (default) | The size for a panel of 5 random walks with a drift of 0.2 is 4.0%, against 70.3% ([script](/replication/volatility-robustness#script-radf_sb_dgp_variants)) |
 | `require_rejection` in `datestamp()` | `FALSE` with a minimum duration of $\log n$, Phillips, Shi & Yu (2015) | `TRUE` with no minimum duration (default) | 89.8% of bubbles are dated, against 86.5%, because short episodes are kept. Random walks are dated equally often, 5.0% against 4.8% ([script](/replication/dating-and-root-inference#script-datestamp_gate_validation)) |
 | Rejection of the reverse test in `radf_recovery()` | not required, Phillips & Shi (2014) | required (always) | 4.5% of random walks are dated, against 26.5% ([script](/replication/dating-and-root-inference#script-radf_recovery_validation)) |
-| `min_duration` in `radf_recovery()` | $\delta \log n$, and not needed for abrupt crises, Phillips & Shi (2014) | `psy_ds(n)`. The default is 0 | The start of the crisis is off by 7.4 periods on average, against 18.6 with the default ([script](/replication/dating-and-root-inference#script-radf_recovery_validation)) |
+| `min_duration` in `radf_recovery()` | $\delta \log n$, and not needed for abrupt crises, Phillips & Shi (2014) | `psy_ds(n)` when the collapse lasts several periods. The default is 0, which suits a sudden crash | For a collapse over 20 of 200 periods the start of the crisis is off by 7.4 periods on average, against 13.8. After a sudden crash `psy_ds(n)` dates only 5% of the series, against 88% ([script](/replication/dating-and-root-inference#script-radf_recovery_min_duration)) |
 | Critical values of `radf_kp()` | simulated for the purged statistic, Harvey, Leybourne, Taylor & Zu (2024) | those of the paper. The default uses the ordinary ones | At $n = 300$ the 5% critical value is 1.90, against 2.13 by default, so the default rejects too rarely. Compare `gsadf` with Table I of the paper and use `minw = floor(0.1 * n)` ([script](/replication/volatility-robustness#script-radf_kp_validation)) |
 
 The three rows on the sieve bootstrap change one setting and keep the others at our default. The version of each paper as a whole is in the next table.
@@ -29,7 +29,7 @@ The three rows on the sieve bootstrap change one setting and keep the others at 
 |---|---|---|---|
 | Ours | `radf_sb_cv(y)` | 4.4% | 3.3% |
 | Pavlidis et al. (2016) | `radf_sb_cv(y, extra_lag = 0, center = FALSE)` | 1.1% | 2.1% |
-| Pedersen & Montes Schütte (2020) | `radf_sb_cv(y, extra_lag = 0, center = FALSE, intercept = FALSE)` | 4.7% | 38.4% |
+| Pedersen & Montes Schütte (2020) | `radf_sb_cv(y, extra_lag = 0, center = FALSE, drift = FALSE)` | 4.7% | 38.4% |
 
 The table gives the size at the 5% level for 1,000 panels of 5 random walks of 100 observations, with `lag = 0` in every call ([script](/replication/volatility-robustness#script-radf_sb_versions_validation)). Pedersen & Montes Schütte study single series and choose the lag by BIC, which the simulation leaves out. Their version works well without a drift and rejects far too often with one.
 
@@ -55,7 +55,7 @@ The table of each method does not repeat these three:
 | `radf_mc_cv()` | Phillips, Shi & Yu (2015) | 1,000 replications for 2,000, and no drift for a drift of $1/T$ | `nrep = 2000`. The drift is not available |
 | `radf_wb_cv()` | Harvey, Leybourne, Sollis & Taylor (2016) | 500 draws for 499 | `nboot = 499` |
 | `radf_wb_ps_cv()` | Phillips & Shi (2020) | the lag order is fixed at `adflag = 0`, and the bootstrap series has the length of the sample | `tb = minw + 24 - 1` for 24 months. BIC in each subsample is not available |
-| `radf_sb_cv()` | Pavlidis et al. (2016); Pedersen & Montes Schütte (2020) | one more lag in the sieve, and each resample is centred | `extra_lag = 0, center = FALSE` for Pavlidis et al. For the second paper add `intercept = FALSE, type = "bic", max_lag = floor(8 * (n / 100)^0.25)` |
+| `radf_sb_cv()` | Pavlidis et al. (2016); Pedersen & Montes Schütte (2020) | one more lag in the sieve, and each resample is centred | `extra_lag = 0, center = FALSE` for Pavlidis et al. For the second paper add `drift = FALSE, type = "bic", max_lag = floor(8 * (n / 100)^0.25)` |
 | `radf_tt()` | Kurozumi, Skrobotov & Tsarev (2024) | critical values at the sample size, and the residual variance of each window | compare with the asymptotic values. The full-sample variance is not available |
 | `radf_kp()` | Harvey, Leybourne, Taylor & Zu (2024/2025) | critical values of the ordinary test, where the paper simulates them for the purged statistic. Only the version with an intercept | compare `gsadf` with Table I of the paper, using `minw = floor(0.1 * n)`. The union is not available |
 | `radf_wb_cv(dist_skew = TRUE)` | Hafner (2020) | the bootstrap series come from first differences, where the paper fits an autoregression chosen by BIC | not available |

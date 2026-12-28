@@ -424,7 +424,7 @@ Replication scripts: [replication/dating-and-root-inference/radf_pdc_wls_heteros
 
 ## Reverse-regression recovery dating
 
-Status: done, as `radf_recovery()` and `radf_recovery_cv()`. Dating requires the reverse GSADF to reject, which keeps the false-detection rate at the nominal level. With the literal crossing rule (`min_duration = 0`, the default) the crisis-origination date $f_c$ is biased late, and `min_duration = psy_ds(n)` removes most of that bias. See Validation.
+Status: done, as `radf_recovery()` and `radf_recovery_cv()`. Dating requires the reverse GSADF to reject, which keeps the false-detection rate at the nominal level. With the literal crossing rule (`min_duration = 0`, the default) the crisis-origination date $f_c$ is biased late, and `min_duration = psy_ds(n)` removes most of that bias when the collapse is gradual. After a sudden crash it leaves most series undated, so it is not the default. See Validation.
 
 ### Source
 
@@ -485,4 +485,19 @@ The numbers below use $n = 100$, `minw = 20`, the 95% level and one critical val
 - Without a minimum duration, $f_c$ is late by 13 observations on average. In reverse time the recovery segment comes first, and a short noise-driven run above the boundary there counts as the up-crossing. The down-crossing that ends it then lies in the recovery period, so $f_c$ lands well after the true collapse, and $f_r$ is noisier for the same reason. With $L_T = 5$ the first run that counts is the reversed collapse itself. The mean absolute error of $f_c$ falls to 7.4, close to that of $f_r$, and $f_r$ is about five observations early, in the same direction and of similar size as the roughly six observations early in Table 5 of the paper.
 - $f_c \le f_r$ holds by construction whenever both dates are identified and uncensored, and it held in every replication.
 
-The roxygen documentation of `radf_recovery()` gives the same numbers, and the function emits a short caveat when it is called with `min_duration = 0`. Replication script: [replication/dating-and-root-inference/radf_recovery_validation.R](#script-radf_recovery_validation).
+The minimum duration does not help for every crash, so it is not the default. The next table comes from 2,000 series per process with the default minimum window and compares $L_T = 0$ with $L_T = 5$, the value of `psy_ds(n)` at both sample sizes. The first three processes are those of `sim_ps1()`, whose collapse lasts 1%, 10% and 20% of the sample. The fourth is the slow collapse used above. A series counts as dated when it has both dates, and as a hit when $f_c$ is also within 5% of the sample of the true date. The hit rate is a share of all series, so a rule cannot raise it by dating fewer of them.
+
+| Collapse | $n$ | Dated, 0 / 5 | $f_c$ mean abs. error, 0 / 5 | Hit rate, 0 / 5 |
+|---|---|---|---|---|
+| sudden | 100 | 0.122 / 0.007 | 6.0 / 14.0 | 0.097 / 0.004 |
+| disturbing | 100 | 0.930 / 0.885 | 4.9 / 3.2 | 0.785 / 0.872 |
+| smooth | 100 | 0.783 / 0.770 | 8.5 / 11.3 | 0.379 / 0.438 |
+| slow | 100 | 1.000 / 1.000 | 22.0 / 9.4 | 0.392 / 0.814 |
+| sudden | 200 | 0.884 / 0.048 | 9.6 / 30.3 | 0.701 / 0.018 |
+| disturbing | 200 | 0.918 / 0.909 | 13.8 / 7.4 | 0.701 / 0.883 |
+| smooth | 200 | 0.833 / 0.827 | 21.2 / 17.5 | 0.294 / 0.474 |
+| slow | 200 | 1.000 / 1.000 | 67.6 / 37.6 | 0.004 / 0.026 |
+
+In reverse time the crash is the run of exceedances. A sudden crash gives a run of a few periods, and a minimum duration of five skips it. This is the case in which the authors say that the minimum duration "will not be needed". For the other three processes the hit rate is higher with the minimum duration. Shorter values of 2 or 3 periods also lose many sudden crashes. Keep 0 when the series crashes within a few periods, and use `psy_ds(n)` when the collapse is gradual. Script: [replication/dating-and-root-inference/radf_recovery_min_duration.R](#script-radf_recovery_min_duration).
+
+The roxygen documentation of `radf_recovery()` gives the main numbers, and the function emits a short caveat when it is called with `min_duration = 0`. Replication script: [replication/dating-and-root-inference/radf_recovery_validation.R](#script-radf_recovery_validation).

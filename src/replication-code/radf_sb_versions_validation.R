@@ -24,7 +24,7 @@ one_rep <- function(r, drift) {
   c(
     "exuber" = reject(),
     "Pavlidis et al." = reject(extra_lag = 0, center = FALSE),
-    "Pedersen & Montes Schuette" = reject(extra_lag = 0, center = FALSE, intercept = FALSE)
+    "Pedersen & Montes Schuette" = reject(extra_lag = 0, center = FALSE, drift = FALSE)
   )
 }
 cl <- parallel::makeCluster(max(1, parallel::detectCores() - 4))

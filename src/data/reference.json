@@ -23513,6 +23513,64 @@
             "t": "text",
             "v": " rounded."
           }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Which value to use depends on the crash. In reverse time a crash is the run of exceedances, so a sudden crash gives a short run, and a minimum duration skips it. In 2000 simulated series of 200 observations with a sudden crash, "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "psy_ds(n)"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " lowers the share of series that are dated from 88% to 5%. Keep "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "0"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " for such a crash, as the authors advise. When the collapse lasts a tenth of the sample, "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "psy_ds(n)"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " dates 91% of the series, against 92%, and lowers the mean absolute error of "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "f_c"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " from 13.8 to 7.4 observations."
+          }
         ]
       ],
       "arguments": [
@@ -23800,7 +23858,20 @@
             },
             {
               "t": "text",
-              "v": " keeps every run. See Details."
+              "v": " keeps every run and suits a\nsudden crash. Use "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "psy_ds(n)"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " when the collapse lasts several periods. See\nDetails."
             }
           ]
         }
@@ -24072,7 +24143,7 @@
                 "c": [
                   {
                     "t": "text",
-                    "v": "Validation status (2026-12-19)."
+                    "v": "Validation status (2026-12-29)."
                   }
                 ]
               },
@@ -24156,7 +24227,7 @@
               },
               {
                 "t": "text",
-                "v": ". The function emits a short pointer to this section as a message the first time it is called with "
+                "v": ". This gain does not carry over to sudden crashes, see Details. The function emits a short pointer to this section as a message the first time it is called with "
               },
               {
                 "t": "code",
@@ -24869,7 +24940,7 @@
         "radf_sb_distr"
       ],
       "title": "Panel Sieve Bootstrap Critical Values",
-      "usage": "radf_sb_cv(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL,\n  extra_lag = 1L,\n  center = TRUE,\n  intercept = TRUE\n)\n\nradf_sb_distr(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL,\n  extra_lag = 1L,\n  center = TRUE,\n  intercept = TRUE\n)",
+      "usage": "radf_sb_cv(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL,\n  extra_lag = 1L,\n  center = TRUE,\n  drift = TRUE\n)\n\nradf_sb_distr(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL,\n  extra_lag = 1L,\n  center = TRUE,\n  drift = TRUE\n)",
       "description": [
         [
           {
@@ -25326,11 +25397,11 @@
           ]
         },
         {
-          "name": "intercept",
+          "name": "drift",
           "desc": [
             {
               "t": "text",
-              "v": "logical. Whether the bootstrap series keep the intercept that is\nestimated from the data (default "
+              "v": "logical. Whether the bootstrap series keep the drift of the data,\nthat is the intercept estimated from the differences (default "
             },
             {
               "t": "code",
@@ -25343,7 +25414,7 @@
             },
             {
               "t": "text",
-              "v": "), as in Pavlidis et al. (2016). The\nintercept carries the drift of the data. Pedersen & Sch\u00fctte (2020) leave it out,\nand the test then rejects too often when the data drift: with a drift of 0.2 per\nperiod, their version rejects for 38% of panels of 5 random walks at the 5% level."
+              "v": "), as in\nPavlidis et al. (2016). Pedersen & Sch\u00fctte (2020) leave it out,\nand the test then rejects too often when the data drift: with a drift of 0.2 per\nperiod, their version rejects for 38% of panels of 5 random walks at the 5% level."
             }
           ]
         }
@@ -25835,7 +25906,7 @@
                 "c": [
                   {
                     "t": "text",
-                    "v": "radf_sb_cv(y, type = \"bic\", max_lag = floor(8 * (n / 100)^0.25), nboot =\n899, extra_lag = 0, center = FALSE, intercept = FALSE)"
+                    "v": "radf_sb_cv(y, type = \"bic\", max_lag = floor(8 * (n / 100)^0.25), nboot =\n899, extra_lag = 0, center = FALSE, drift = FALSE)"
                   }
                 ]
               },

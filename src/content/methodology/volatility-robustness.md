@@ -154,9 +154,9 @@ $$
 \log \sigma_t^2 = \phi_n \log \sigma_{t-1}^2 + \eta_t, \qquad \phi_n \to 1 \text{ slowly}.
 $$
 
-The other methods on this page need the volatility to be a fixed function of calendar time. SV-ADF allows it to be random and highly persistent, as in a GARCH model with $\alpha + \beta$ close to 1. The statistic is the recursive ADF statistic of `radf()`. What changes is the justification and the threshold.
+The other methods on this page need the volatility to be a fixed function of calendar time. SV-ADF allows it to be random and highly persistent, as in a GARCH model with $\alpha + \beta$ close to 1. The statistic is $\tau(\hat\rho_\tau - 1)$, the number of observations times the estimated autoregressive root minus one, for every expanding window of $\tau$ observations.
 
-Sarkar & Wells (2026) calibrate the thresholds by simulation. Origination is dated where the `badf` sequence first stays above $\log(t)/10$ for at least `min_duration` consecutive points. Collapse is dated where it first stays below $\log(t)/2$ for that long, searched only after the origination date. Both thresholds depend only on the sample size. `min_duration` defaults to the $\log(n)$ rule used elsewhere in exuber, in place of the paper's rule in terms of data frequency.
+Sarkar & Wells (2026) calibrate the thresholds by simulation. Origination is dated where the statistic first stays above $\log(\tau)/10$ for at least `min_duration` consecutive points. Collapse is dated where it first stays below $\log(\tau)/2$ for that long, and the search starts $\log(n)$ periods after the origination. Both thresholds depend only on the sample size. `min_duration` defaults to the $\log(n)$ rule used elsewhere in exuber, in place of the paper's rule in terms of data frequency.
 
 Use `datestamp(data, option = "svadf")`. The option is experimental. The asymptotic theory is in a companion paper that is an arXiv preprint and has not been peer reviewed, which is a lower bar than for the other sources in the package.
 

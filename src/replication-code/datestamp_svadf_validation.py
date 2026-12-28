@@ -6,13 +6,13 @@ datestamp_svadf()) in exuber.datestamp.
 Run standalone: uv run --project pyexuber python
 docs/replication/volatility-robustness/datestamp_svadf_validation.py
 
-This is a preprint (not peer-reviewed) -- flagged explicitly, same bar as
-the R implementation and the port's own runtime warning.
+The theory behind the paper is in a companion preprint, which the function
+says in a warning.
 
 Checks 1-2 (threshold formulas, structural collapse-never-before
 -origination) need no exuber._core. Checks 3-4 (dating accuracy on a
-synthetic bubble, false-alarm rate under H0) call radf() to build the
-badf sequence datestamp() dates against, so they only run where the
+synthetic bubble, false-alarm rate under H0) call radf(), whose result carries
+the data that datestamp() dates, so they only run where the
 compiled extension is available (CI) -- see radf_kp_validation.py's own
 module docstring for the same caveat.
 """

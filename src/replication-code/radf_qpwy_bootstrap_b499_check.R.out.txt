@@ -1,5 +1,5 @@
-qpsy n=60 t3 tau=0.9 (120 reps): size asym 0.467, boot B=99 0.100, boot B=499 0.075, exact 0.058 | boundary boot99 6.06 (sd 2.71), boot499 6.14 (sd 2.63), exact 6.16
-qpsy n=60 t3 tau=0.9 (160 reps): size asym 0.456, boot B=99 0.081, boot B=499 0.062, exact 0.044 | boundary boot99 5.91 (sd 2.51), boot499 6.02 (sd 2.42), exact 6.16
-[269 min]
+qpsy n=60 t3 tau=0.9 (120 reps): size asym 0.483, boot B=99 0.067, boot B=499 0.075, exact 0.058 | boundary boot99 6.13 (sd 2.76), boot499 6.16 (sd 2.55), exact 6.16
+qpsy n=60 t3 tau=0.9 (160 reps): size asym 0.469, boot B=99 0.056, boot B=499 0.062, exact 0.044 | boundary boot99 5.94 (sd 2.54), boot499 6.05 (sd 2.35), exact 6.16
+[1 min]
 
-[exit status 0, 16140 s]
+[exit status 0, 51 s]

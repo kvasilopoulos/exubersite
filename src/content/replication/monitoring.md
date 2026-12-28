@@ -13,7 +13,7 @@ Status labels are the ones used in [volatility-robustness.md](/replication/volat
 | [CUSUM and CUSUMV: `monitor_cusum()`](#cusum-monitor_cusum) | Homm & Breitung (2012); Astill et al. (2023) | includes the finite-sample boundary of Homm & Breitung |
 | [FLUC statistic: `monitor(boundary = "fluc")`](#fluc-monitorboundary--fluc) | Homm & Breitung (2012) | |
 | [Closed-form SADF and GSADF boundaries](#kurozumi-2020-2021-sadf-and-gsadf-boundaries) | Kurozumi (2020) | `monitor(boundary = "kurozumi", s0 = 0/0.4/0.8)` |
-| [LBI test and sequential monitoring](#breitung--diegel-2025-lbi-test-and-sequential-extension) | Breitung & Diegel (2025) | `lbi_test()`, and `monitor_lbi()` with the constant boundary `mCUSUM`/`wCUSUM` |
+| [LBI test and sequential monitoring](#breitung--diegel-2025-lbi-test-and-sequential-extension) | Breitung & Diegel (2025) | `lbi_test()`, and `monitor_lbi()` with the `wCUSUM` and `mCUSUM` detectors |
 
 All papers are listed in [references.md](/replication/references#monitoring).
 
@@ -36,7 +36,7 @@ Kurozumi (2020) places SADF/GSADF-type (Family A) and CUSUM-type (Family B) moni
 
 ## Recursive monitoring: `monitor()`
 
-Status: done. `monitor(data, r_star = 0.5, minw, nboot, level, adflag, type, seed)` is in `exuber/R/monitor.R`.
+Status: done. `monitor(data, r_star = 0.5, minw, nboot, sig_lvl, lag, type, seed)` with `boundary = "bootstrap"` is in `exuber/R/monitor.R`.
 
 Two facts make it a thin layer over existing code.
 
@@ -44,6 +44,30 @@ Two facts make it a thin layer over existing code.
 2. The BSADF statistic of `radf()` at calendar time $t$ depends only on data up to $t$ and equals the last BSADF value of a fresh `radf(y[1:t])`. The whole monitoring path therefore comes from one full-sample `radf()` call, which is $O(T)$.
 
 To avoid look-ahead, `monitor()` calls `radf_wb_ps_cv()` on `data[1:T*]` only. Inside `radf_wb_ps_cv()` the null-model fit (`adf_res()` in `radf_wb.R`) uses all the data it receives to estimate the bootstrap residuals and coefficients, and `tb` only truncates the simulated bootstrap sample. Passing the full series would let post-$T^*$, possibly explosive, data influence the training-window calibration.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Boundary | wild bootstrap (Phillips & Shi 2020, Section 2.2) | `"bootstrap"` in exuber, `"kurozumi"` in pyexuber | `boundary = "bootstrap"` |
+| Regression | intercept, no trend | the same | default |
+| Minimum window | $0.01 + 1.8/\sqrt T$ of the sample | the same (`psy_minw()`) | default |
+| Lags | BIC with at most 6, chosen again in each sub-sample (Section 6.1) | 0, the same in every window | not available (`lag` sets one order for all windows) |
+| Sample for the null model | the full sample (Step 1) | the training window | `radf_wb_ps_cv()` on the full series |
+| Span over which the size is controlled | the minimum window plus $\tau_b$ observations, with $\tau_b$ = 24 months in the application | the length of the training window | `radf_wb_ps_cv(tb = ps_tb(n, "monthly", 2))` |
+| Bootstrap replications | 999 (Step 4) | 500 | `nboot = 999` |
+| First date monitored | the first after the minimum window (47 observations in the application) | the first after half of the sample | `radf()` and `datestamp()`, as below |
+| Level | 5% | 5% | default |
+
+The paper has no separate training window, so its procedure is closer to `radf()` with a bootstrap critical value than to `monitor()`. With monthly data the following calls reproduce it, apart from the choice of the lag in each sub-sample:
+
+```r
+stat <- radf(y)
+cv <- radf_wb_ps_cv(y, nboot = 999, tb = ps_tb(length(y), "monthly", 2))
+datestamp(stat, cv, require_rejection = FALSE)
+```
+
+To use lags, give the same order to `radf(lag = )` and `radf_wb_ps_cv(adflag = )`. With `type = "bic"` the criterion then chooses the order of the bootstrap null model only. pyexuber has no `ps_tb()`, and there `tb` is the minimum window plus 23. We fit the null model on the training window because a user who monitors in real time does not have the later observations, and a bubble among them would change the critical value. The price is that the boundary controls the size over a span as long as the training window. A longer monitoring period raises the false-alarm rate above 5%, as the validation below shows. The defaults of the two packages differ because the boundary of Kurozumi (2020) needs no simulation and gives the same answer in every run. Its settings are [below](#settings-of-kurozumi-2020).
 
 **Validation.**
 
@@ -57,7 +81,7 @@ Not implemented for Family A: a closed-form or simulated false-alarm-versus-hori
 
 ## CUSUM: `monitor_cusum()`
 
-Status: done, as `monitor_cusum(data, r_star, b_alpha, type, boundary)`.
+Status: done, as `monitor_cusum(data, r_star, b_alpha, boundary, sig_lvl, type, h, kernel)`.
 
 The CUSUM procedure of Homm & Breitung (Section 3, eq. 26–30) is a standardised running sum of first differences compared with a closed-form asymptotic boundary derived from an inequality of Chu, Stinchcombe & White (1996). It needs no bootstrap and no simulation. For a training window ending at $T^*$ and a monitoring point $t > T^*$,
 
@@ -91,7 +115,22 @@ $$
 
 Corollary 1 shows that the same boundary $c_t \sqrt t$ still controls the asymptotic false-alarm rate under time-varying volatility.
 
-`one_sided_kernel_spot_vol()` builds a fixed causal kernel weight vector with `stats::filter(..., sides = 1)`, with $\hat\sigma^2_{j,N} := 1$ for $j \le N$ as in the paper, and `cusum_stat_path_kernel()` forms the statistic. The default bandwidth is $N = 20$, the value that AHLTZ recommend ("setting H = 20 delivered a procedure with the best trade-off" between FPR robustness and power). The data-driven cross-validated bandwidth of their eq. 8–9 is not implemented.
+`one_sided_kernel_spot_vol()` builds a fixed causal kernel weight vector with `stats::filter(..., sides = 1)`, with $\hat\sigma^2_{j,N} := 1$ for $j \le N$ as in the paper, and `cusum_stat_path_kernel()` forms the statistic. The default bandwidth is $N = 20$. AHLTZ do not fix $N$. They choose it at each date by local cross-validation (their eq. 8–9), and the value $H = 20$ that they recommend ("setting H = 20 delivered a procedure with the best trade-off" between FPR robustness and power) is the length of the window over which the cross-validation criterion is computed. This data-driven bandwidth is not implemented. Our weights also start at $s = 0$, so $\hat\sigma^2_{j,N}$ includes the current difference, whereas their conditions impose $K(0) = K(1) = 0$, "which implies that the current observation is left out when estimating the volatility" (Remark 4).
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Boundary constant at 5% | asymptotic $b_\alpha = 4.6$ (Homm & Breitung, Section 3). Their simulations use the finite-sample constants of Table 8 | `b_alpha = 4.6` | `boundary = "finite"` for the simulations |
+| Drift under the null | none, or removed with recursive residuals, with the constants of Table 8, part ii | none | not available for the version with a drift |
+| Variance | all first differences up to $t$ (eq. 26) | the same | default |
+| Training length | 40 and 80 of 200 and 400 observations (Table 9) | half of the sample | `r_star = 0.2` |
+| Level | 5% | 5% | default |
+| CUSUMV: kernel | truncated Gaussian with $K(0) = K(1) = 0$ (AHLTZ, Remark 4) | Gaussian, with a positive weight on the current observation | not available |
+| CUSUMV: bandwidth $N$ | local cross-validation at each date, with $H = 20$ (eq. 9) | `h = 20`, fixed | not available |
+| CUSUMV: boundary | $b_\alpha = 4.6$ in theory, and $0.177$ (CUSUMV) or $0.147$ (CUSUM) in their simulations, calibrated to a false-alarm rate of 10% with 219 training and 36 monitoring periods | `b_alpha = 4.6` | `type = "kernel", b_alpha = 0.177`, for that design only |
+
+We keep the asymptotic constant as the default because it holds for any training length and horizon, but it is a conservative bound. In the simulation below its false-alarm rate is 0%, against 9.0% for the finite-sample constant at a nominal 5%, and it detects 30.0% of the bubbles against 36.7%. Homm & Breitung warn that with an estimated drift the constant $4.6$ "can lead to an empirical size below 1%" (Section 4.4). A series with a drift needs their recursive residuals, which `monitor_cusum()` does not compute, so an upward trend in the data can raise a false alarm. We fix the bandwidth of the kernel at 20 because one number is easier to report and to repeat than a value that changes at every date. We have not measured what this costs.
 
 ### Validation
 
@@ -105,15 +144,40 @@ Tests are in `test-cusum.R`. Replication scripts: [replication/monitoring/radf_c
 
 ## FLUC: `monitor(boundary = "fluc")`
 
-Status: done.
+Status: done in exuber and pyexuber. exuber 2.0.0 on CRAN has an earlier rule that almost never raises an alarm. See the note at the end of this section.
 
-Homm & Breitung's second statistic (eq. 27) is $Z_t = (\hat\rho_t - 1)/\hat\sigma_{\hat\rho_t} = \mathrm{DF}_{t/n}$, the ordinary expanding-window OLS ADF $t$-statistic on $\{y_0, \dots, y_t\}$. This is the `badf` sequence of `radf()`, so no new statistic is needed. The rejection rule (eq. 29/31) is $\mathrm{DF}_{t/n} > \kappa_t$ with $\kappa_t = \sqrt{b_{k,\alpha} + \log(t/n)}$. The constant $b_{k,\alpha}$ comes from simulation in the paper, and the paper publishes it (Table 7, part i, "without detrending", which matches the no-trend default of `radf()`). It is tabulated by training length $n \in \{20, 50, 100\}$, level $\alpha \in \{0.10, 0.05, 0.01\}$ and horizon ratio $k = N/n \in \{2, 3, 4, 5, 6, 8, 10\}$, where $N$ is the total sample including training.
+Homm & Breitung's second statistic (eq. 27) is $Z_t = (\hat\rho_t - 1)/\hat\sigma_{\hat\rho_t} = \mathrm{DF}_{t/n}$, the ordinary expanding-window OLS ADF $t$-statistic on $\{y_0, \dots, y_t\}$. The regression has no intercept. The `badf` sequence of `radf()` includes one, which shifts its distribution to the left, so it cannot be used with the published constants. Without an intercept the statistic depends on the level of the series, and we therefore compute it on $y_t - y_0$, the transformation that the paper suggests for its recursive tests. The rejection rule (eq. 29/31) is $\mathrm{DF}_{t/n} > \kappa_t$ with $\kappa_t = \sqrt{b_{k,\alpha} + \log(t/n)}$. The constant $b_{k,\alpha}$ comes from simulation in the paper, and the paper publishes it (Table 7, part i, "without detrending", which assumes a random walk without drift). It is tabulated by training length $n \in \{20, 50, 100\}$, level $\alpha \in \{0.10, 0.05, 0.01\}$ and horizon ratio $k = N/n \in \{2, 3, 4, 5, 6, 8, 10\}$, where $N$ is the total sample including training.
 
-`hb_fluc_table` is the $9 \times 7$ table and `hb_fluc_q(level, n_train, k)` snaps `n_train` to the nearest of $\{20, 50, 100\}$ and $k$ to the nearest of $\{2, \dots, 10\}$, and requires `level` to be one of the three tabulated values. It follows the pattern of `kurozumi_sadf_q()` and is the third `boundary` option of `monitor()`, next to `"bootstrap"` and `"kurozumi"`. The table covers training lengths only up to $n = 100$, so larger $T^*$ are snapped to the $n = 100$ row.
+`hb_fluc_table` is the $9 \times 7$ table and `hb_fluc_q(sig_lvl, n_train, k)` snaps `n_train` to the nearest of $\{20, 50, 100\}$ and $k$ to the nearest of $\{2, \dots, 10\}$, and requires `sig_lvl` to be one of the three tabulated values. It follows the pattern of `kurozumi_sadf_q()` and is the third `boundary` option of `monitor()`, next to `"bootstrap"` and `"kurozumi"`. The table covers training lengths only up to $n = 100$, so larger $T^*$ are snapped to the $n = 100$ row.
 
-**Validation.** The lookups match Table 7 exactly (6 cells, including a tie-breaking snap). Alarms never fire before $T^*$ (10 of 10 replications). Under $H_0$ ($n = 150$, $T^* = 75$, $k = 2$, the smallest and most conservative horizon ratio, 100 replications) the false-alarm rate is 0%. Detection on the post-training bubble DGP (30 replications) is 56.7%, below the 80% of `boundary = "kurozumi"` and the 90% of `"bootstrap"`. This agrees with Homm & Breitung's finding that FLUC and CUSUM generally have less power than a supDF-style test, although FLUC beats their CUSUM.
+### Settings: paper and exuber
 
-Tests extend `test-monitor.R`. Replication script: [replication/monitoring/radf_monitor_fluc_boundary_validation.R](#script-radf_monitor_fluc_boundary_validation).
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Regression | no intercept (eq. 27) | the same | default |
+| Starting level | $y_t - y_0$, suggested for the recursive tests (Section 2.5) | the same | default |
+| Lags | none in the statistic | 0 | default |
+| Drift under the null | none (Table 7, part i), or a detrended and standardised statistic (part ii) | none | not available for the detrended version |
+| Boundary | $\sqrt{b_{k,\alpha} + \log(t/n)}$ (eq. 29 and 31) | the same | default |
+| Critical values | simulated, for training lengths of 20, 50 and 100 (Table 7) | the same table, with the nearest entry | default |
+| Training length | 40 and 80 of 200 and 400 observations (Table 9) | half of the sample | `r_star = 0.2` |
+| Level | 5% | 5% | default |
+
+These settings need `boundary = "fluc"`, which is not the default of `monitor()`. The one departure is the use of the $n = 100$ row for longer training windows. The table below puts its cost at a false-alarm rate of 5.6% for a training window of 200.
+
+**Validation (2026-12-28).** The table comes from pyexuber, and exuber computes the same statistic. The statistic matches R's `lm()` without an intercept to $10^{-8}$, with zero lags and with one lag. At the nominal 5% level, 10,000 random walks for each pair give these false-alarm rates:
+
+| $T^*$ | $n$ | False alarms |
+|---|---|---|
+| 20 | 40 | 6.3% |
+| 50 | 100 | 6.2% |
+| 100 | 200 | 5.2% |
+| 100 | 500 | 5.3% |
+| 200 | 400 | 5.6% |
+
+**exuber 2.0.0.** The CRAN release of 2026-12-18 compares `badf`, which has an intercept, with $b_{k,\alpha}$ itself. Its false-alarm rate is 0% (2,000 random walks, $T^* = 100$, $n = 200$). The detection rate of 56.7% that we recorded on 2026-08-10, against 80% for `"kurozumi"` and 90% for `"bootstrap"`, belongs to that rule and does not describe the FLUC detector of the paper. With the rule of the paper, the same script gives 5% false alarms (100 replications) and 83% detection (30 replications).
+
+Tests extend `test-monitor.R`. Replication scripts: [radf_monitor_fluc_boundary_validation.R](#script-radf_monitor_fluc_boundary_validation) for exuber and [radf_monitor_fluc_boundary_validation.py](#script-radf_monitor_fluc_boundary_validation-py) for pyexuber.
 
 ## Kurozumi (2020, 2021): SADF and GSADF boundaries
 
@@ -158,15 +222,29 @@ $\mathrm{CS}(k)$ is the CUSUM statistic of Homm & Breitung written in Kurozumi's
 
 ### SADF case ($s_0 = 0$)
 
-`monitor()` has a `boundary = c("bootstrap", "kurozumi")` argument. With `"kurozumi"`, `kurozumi_sadf_q(level, s_bar)` looks up $q_0^{df}$, snapping $\bar s = (n - T^*)/T^*$ to the nearest of $\{1, 3, 5\}$ and requiring `level` in $\{0.90, 0.95, 0.99\}$. The value is compared with `radf()$badf` over the monitoring window. There is no bootstrap, and `nboot`, `type`, `adflag` and `seed` are ignored. The `stat` field of the returned list holds `bsadf` for `boundary = "bootstrap"` and `badf` for `boundary = "kurozumi"`.
+`monitor()` has a `boundary = c("bootstrap", "kurozumi", "fluc")` argument. With `"kurozumi"`, `kurozumi_sadf_q(sig_lvl, s_bar)` looks up $q_0^{df}$, snapping $\bar s = (n - T^*)/T^*$ to the nearest of $\{1, 3, 5\}$ and requiring `sig_lvl` to be 90, 95 or 99. The value is compared with `radf()$badf` over the monitoring window. There is no bootstrap, and `nboot`, `type` and `seed` are ignored. `lag` sets the lag order of `badf`. The `stat` field of the returned list holds `bsadf` for `boundary = "bootstrap"` and `badf` for `boundary = "kurozumi"`.
 
-**Validation.** The lookups match Table 1 exactly (6 values, `s_bar` snapping and the error for an invalid `level`). With $n = 150$, $T^* = 75$, $\bar s = 1$ and 100 replications, the false-alarm rate is 4.0% against a nominal 5%, while the wild-bootstrap boundary gives 7.0%. Detection on a post-training bubble (30 replications) is 80% for `kurozumi` and 90% for `bootstrap`. The two boundaries calibrate different statistics (`badf` and `bsadf`). Alarms never fire before $T^*$ (10 of 10 replications). Replication script: [replication/monitoring/radf_monitor_kurozumi_boundary_validation.R](#script-radf_monitor_kurozumi_boundary_validation).
+**Validation.** The lookups match Table 1 exactly (6 values, `s_bar` snapping and the error for an invalid `sig_lvl`). With $n = 150$, $T^* = 75$, $\bar s = 1$ and 100 replications, the false-alarm rate is 4.0% against a nominal 5%, while the wild-bootstrap boundary gives 7.0%. Detection on a post-training bubble (30 replications) is 80% for `kurozumi` and 90% for `bootstrap`. The two boundaries calibrate different statistics (`badf` and `bsadf`). Alarms never fire before $T^*$ (10 of 10 replications). Replication script: [replication/monitoring/radf_monitor_kurozumi_boundary_validation.R](#script-radf_monitor_kurozumi_boundary_validation).
 
 ### GSADF case ($s_0 = 0.4, 0.8$)
 
 Because $\lfloor m s_0 \rfloor$ is a small fixed cap, $\mathrm{GSADF}_{s_0}(k)$ needs $\mathrm{ADF}_{k_1}^{t}$ only for $k_1$ in a bounded band. Each is a with-intercept OLS ADF $t$-statistic on a fixed window, computed from cumulative-sum differences as in `hls_segment_ssr()`. `kurozumi_gsadf_stat()` in `exuber/R/monitor.R` computes the band with `outer()`-vectorised differences, with an intercept, unlike the no-intercept `gls_dfstat_grid()`. `s0 = 0.4` or `0.8` (the only values with tabulated $a$, $b$, $c$) switches from the flat SADF boundary to the $k$-varying $g_{s_0}^{df}$ above, with $q_{s_0}^{df}$ from the `q04_df` or `q08_df` column. The default `s0 = 0` reproduces the SADF behaviour exactly.
 
 **Validation.** `kurozumi_gsadf_stat()` matches `radf()$badf` to machine precision at `k1_max = 1`, and matches a brute-force `lm()` search over the restricted start band (`|diff| < 1e-14`) at three monitoring points on a 150-observation series. The `q04_df` and `q08_df` lookups are exact, with the expected tie-breaking snap ($s_0 = 0.6$ goes to the lower value, $0.4$). Alarms never fire before $T^*$ (30 of 30 replications). Under $H_0$ (300 replications, $n = 150$, $T^* = 75$) the false-alarm rate is 4.3%, 5.3% and 4.3% for SADF, $\mathrm{GSADF}_{0.4}$ and $\mathrm{GSADF}_{0.8}$, against a nominal 5%. Detection on a post-training bubble (60 replications) is 70.0%, 73.3% and 66.7%. The modest edge of $s_0 = 0.4$ over SADF echoes Kurozumi's finding that GSADF works better than SADF in many cases. The weaker result for $s_0 = 0.8$ is specific to this DGP, since a wider start range dilutes power against some alternatives. Nine tests extend `test-monitor.R`. Replication script: [replication/monitoring/radf_monitor_gsadf_s0_validation.R](#script-radf_monitor_gsadf_s0_validation).
+
+### Settings of Kurozumi (2020)
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Boundary | constant for SADF, a function of the horizon for GSADF (Section 3) | wild bootstrap in exuber, this boundary in pyexuber | `boundary = "kurozumi"` |
+| Regression | ADF with an intercept | the same | default |
+| Range of window starts $s_0$ | 0, 0.4 and 0.8 | `s0 = 0` | `s0 = 0.4` or `s0 = 0.8` |
+| Lags | none in the main case, and BIC with at most 4 at each date when the errors are serially correlated (Section 5) | 0 | not available for BIC at each date (`lag` sets one order, and only with `s0 = 0`) |
+| Critical values | Table 1, 50,000 replications, for horizons of 1, 3 and 5 times the training length | the same table, with the nearest horizon | default |
+| Training length | 50, 100 and 200 observations (Section 5) | half of the sample | `r_star = 50`, for example |
+| Level | 5% in the simulations | 5% | default |
+
+With `s0 = 0.4` or `0.8` the statistic is always computed without lags, and a value given to `lag` has no effect on it. Kurozumi's CUSUM detector, which removes the mean of the training sample and has its own boundary, is not available. `monitor_cusum()` follows Homm & Breitung.
 
 ### Kurozumi (2021)
 
@@ -192,20 +270,50 @@ $$
 
 It is compared with a standard normal quantile (for example $1.645$ at 5%). The test is one-sided, because the paper targets positive bubbles only, on the grounds that negative bubbles are economically implausible for a risky asset. It needs no regression, no recursion, no table and no boundary function.
 
-`lbi_test(data, level = 0.95)` is in `exuber/R/lbi_test.R` and is tested in `exuber/tests/testthat/test-lbi.R`. The telescoping identity of eq. 4 holds exactly on a simulated random walk. In a Monte Carlo under $H_0$ (500 replications) the mean and standard deviation of the statistic are $0.023$ and $0.976$ (theory: 0 and 1), and the false-alarm rate at the 95% level is $0.050$. A Kolmogorov–Smirnov test against $N(0,1)$ gives $p = 0.849$. Detection under an explosive alternative (60 replications) is 100%, the same as a standard SADF test on the same DGP. Replication script: [replication/monitoring/radf_lbi_validation.R](#script-radf_lbi_validation).
+`lbi_test(data, sig_lvl = 95)` is in `exuber/R/lbi_test.R` and is tested in `exuber/tests/testthat/test-lbi.R`. The telescoping identity of eq. 4 holds exactly on a simulated random walk. In a Monte Carlo under $H_0$ (500 replications) the mean and standard deviation of the statistic are $0.023$ and $0.976$ (theory: 0 and 1), and the false-alarm rate at the 95% level is $0.050$. A Kolmogorov–Smirnov test against $N(0,1)$ gives $p = 0.849$. Detection under an explosive alternative (60 replications) is 100%, the same as a standard SADF test on the same DGP. Replication script: [replication/monitoring/radf_lbi_validation.R](#script-radf_lbi_validation).
 
 ### Sequential extension
 
-The authors report that "the exponentially weighted CUSUM detector with a constant boundary function turns out to be most powerful" (Section 4.1, eq. 12 and 15, Table 1).
+The authors report that "the exponentially weighted CUSUM detector with a constant boundary function turns out to be most powerful" (Section 4.1, eq. 12 and 15, Table 1). This refers to the retrospective test. For real-time monitoring Section 4.2 replaces the constant boundary of the weighted version, as the settings below explain.
 
 - **Statistic.** Normalise the index to the monitoring period, $r = j/T_m$ for $j = 1, \dots, T_m$, where $T_m$ is the monitoring horizon fixed in advance, and form the weighted partial sum
   $$\mathrm{LBI}_{[rT]} = \frac{1}{\tilde\sigma \sqrt{T_m}} \sum_{t=1}^{[r T_m]} w_t\, \Delta y_t \Rightarrow W(r),$$
   a standard Brownian motion under $H_0$. The Chu–Stinchcombe–White boundary of `monitor_cusum()` grows like $\sqrt t$. Normalising by the fixed $T_m$ lets a single constant boundary control the size uniformly over the monitoring window. The paper calls this variant `mCUSUM`. It is more powerful than the classical time-varying-boundary CUSUM of Brown et al. (1975), because under an explosive alternative the detector tends to be largest near the end of the window, which a boundary with shrinking relative tolerance penalises.
-- **Weights.** Eq. 12 is $w_r^{\bar c} = \sqrt{2\bar c/T_m}\,/\sqrt{e^{2\bar c} - 1}\; e^{\bar c r}$, where $\bar c \ge 0$ up-weights later, more bubble-like observations. $\bar c = 0$ gives flat weights (`mCUSUM`), and $\bar c > 0$ gives `wCUSUM`. The authors suggest $\bar c \approx 2$.
+- **Weights.** Eq. 12 is $w_r^{\bar c} = \sqrt{2\bar c/T_m}\,/\sqrt{e^{2\bar c} - 1}\; e^{\bar c r}$, where $\bar c \ge 0$ up-weights later, more bubble-like observations. $\bar c = 0$ gives flat weights (`mCUSUM`), and $\bar c > 0$ gives `wCUSUM`. The authors suggest $\bar c \approx 2$ for the retrospective test.
 - **Critical values.** Table 1 (page 7, 1,000,000 replications at $T = 10{,}000$) gives one-sided asymptotic critical values. The running maximum of a time-changed Brownian motion has the same distribution whatever the time change, $\sup_r W^*(\eta(r)) =_d \sup_r W(r)$, so one set of values covers every $\bar c$: $1.64$, $1.95$, $2.24$, $2.57$ and $2.80$ at the 10%, 5%, 2.5%, 1% and 0.5% levels.
+- **Weighted boundary.** For real-time monitoring the authors use $\bar c = 2.1$ and the boundary $\gamma\, w_r$, proportional to the weights (Section 4.2). They publish $\gamma = 1.25$ for the 5% level. Divided by the weights, the detector is an Ornstein–Uhlenbeck process that starts at 0, and $\gamma$ is a quantile of its maximum over $[0, 1]$. We simulated it with 100,000 paths of 5,000 periods. The 5% value is 1.242, which agrees with the paper, and the values that we use at the 10%, 2.5%, 1% and 0.5% levels are 1.10, 1.37, 1.52 and 1.63. With 100 periods they are about 0.03 lower, so the test is slightly conservative there. Script: [lbi_weighted_boundary_critical_values.py](#script-lbi_weighted_boundary_critical_values-py).
 - **Variance.** $\tilde\sigma^2$ is estimated from the training window only (Section 4.2). `lbi_test()` uses the full-sample $\tilde\sigma^2$ in the static case.
 
-`monitor_lbi(data, r_star = 0.5, c_bar = 0, level = 0.95)` is in `exuber/R/lbi_test.R`, with tests in `test-lbi.R`.
+`monitor_lbi(data, r_star = 0.5, c_bar = 2.1, sig_lvl = 95, boundary = "weighted")` is in `exuber/R/lbi_test.R`, with tests in `test-lbi.R`.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| `lbi_test()`: critical value | standard normal quantile | the same | default |
+| `lbi_test()`: linear trend | none, or the mean of the differences removed (Section 3.3) | none | not available with a trend |
+| Weights $\bar c$ in monitoring | 0 (`mCUSUM`), or 2.1 (`wCUSUM`, Section 4.2) | 2.1 | default for `wCUSUM`, `c_bar = 0` for `mCUSUM` |
+| Boundary in monitoring | constant for `mCUSUM`, and $\gamma\, w_r$, proportional to the weights, for `wCUSUM` (Section 4.2) | $\gamma\, w_r$ | default for `wCUSUM`, `c_bar = 0` for `mCUSUM` |
+| Critical value at 5% | 1.95 for the constant boundary (Table 1, 1,000,000 replications), and $\gamma = 1.25$ for `wCUSUM` (Section 4.2) | 1.25 | default for `wCUSUM`, `c_bar = 0` for `mCUSUM` |
+| Variance in monitoring | training window (Section 4.2) | the same | default |
+| Training length | 50, followed by 50 monitoring periods (Table 5) | half of the sample | `r_star = 50` |
+
+The default is the `wCUSUM` rule of the authors for monitoring, and `monitor_lbi(y, r_star = 50)` also has their training length. Until 2026-12-28 the default was their `mCUSUM` rule. The value $\bar c = 2$ with the constant boundary (`c_bar = 2, boundary = "constant"`) is their `wCUSUM` for a retrospective test. In monitoring its small early weights delay the alarm, so the authors replace the constant boundary by one that is proportional to the weights, with $\bar c = 2.1$. We compared the three rules on 5,000 series for each start date ($n = 200$, $T^* = 100$, explosive root 1.03, 5% level):
+
+| Rule | No bubble | Bubble from $t = 110$ | from 130 | from 150 | from 170 |
+|---|---|---|---|---|---|
+| **Share with an alarm by the end** | | | | | |
+| $\bar c = 0$, constant boundary | 0.047 | 0.453 | 0.414 | 0.360 | 0.246 |
+| $\bar c = 2$, constant boundary | 0.043 | 0.466 | 0.435 | 0.403 | 0.313 |
+| $\bar c = 2.1$, weighted boundary (default) | 0.042 | 0.456 | 0.420 | 0.371 | 0.265 |
+| **Share with an alarm in the first 20 periods of the bubble** | | | | | |
+| $\bar c = 0$, constant boundary | | 0.045 | 0.087 | 0.118 | 0.135 |
+| $\bar c = 2$, constant boundary | | 0.000 | 0.008 | 0.062 | 0.171 |
+| $\bar c = 2.1$, weighted boundary (default) | | 0.099 | 0.131 | 0.136 | 0.148 |
+
+With $\bar c = 2$ and the constant boundary the detector finds a few more bubbles by the end of the sample and raises the alarm much later unless the bubble starts late. The weighted boundary of the authors finds at least as many bubbles as flat weights in every column and raises the alarm earlier, with about the same share of false alarms, so it is the default. Script: [radf_lbi_weight_validation.R](#script-radf_lbi_weight_validation).
+
+With a variance from the training window the detector is not robust to a later change in volatility. The authors note that in monitoring the variance cannot be estimated consistently under heteroskedasticity.
 
 **Validation.**
 
@@ -213,7 +321,7 @@ The authors report that "the exponentially weighted CUSUM detector with a consta
 - The final-point statistic under `mCUSUM` matches a hand-computed telescoped value with the training-window $\tilde\sigma^2$ to machine precision.
 - The table lookups match Table 1 exactly, with a clean error for an untabulated level, and alarms never fire before the end of the training window (50 of 50 replications).
 - The false-alarm rate under $H_0$ (1000 replications, $n = 200$, $T^* = 100$) is 3.7% for `mCUSUM` and 4.0% for `wCUSUM`, against a nominal 5%.
-- Detection on a post-training bubble (60 replications) is 41% for `mCUSUM` and 44% for `wCUSUM`, above the 31% of `monitor_cusum(type = "standard")` on the same DGP. This confirms the paper's claim that the constant-boundary LBI detector is more powerful than the classical CUSUM, and `wCUSUM` is at least as powerful as `mCUSUM`.
+- Detection on a post-training bubble (60 replications) is 41% for `mCUSUM` and 44% for `wCUSUM`, above the 31% of `monitor_cusum(type = "standard")` on the same DGP. This agrees with the paper's result that the detector with a constant boundary is more powerful than the classical CUSUM.
 
 Replication script: [replication/monitoring/radf_lbi_monitor_validation.R](#script-radf_lbi_monitor_validation).
 

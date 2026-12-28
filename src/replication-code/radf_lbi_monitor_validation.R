@@ -59,7 +59,7 @@ fa_mcusum <- fa_wcusum <- 0
 for (i in seq_len(nrep)) {
   y <- cumsum(rnorm(n))
   om <- monitor_lbi(y, r_star = T_star, c_bar = 0, sig_lvl = 95)
-  ow <- monitor_lbi(y, r_star = T_star, c_bar = 2, sig_lvl = 95)
+  ow <- monitor_lbi(y, r_star = T_star, c_bar = 2, sig_lvl = 95, boundary = "constant")
   if (!is.na(om$alarm)) fa_mcusum <- fa_mcusum + 1
   if (!is.na(ow$alarm)) fa_wcusum <- fa_wcusum + 1
 }
@@ -86,7 +86,7 @@ det_mcusum <- det_wcusum <- det_cusum_std <- 0
 for (i in seq_len(nrep)) {
   y <- make_bubble_series(n, T_star)
   om <- monitor_lbi(y, r_star = T_star, c_bar = 0, sig_lvl = 95)
-  ow <- monitor_lbi(y, r_star = T_star, c_bar = 2, sig_lvl = 95)
+  ow <- monitor_lbi(y, r_star = T_star, c_bar = 2, sig_lvl = 95, boundary = "constant")
   oc <- monitor_cusum(y, r_star = T_star / n, b_alpha = 4.6)
   if (!is.na(om$alarm)) det_mcusum <- det_mcusum + 1
   if (!is.na(ow$alarm)) det_wcusum <- det_wcusum + 1

@@ -1,0 +1,113 @@
+n    volatility design               min stat   dated  in bubble  early  start err  end err
+100  constant   random walk            0 t      0.289
+100  constant   random walk            0 coef   0.380
+100  constant   random walk            5 t      0.082
+100  constant   random walk            5 coef   0.121
+100  constant   1.02 at 20, crash      0 t      0.533      0.338  0.189         12       -3
+100  constant   1.02 at 20, crash      0 coef   0.612      0.349  0.251         11       -1
+100  constant   1.02 at 20, crash      5 t      0.281      0.238  0.041         10       -3
+100  constant   1.02 at 20, crash      5 coef   0.343      0.278  0.061         10        0
+100  constant   1.05 at 20, crash      0 t      0.934      0.745  0.189          7        0
+100  constant   1.05 at 20, crash      0 coef   0.950      0.699  0.251          7        0
+100  constant   1.05 at 20, crash      5 t      0.825      0.783  0.042          7        0
+100  constant   1.05 at 20, crash      5 coef   0.850      0.788  0.062          7        0
+100  constant   1.05 at 100, crash     0 t      1.000      0.811  0.189          2        0
+100  constant   1.05 at 100, crash     0 coef   1.000      0.749  0.251          2        0
+100  constant   1.05 at 100, crash     5 t      1.000      0.959  0.041          2        0
+100  constant   1.05 at 100, crash     5 coef   1.000      0.939  0.061          2        0
+100  constant   1.02 at 20             0 t      0.588      0.338  0.189         12       -3
+100  constant   1.02 at 20             0 coef   0.667      0.349  0.251         11       -1
+100  constant   1.02 at 20             5 t      0.382      0.304  0.041         12       -1
+100  constant   1.02 at 20             5 coef   0.450      0.345  0.061         11        0
+100  constant   1.05 at 20             0 t      0.950      0.745  0.189          7        6
+100  constant   1.05 at 20             0 coef   0.962      0.699  0.251          7        5
+100  constant   1.05 at 20             5 t      0.891      0.839  0.042          7        7
+100  constant   1.05 at 20             5 coef   0.909      0.836  0.062          7        6
+100  constant   1.05 at 100            0 t      1.000      0.811  0.189          2       16
+100  constant   1.05 at 100            0 coef   1.000      0.749  0.251          2        7
+100  constant   1.05 at 100            5 t      1.000      0.959  0.041          2       16
+100  constant   1.05 at 100            5 coef   1.000      0.939  0.061          2        7
+100  stochastic random walk            0 t      0.345
+100  stochastic random walk            0 coef   0.431
+100  stochastic random walk            5 t      0.105
+100  stochastic random walk            5 coef   0.150
+100  stochastic 1.02 at 20, crash      0 t      0.570      0.333  0.225         12       -2
+100  stochastic 1.02 at 20, crash      0 coef   0.653      0.354  0.281         11        0
+100  stochastic 1.02 at 20, crash      5 t      0.300      0.245  0.050         10       -2
+100  stochastic 1.02 at 20, crash      5 coef   0.357      0.280  0.070         10        0
+100  stochastic 1.05 at 20, crash      0 t      0.919      0.692  0.225          7        0
+100  stochastic 1.05 at 20, crash      0 coef   0.937      0.653  0.281          7        0
+100  stochastic 1.05 at 20, crash      5 t      0.807      0.754  0.052          7        0
+100  stochastic 1.05 at 20, crash      5 coef   0.829      0.756  0.071          6        0
+100  stochastic 1.05 at 100, crash     0 t      1.000      0.775  0.225          2        0
+100  stochastic 1.05 at 100, crash     0 coef   1.000      0.719  0.281          2        0
+100  stochastic 1.05 at 100, crash     5 t      1.000      0.950  0.050          2        0
+100  stochastic 1.05 at 100, crash     5 coef   1.000      0.930  0.070          2        0
+100  stochastic 1.02 at 20             0 t      0.622      0.333  0.225         12       -2
+100  stochastic 1.02 at 20             0 coef   0.700      0.354  0.281         11        0
+100  stochastic 1.02 at 20             5 t      0.398      0.308  0.050         12       -1
+100  stochastic 1.02 at 20             5 coef   0.462      0.350  0.070         11        1
+100  stochastic 1.05 at 20             0 t      0.931      0.692  0.225          7        6
+100  stochastic 1.05 at 20             0 coef   0.948      0.653  0.281          7        5
+100  stochastic 1.05 at 20             5 t      0.869      0.805  0.052          7        7
+100  stochastic 1.05 at 20             5 coef   0.887      0.804  0.071          7        6
+100  stochastic 1.05 at 100            0 t      1.000      0.775  0.225          2       16
+100  stochastic 1.05 at 100            0 coef   1.000      0.719  0.281          2        7
+100  stochastic 1.05 at 100            5 t      1.000      0.951  0.050          2       16
+100  stochastic 1.05 at 100            5 coef   1.000      0.930  0.070          2        7
+300  constant   random walk            0 t      0.334
+300  constant   random walk            0 coef   0.464
+300  constant   random walk            6 t      0.135
+300  constant   random walk            6 coef   0.218
+300  constant   1.02 at 20, crash      0 t      0.476      0.206  0.246         13       -1
+300  constant   1.02 at 20, crash      0 coef   0.579      0.200  0.348         12        0
+300  constant   1.02 at 20, crash      6 t      0.244      0.149  0.084         10       -2
+300  constant   1.02 at 20, crash      6 coef   0.327      0.171  0.133          9        0
+300  constant   1.05 at 20, crash      0 t      0.819      0.569  0.246          9        0
+300  constant   1.05 at 20, crash      0 coef   0.864      0.512  0.348          9        0
+300  constant   1.05 at 20, crash      6 t      0.639      0.554  0.084          8        0
+300  constant   1.05 at 20, crash      6 coef   0.686      0.550  0.133          7        0
+300  constant   1.05 at 100, crash     0 t      1.000      0.753  0.246          3        0
+300  constant   1.05 at 100, crash     0 coef   1.000      0.652  0.348          3        0
+300  constant   1.05 at 100, crash     6 t      1.000      0.917  0.083          3        0
+300  constant   1.05 at 100, crash     6 coef   1.000      0.869  0.131          3        0
+300  constant   1.02 at 20             0 t      0.541      0.206  0.246         13       -1
+300  constant   1.02 at 20             0 coef   0.650      0.200  0.348         12        2
+300  constant   1.02 at 20             6 t      0.358      0.214  0.084         12        0
+300  constant   1.02 at 20             6 coef   0.451      0.237  0.133         12        3
+300  constant   1.05 at 20             0 t      0.849      0.569  0.246          9       11
+300  constant   1.05 at 20             0 coef   0.890      0.512  0.348          9       15
+300  constant   1.05 at 20             6 t      0.770      0.656  0.084          9       14
+300  constant   1.05 at 20             6 coef   0.810      0.644  0.133          8       16
+300  constant   1.05 at 100            0 t      1.000      0.753  0.246          3       37
+300  constant   1.05 at 100            0 coef   1.000      0.652  0.348          3       22
+300  constant   1.05 at 100            6 t      1.000      0.917  0.083          3       37
+300  constant   1.05 at 100            6 coef   1.000      0.869  0.131          3       22
+300  stochastic random walk            0 t      0.445
+300  stochastic random walk            0 coef   0.552
+300  stochastic random walk            6 t      0.200
+300  stochastic random walk            6 coef   0.278
+300  stochastic 1.02 at 20, crash      0 t      0.540      0.181  0.318         13       -1
+300  stochastic 1.02 at 20, crash      0 coef   0.640      0.181  0.406         12        0
+300  stochastic 1.02 at 20, crash      6 t      0.276      0.130  0.115         10       -2
+300  stochastic 1.02 at 20, crash      6 coef   0.354      0.151  0.163          9        0
+300  stochastic 1.05 at 20, crash      0 t      0.827      0.500  0.318          9        0
+300  stochastic 1.05 at 20, crash      0 coef   0.869      0.454  0.406          9        0
+300  stochastic 1.05 at 20, crash      6 t      0.642      0.519  0.115          8        0
+300  stochastic 1.05 at 20, crash      6 coef   0.690      0.515  0.164          8        0
+300  stochastic 1.05 at 100, crash     0 t      1.000      0.682  0.318          3        0
+300  stochastic 1.05 at 100, crash     0 coef   1.000      0.595  0.406          3        0
+300  stochastic 1.05 at 100, crash     6 t      0.996      0.882  0.114          3        0
+300  stochastic 1.05 at 100, crash     6 coef   0.997      0.835  0.163          3        0
+300  stochastic 1.02 at 20             0 t      0.593      0.181  0.318         13       -1
+300  stochastic 1.02 at 20             0 coef   0.688      0.181  0.406         12        2
+300  stochastic 1.02 at 20             6 t      0.382      0.190  0.115         12        0
+300  stochastic 1.02 at 20             6 coef   0.468      0.211  0.163         12        3
+300  stochastic 1.05 at 20             0 t      0.852      0.500  0.318          9       10
+300  stochastic 1.05 at 20             0 coef   0.897      0.454  0.406          9       15
+300  stochastic 1.05 at 20             6 t      0.754      0.610  0.115          9       13
+300  stochastic 1.05 at 20             6 coef   0.795      0.595  0.164          8       16
+300  stochastic 1.05 at 100            0 t      1.000      0.682  0.318          3       37
+300  stochastic 1.05 at 100            0 coef   1.000      0.595  0.406          3       22
+300  stochastic 1.05 at 100            6 t      1.000      0.885  0.114          3       36
+300  stochastic 1.05 at 100            6 coef   1.000      0.837  0.163          3       22

@@ -129,7 +129,7 @@
     "item": "SV-ADF asymmetric-threshold dating (Sarkar & Wells 2026)",
     "family": "volatility-robustness",
     "fn": "svadf",
-    "check": "badf reuse bit-for-bit + threshold-formula exact match + Monte Carlo dating accuracy/false-alarm rate",
+    "check": "coefficient statistic against lm() + threshold-formula exact match + Monte Carlo dating accuracy/false-alarm rate",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -204,16 +204,16 @@
     "check": "formula-exact vs. brute-force QR over every window + grid-simulation brute force + Monte Carlo size across quantiles and innovations + power vs. SADF",
     "kind": "caveat",
     "verdict": "caveat",
-    "detail": "the asymptotic boundary is well sized at the median (4%) but oversized away from it in small samples (35% to 44% at tau = 0.9, n = 100). boundary = \"bootstrap\" removes most of it, see the next row."
+    "detail": "the asymptotic boundary is well sized at the median (4% to 5%) but oversized away from it in small samples (37.5% to 47% at tau = 0.9, n = 100). boundary = \"bootstrap\" removes most of it, see the next row."
   },
   {
     "item": "Quantile monitoring, bootstrap boundary (Wu, Shi & Wu 2025, Algorithm 1)",
     "family": "alternative-paradigms",
     "fn": "monitor_quantile",
-    "check": "formula-exact vs. brute-force quantreg::rq() on the same resample + burn-in invariance + Monte Carlo size against the asymptotic and the exact finite-sample boundary (radf_qpwy_bootstrap_validation.R) + Epanechnikov-kernel check (radf_qpwy_kernel_check.R)",
+    "check": "statistic paths vs. brute-force quantreg::rq() + a replicate rebuilt from its own random-number stream (exubercore test_sim.cpp) + burn-in invariance + Monte Carlo size against the asymptotic and the exact finite-sample boundary (radf_qpwy_bootstrap_validation.R) + Epanechnikov-kernel check (radf_qpwy_kernel_check.R)",
     "kind": "clean",
     "verdict": "clean",
-    "detail": "one row was oversized with 99 replicates (10%), QPSY with t3 innovations at tau = 0.9 and n = 60. With 499 replicates, close to the default nrep = 500, it is 6.2%, against 4.4% for the exact boundary on the same 160 series (radf_qpwy_bootstrap_b499_check.R)."
+    "detail": "in the rerun on exubercore 0.7.0 (2026-12-21) every row lies between 2.5% and 6.7% with 99 replicates. The first run, on the R code, had 10% for QPSY with t3 innovations at tau = 0.9 and n = 60, within Monte Carlo error of the rerun's 6.7%. With 499 replicates that row is 6.2%, against 4.4% for the exact boundary on the same 160 series (radf_qpwy_bootstrap_b499_check.R)."
   },
   {
     "item": "SSR/BIC dating, HLS route (Harvey, Leybourne & Sollis 2017)",

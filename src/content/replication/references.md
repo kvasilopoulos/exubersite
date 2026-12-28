@@ -1,7 +1,7 @@
 ---
 title: "References, full bibliography"
 blurb: "Full bibliography behind the replication record, organised by methodological family."
-order: 10
+order: 11
 ---
 This file lists every paper the project has touched, organized to match the
 family files (`volatility-robustness.md`, `dating-and-root-inference.md` and
@@ -39,6 +39,7 @@ The "Status" column says what exuber does with each paper:
 | Harvey, D.I., Leybourne, S.J., Sollis, R. & Taylor, A.M.R. (2016). "Tests for explosive financial bubbles in the presence of non-stationary volatility." *J. Empirical Finance*, 38(B), 548-574. `doi:10.1016/j.jempfin.2015.09.002` | Implemented: `radf_wb_cv()`, `radf_wb_distr()` |
 | Phillips, P.C.B. & Shi, S. (2020). "Real time monitoring of asset markets: Bubbles and crises." In *Handbook of Statistics*, Vol. 42, 61-80. `doi:10.1016/bs.host.2018.12.002` | Implemented: `radf_wb_ps_cv()`, `radf_wb_ps_distr()` |
 | Palm, F.C., Smeekes, S. & Urbain, J.-P. (2008). "Bootstrap Unit-Root Tests: Comparison and Extensions." *J. Time Series Analysis*, 29(2), 371-401. `doi:10.1111/j.1467-9892.2007.00565.x` | Background: sieve bootstrap design (residual- vs difference-based, deterministics) |
+| Caravello, T.E., Psaradakis, Z. & Sola, M. (2023). "Rational bubbles: Too many to be true?" *J. Economic Dynamics and Control*, 151, 104666. `doi:10.1016/j.jedc.2023.104666` | Background: a drift that does not vanish makes the PSY critical values over-reject, and a bootstrap that keeps the estimated drift (their eq. 15) is consistent with and without a drift; supports the intercept in `radf_sb_cv()` |
 | Chang, Y. & Park, J.Y. (2003). "A Sieve Bootstrap for the Test of a Unit Root." *J. Time Series Analysis*, 24(4), 379-400. `doi:10.1111/1467-9892.00312` | Background: the sieve bootstrap for unit root tests |
 | Kurozumi, E. & Nishi, M. (2025). "Testing for a bubble with a stochastically varying explosive coefficient." *JTSA*, 46(5), 945-965. | Implemented: `ssu_test()`, `cusum_test()` |
 | Sarkar, A. & Wells, M.T. (2026). "Is There an AI Bubble? Robust Date-Stamping for Periods of Exuberance." *Frontiers of Mathematical Finance* 10, 1–42. doi:10.3934/fmf.2026005. Preprint arXiv:2604.12062. Theory: Sarkar & Wells, "Double Local-to-Unity," arXiv:2512.06823. | Implemented, experimental: `datestamp(option = "svadf")` |

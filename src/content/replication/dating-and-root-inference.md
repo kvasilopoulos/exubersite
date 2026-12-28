@@ -134,6 +134,28 @@ BIC picks the true model most often in every row. The weakest cases are DGP A, r
 
 The SSR-based routes are different in kind. They need new regime-dummy or no-intercept AR(1) fitting code and a minimum-regime-duration trimming parameter (`s` in HLS/HLW). The HLS/HLW route also needs a BIC comparison and a search over one to three breakpoints. The PDC/KS route is smaller, because each break is a single $O(T)$ scan of a closed-form ratio of cumulative sums, but it takes the number of regimes (three or four) as given. It cannot tell a bubble that collapses from one that is still running at the sample end. That distinction is what the model selection of HLS/HLW provides.
 
+### Settings of `datestamp()`: Phillips, Shi & Yu (2015) and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Which series are dated | all, since the dating rule does not refer to the overall test (eq. 7–8) | those whose GSADF (or SADF) rejects | `require_rejection = FALSE` |
+| Minimum duration | $\delta \log T$ observations, with $\delta$ chosen for the frequency of the data (footnote 10) | 0 | `min_duration = psy_ds(n)` for $\delta = 1$, or `psy_ds(n, delta = )` |
+| Level | 5% in the application | 5% | default |
+| Critical values | Monte Carlo for the sample size, 2,000 replications (Table 8) | the same, from the shared store | default |
+| Minimum window | $0.01 + 1.8/\sqrt T$ of the sample | the same (`psy_minw()`) | default |
+| Lags | 0 in the S&P 500 application | 0 | default |
+
+The critical values of the BSADF sequence hold the error rate at one date. Over a whole sample a random walk therefore crosses them often, and some protection is needed. The paper uses a minimum duration, and we first ask that the overall test rejects. The table compares the rules at the 5% level on 3,000 series of 100 observations. The bubble series have a root of 1.05 from $t = 61$ to $80$ and then crash.
+
+| Rule | Random walks with an episode | Bubble series with an episode |
+|---|---|---|
+| Neither | 0.389 | 0.966 |
+| Paper: runs of at least $\log T$ | 0.048 | 0.865 |
+| exuber: overall test rejects | 0.050 | 0.898 |
+| Both | 0.024 | 0.857 |
+
+Both rules hold the false-dating rate near 5%. We prefer the overall test because it keeps short episodes and so dates about three percentage points more of the bubbles. We read the minimum duration of the paper as a number of consecutive dates above the critical value. Read literally, eq. 8 starts the search for the end date $\delta \log T$ observations after the origination and so ignores a dip below the critical value before that date. Script: [datestamp_gate_validation.R](#script-datestamp_gate_validation).
+
 ### Implementation: HLS route
 
 `dating_hls(data, trim = 0.05)` is in `exuber/R/dating_hls.R` and is tested in `exuber/tests/testthat/test-hls.R`. It fits all four models, each by exact SSR minimisation over its candidate breakpoints, subject to the minimum-regime trim and the sign constraints. It selects among them by BIC, $n \log(\mathrm{SSR}/n) + \mathrm{df}\,\log n$ with $\mathrm{df} \in \{3, 4, 6, 7\}$ for Models 1–4. The function returns the selected model and its origination, collapse and recovery dates (`NA` for any that the model does not have), plus the BIC of every candidate.
@@ -150,6 +172,19 @@ The sign constraints follow HLW's statement of HLS's models. Model 1 requires $y
 - Pure $H_0$ (no bubble): BIC never selects Model 4 (0% across 30 replications) and splits between the three simpler models (30% Model 1, 57% Model 2, 13% Model 3). The method has no "no bubble" option, since it is designed to run downstream of a PSY-detected episode.
 
 Replication script: [replication/dating-and-root-inference/radf_hls_validation.R](#script-radf_hls_validation).
+
+#### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Test before dating | GSADF at 5%, with one lag and critical values from 10,000 replications (Section 6) | none | run `radf(y, lag = 1)` first, with `radf_mc_cv(n, nrep = 10000, lag = 1)` |
+| Shortest unit-root and bubble regimes $s$ | 0.1 of the sample in the simulations ($T = 200$), 0.05 in the application ($T = 389$) | `trim = 0.05` | `trim = 0.1` for the simulations |
+| Shortest collapse regime | $s/2$ (Section 5) | $s$ | not available |
+| Shortest final regime | one observation | $s$ | not available |
+| Regression | intercept and slope in the bubble and collapse regimes, none in the unit-root regimes | the same | default |
+| Model choice | BIC with penalties 3, 4, 6 and 7 | the same | default |
+
+The equal minimum length for every regime keeps the search to a single tuning constant. Its cost is that a collapse shorter than $s$, or a recovery that starts in the last $s$ of the sample, cannot be dated exactly. We have not measured the effect.
 
 ### Implementation: HLW route
 
@@ -170,6 +205,21 @@ A series with no detected episode returns an empty result and no error.
 
 Replication script: [replication/dating-and-root-inference/radf_hlw_validation.R](#script-radf_hlw_validation).
 
+#### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Step 1: lags | 1 (Section 4) | 0 | not available |
+| Step 1: minimum window | $0.01 + 1.8/\sqrt T$ of the sample | the same | default |
+| Step 1: critical values | 5% level, source and replications not stated | 5% level, wild bootstrap with 199 replications | `cv = ` for any other set, `nboot` for more replications |
+| Step 1: minimum duration | $\ln T$ | the same (`psy_ds()`) | default |
+| Step 1: joining of runs | up to 3 non-rejections | `join = 3` | default |
+| Step 2: shortest unit-root and bubble regimes $s$ | 0.1, and at least 2 observations | `trim = 0.1`, and at least 2 observations | default |
+| Step 2: shortest collapse regime | $s/2$ | $s$ | not available |
+| Step 2: shortest final regime | one observation | $s$ | not available |
+
+The wild bootstrap in step 1 protects the detection against changing volatility, at the price of a simulation. Step 1 only sets the windows, and the dates come from step 2.
+
 ### Implementation: PDC/KS route
 
 `dating_pdc(data, regimes = 3L, trim = 0.05)` is in `exuber/R/dating_pdc.R` and is tested in `exuber/tests/testthat/test-pdc.R`. The helper `pdc_find_break(y, trim)` minimises the single-break no-intercept AR(1) RSS from prefix sums of $\sum y_t y_{t-1}$ and $\sum y_{t-1}^2$. `dating_pdc()` applies it in PDC's order (collapse first, then origination on the left sub-sample) and once more on the right sub-sample for KS's recovery date when `regimes = 4`.
@@ -181,6 +231,17 @@ Replication script: [replication/dating-and-root-inference/radf_hlw_validation.R
 3. At moderate $T$ ($T = 350$, 30 seeds) the exact-date recovery rate is 3.3% for the origination and 0% for the collapse, with mean absolute errors of 5.5 and 1.0. This matches the Monte Carlo of KS (Section 5), which reports about 30% exact-date recovery at $T = 400$ and about 65% at $T = 800$.
 
 The full suite has 13 assertions for this function, all passing. Replication script: [replication/dating-and-root-inference/radf_pdc_validation.R](#script-radf_pdc_validation).
+
+#### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Number of regimes | 3 (PDC), or 4 (KS, who choose among 2, 3 and 4 regimes by BIC in their application) | `regimes = 3` | `regimes = 4` for KS. The choice by BIC is not available |
+| Regression | AR(1) in levels without an intercept | the same | default |
+| Trimming of the first break | 0.05 of the sample at each end | `trim = 0.05` | default |
+| Trimming of the later breaks | 0.05 of the full sample at each end (KS, Section 5) | 0.05 of the sub-sample that is searched | not available |
+
+The trimming of the later breaks is shorter than in the paper, because a sub-sample is shorter than the sample. KS also tried 1% and found "virtually no significant difference" between the two values, so we expect the effect to be small.
 
 ---
 
@@ -215,7 +276,7 @@ Status: done. `rootstamp()` in `exuber/R/rootstamp.R` is one S3 generic. The `de
    $$
 
    where $q_{\alpha/2}$ is a standard Cauchy quantile (`qcauchy()`, or equivalently `qt(., df = 1)`). The interval of eq. 26 needs an estimate of $\alpha$, and is not implemented.
-2. **Guo, Sun & Wang (2019), normal limit.** With a drift term allowed, the ordinary regression $t$-statistic for $\rho_T$ is asymptotically standard normal under i.i.d. errors (Student's $t$ or HAR under dependence). It does not require $c$, $k_T$ or the rate, so it is the simpler interval and the default.
+2. **Guo, Sun & Wang (2019), normal limit.** In a regression with an intercept, the $t$-statistic for $\rho_T$ is asymptotically standard normal under i.i.d. errors, with or without a drift in the data. Under weak dependence they use an orthonormal-series long-run variance and Student's $t$ critical values. The $t$-statistic from a regression without an intercept is also asymptotically normal, but "only in the absence of a drift term" (Section 2). This second statistic is the one that `rootstamp()` computes. It does not require $c$, $k_T$ or the rate, so it is the simpler interval and the default.
 
 ### Interface
 
@@ -224,9 +285,23 @@ Status: done. `rootstamp()` in `exuber/R/rootstamp.R` is one S3 generic. The `de
 - `rho` and `rho_ci`, the point estimate and the Wald interval ($\hat\rho \pm z\,\mathrm{se}$, with the standard error from the no-intercept OLS fit), or the Cauchy interval with `type = "cauchy"`;
 - `doubling_time` and `doubling_time_ci`, $\log 2 / \log\hat\rho$, the number of periods for the series to double at the estimated rate. The interval comes from transforming the endpoints of the $\rho$ interval, and the bounds flip because the doubling time decreases in $\rho$.
 
-The Cauchy interval assumes a fixed explosive root, while the normal-$t$ interval allows drift and dependence. Root inference on very short episodes (duration 1 or 2) is as unreliable as fitting a regression to two or three points. Use the `min_duration` argument of `datestamp()` to filter them.
+The Cauchy interval assumes a fixed explosive root, while the normal-$t$ interval allows a root that approaches one. Both assume that the episode has no drift, because the regression has no intercept. The normal-$t$ interval also assumes that the errors are not serially correlated. Root inference on very short episodes (duration 1 or 2) is as unreliable as fitting a regression to two or three points. Use the `min_duration` argument of `datestamp()` to filter them.
 
 Also relevant background: Phillips, Magdalinos & Giraitis (2010), *J. Econometrics* 158(2), 274–279, show that moderate-deviation theory joins the local-to-unity case smoothly as $\alpha \to 0$. It would be the reference for roots close to the local-to-unity boundary.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Regression | with an intercept (Guo, Sun & Wang, their $t_{MED}$), without one (Phillips & Magdalinos) | without an intercept | not available for $t_{MED}$ |
+| Interval | normal, 95% (Guo, Sun & Wang), or Cauchy (Phillips & Magdalinos, eq. 27) | `type = "normal"`, 95% | `type = "cauchy"` for eq. 27 |
+| Standard error under serial correlation | orthonormal-series long-run variance, with Student's $t$ quantiles | OLS, for i.i.d. errors | not available |
+| Sample | from the start of the episode to its highest point (Guo, Sun & Wang, Section 5) | `Start` to `End` of the episode in exuber, `Start` to the date before `End` in pyexuber | `rootstamp(y[start:peak])` |
+| Lower limit | cut at 1.001 (Guo, Sun & Wang, Section 5) | no cut | not available |
+
+We omit the intercept because the model then says that the series grows by a constant factor, which is what the doubling time measures. The cost is a wrong size when the episode has a drift. In Table 1 of Guo, Sun & Wang ($T = 100$, nominal 5%) the test without an intercept rejects a true root in 5.0% of samples with no drift, and in 27.7%, 64.1% and 96.9% as the drift rises to one. Their test with an intercept stays between 4.8% and 5.6%. Remove a drift before you use the interval, or read it as a description of the growth rate.
+
+The `End` date of `datestamp()` is the first date at which the statistic is back below its critical value. After an abrupt crash this is the crash itself, and including it lowers $\hat\rho$. For such an episode pass the observations up to `Peak` to `rootstamp()`.
 
 ### Validation
 
@@ -267,6 +342,17 @@ an already computed SSR minus one squared term.
 `dating_knp(data, trim = 0.05, omit = TRUE, breaks = 2L)` is in `exuber/R/dating_knp.R` and is tested in `exuber/tests/testthat/test-knp.R`. `knp_find_break()` reuses `hls_prefix_sums()` and `hls_segment_ssr()` and searches $(\tau_1, \tau_2)$ jointly to minimise the omission-corrected SSR. With `omit = FALSE` it minimises the plain SSR, which is inconsistent, so that the effect of the correction can be shown. Unlike `hls_model23()`, the candidate set has no sign constraint on the fitted peak.
 
 `breaks` is the paper's $m$: two per bubble, or an odd number to let the last bubble run to the sample end (its collapse is `NA`). As in the paper, $m$ is taken as given, because KNP leave its selection open. `breaks = 2` keeps the exhaustive single-bubble search. For more breaks `knp_dp()` runs the dynamic programme with the objective of their eq. 11. Regimes alternate between unit root and explosive, starting with a unit root, and every unit-root regime after the first omits its first residual. Each segment cost is $\sum z^2$ over the segment (minus its first term after a collapse when `omit = TRUE`) or the intercept-and-slope OLS SSR (`hls_segment_ssr(..., fit = TRUE)`). The programme is $O(mT^2)$ with $O(1)$ segment costs and returns the exact global minimiser of the grid search. With more breaks, `origination`, `collapse` and `delta` are matrices with one row per bubble.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Objective | SSR without the residual at the collapse (Theorem 2) | `omit = TRUE` | default |
+| Trimming | 0.10 in the reported simulations and in the application, with 0.05 "very similar" (Section 4) | `trim = 0.05` | `trim = 0.1` |
+| Number of breaks | taken as given | `breaks = 2` | default, or two breaks for each bubble |
+| Regression in the bubble | intercept and slope | the same | default |
+
+The smaller trimming allows shorter episodes, and it is the default of the other SSR-based functions as well.
 
 ### Validation
 
@@ -310,6 +396,18 @@ in place of the unweighted sum. This is the cumulative-sum construction of `pdc_
 5. The sequential search (collapse, then origination, then recovery) runs again with `weights = 1 / sigma_t^2`, using the matching slice of the full-sample variance vector for each sub-sample.
 
 No critical values are needed, because this is point estimation and not a threshold-crossing test.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Weights | inverse of the kernel estimate of the variance (`type = "wls"`) | `type = "ols"` | `type = "wls"` |
+| Kernel | Gaussian | `kernel = "gaussian"` | default |
+| Bandwidth | leave-one-out cross-validation | the same | default |
+| Number of regimes | 4 | `regimes = 3` | `regimes = 4` |
+| Trimming | 0.05 of the full sample at each end | 0.05 of the sub-sample for the later breaks | not available |
+
+The authors' version is `dating_pdc(y, regimes = 4, type = "wls")`. The unweighted estimator stays the default because it is the method of the two earlier papers. In an application to 45 cryptocurrency series the authors themselves "cannot claim that the volatility correction yields more adequate dates".
 
 ### Validation
 
@@ -358,6 +456,20 @@ In that application (Section 5, NASDAQ price–dividend ratio, reported in prose
 `radf_recovery()` runs the `bsadf` recursion of `radf()` on the reversed series, compares it with the boundary of `radf_recovery_cv()` and maps the first up-crossing and down-crossing back through $f = n + 1 - g$. `radf_recovery_cv()` produces the boundary by the simulate-then-quantile construction of `radf_mc_cv()`, including its `cummax(badf)` shortcut for the `bsadf` boundary. Because the reverse statistic has the forward null distribution, it runs the same simulation loop (exubercore's `radf_mc()`, since 2026-12-19; it used to reverse each simulated path first, which changed nothing but the draws).
 
 Two additions sit on top of eq. 8–9 (2026-12-03). First, a series is dated only when the GSADF statistic of the reversed series exceeds its own critical value, which `radf_recovery_cv()` returns as `gsadf_cv`. This is the reverse-time counterpart of `datestamp()` giving no episodes to a series that does not reject. Second, `min_duration` is the minimum duration $L_T$ of the paper's eq. 5–6, taken from PSY: a run of exceedances shorter than $L_T$ periods is skipped, and the dates come from the first run that lasts long enough. The default `min_duration = 0` keeps the literal rule, and `psy_ds(n)` gives PSY's $\log T$. The paper notes that $L_T$ is often unnecessary when the interest is in abrupt crises, so the choice is left to the user. Both additions are in pyexuber too.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Regression | intercept, no trend | the same | default |
+| Which series are dated | all (eq. 8–9) | those whose reverse GSADF rejects | not available |
+| Minimum duration $L_T$ | $\delta \log T$, which "will not be needed" for abrupt crises, and one year in the application | 0 | `min_duration = 12` for the application |
+| Minimum window | 24 observations in the simulations ($T = 100$) and in the application | `psy_minw()`, 19 at $T = 100$ | `minw = 24` |
+| Lags | 0 in the simulations, BIC with at most 4 in the application | 0 | default for the simulations, not available for BIC |
+| Critical values | Monte Carlo, 2,000 replications | Monte Carlo, 1,000 replications | `nrep = 2000` |
+| Level | 5% | 5% | default |
+
+We ask that the reverse GSADF rejects because the literal rule dates 26.5% of random walks at a nominal 5%, and the requirement brings this to 4.5%. The accuracy of the dates is unchanged in the simulation below. The smaller number of replications only saves time.
 
 ### Validation
 

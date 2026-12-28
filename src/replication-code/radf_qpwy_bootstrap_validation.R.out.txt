@@ -1,80 +1,41 @@
-=== 1. Bootstrap path maxima vs a brute-force rq() computation ===
-qpwy: max|diff| over 4 replicates = 0.00e+00
-qpsy: max|diff| over 4 replicates = 0.00e+00
+=== 1. Statistic paths vs a brute-force rq() computation ===
+qpwy: max|diff| over the path = 4.22e-15
+qpsy: max|diff| over the path = 2.44e-15
 
 === 2. The b = 100 burn-in of Algorithm 1 changes nothing ===
-QPSY path, series shifted by 37.5: max|diff| = 2.38e-14
-[[1]]
-NULL
-
-[[2]]
-NULL
-
-[[3]]
-NULL
-
-[[4]]
-NULL
-
-[[5]]
-NULL
-
-[[6]]
-NULL
-
-[[7]]
-NULL
-
-[[8]]
-NULL
-
-[[9]]
-NULL
-
-[[10]]
-NULL
-
-[[11]]
-NULL
-
-[[12]]
-NULL
-
-[[13]]
-NULL
-
+QPSY path, series shifted by 37.5: max|diff| = 2.13e-14
 
 === 3. False-alarm rate under H0, bootstrap vs asymptotic boundary (nominal 5%) ===
 exact = 95% quantile of the path supremum under the true DGP
-qpwy n=100 gaussian tau=0.5 (200 reps, B=199): size asymptotic 0.035, bootstrap 0.035, exact-boundary 0.035 | boundary asym 1.50, boot 1.45 (sd 0.11), exact 1.46 [10 min]
-qpwy n=100 t3 tau=0.5 (200 reps, B=199): size asymptotic 0.025, bootstrap 0.045, exact-boundary 0.030 | boundary asym 1.66, boot 1.57 (sd 0.13), exact 1.64 [674 min]
-qpwy n=100 t3 tau=0.2 (200 reps, B=199): size asymptotic 0.075, bootstrap 0.065, exact-boundary 0.065 | boundary asym 1.69, boot 1.95 (sd 0.23), exact 1.84 [14 min]
-qpwy n=100 t3 tau=0.8 (200 reps, B=199): size asymptotic 0.075, bootstrap 0.045, exact-boundary 0.050 | boundary asym 1.71, boot 1.94 (sd 0.23), exact 1.96 [14 min]
-qpwy n=100 t3 tau=0.9 (200 reps, B=199): size asymptotic 0.190, bootstrap 0.055, exact-boundary 0.075 | boundary asym 1.78, boot 2.77 (sd 0.56), exact 2.50 [13 min]
-qpwy n=100 gaussian tau=0.9 (200 reps, B=199): size asymptotic 0.120, bootstrap 0.055, exact-boundary 0.065 | boundary asym 1.80, boot 2.17 (sd 0.22), exact 2.09 [12 min]
-qpsy n=60 gaussian tau=0.5 (120 reps, B=99): size asymptotic 0.075, bootstrap 0.050, exact-boundary 0.067 | boundary asym 1.93, boot 2.01 (sd 0.21), exact 2.03 [452 min]
-qpsy n=60 t3 tau=0.8 (120 reps, B=99): size asymptotic 0.200, bootstrap 0.050, exact-boundary 0.033 | boundary asym 2.16, boot 3.69 (sd 1.22), exact 3.40 [23 min]
-qpsy n=60 gaussian tau=0.9 (120 reps, B=99): size asymptotic 0.275, bootstrap 0.050, exact-boundary 0.042 | boundary asym 2.27, boot 3.82 (sd 0.83), exact 3.57 [29 min]
-qpsy n=60 t3 tau=0.9 (120 reps, B=99): size asymptotic 0.467, bootstrap 0.100, exact-boundary 0.058 | boundary asym 2.27, boot 6.06 (sd 2.71), exact 6.16 [25 min]
+qpwy n=100 gaussian tau=0.5 (200 reps, B=199): size asymptotic 0.030, bootstrap 0.030, exact-boundary 0.035 | boundary asym 1.50, boot 1.46 (sd 0.11), exact 1.46 [0 min]
+qpwy n=100 t3 tau=0.5 (200 reps, B=199): size asymptotic 0.025, bootstrap 0.055, exact-boundary 0.030 | boundary asym 1.66, boot 1.58 (sd 0.15), exact 1.64 [0 min]
+qpwy n=100 t3 tau=0.2 (200 reps, B=199): size asymptotic 0.085, bootstrap 0.065, exact-boundary 0.065 | boundary asym 1.69, boot 1.96 (sd 0.22), exact 1.84 [0 min]
+qpwy n=100 t3 tau=0.8 (200 reps, B=199): size asymptotic 0.080, bootstrap 0.050, exact-boundary 0.050 | boundary asym 1.72, boot 1.96 (sd 0.24), exact 1.96 [0 min]
+qpwy n=100 t3 tau=0.9 (200 reps, B=199): size asymptotic 0.195, bootstrap 0.050, exact-boundary 0.075 | boundary asym 1.78, boot 2.80 (sd 0.60), exact 2.50 [0 min]
+qpwy n=100 gaussian tau=0.9 (200 reps, B=199): size asymptotic 0.110, bootstrap 0.045, exact-boundary 0.065 | boundary asym 1.79, boot 2.18 (sd 0.25), exact 2.09 [0 min]
+qpsy n=60 gaussian tau=0.5 (120 reps, B=99): size asymptotic 0.075, bootstrap 0.058, exact-boundary 0.067 | boundary asym 1.93, boot 2.00 (sd 0.17), exact 2.03 [0 min]
+qpsy n=60 t3 tau=0.8 (120 reps, B=99): size asymptotic 0.192, bootstrap 0.058, exact-boundary 0.033 | boundary asym 2.18, boot 3.83 (sd 1.41), exact 3.40 [0 min]
+qpsy n=60 gaussian tau=0.9 (120 reps, B=99): size asymptotic 0.267, bootstrap 0.025, exact-boundary 0.042 | boundary asym 2.27, boot 3.84 (sd 0.77), exact 3.57 [0 min]
+qpsy n=60 t3 tau=0.9 (120 reps, B=99): size asymptotic 0.483, bootstrap 0.067, exact-boundary 0.058 | boundary asym 2.29, boot 6.13 (sd 2.76), exact 6.16 [0 min]
 
 === 4. Detection of an end-of-sample bubble, bootstrap QPWY/QPSY vs OLS PWY/PSY ===
 gaussian, n = 100, 200 reps
-                           pwy   psy qpwy0.5 qpwy0.8
-detected                 0.475 0.535    0.46   0.365
-alarm before origination 0.070 0.060    0.06   0.065
+                          pwy   psy qpwy0.5 qpwy0.8
+detected                 0.48 0.535   0.470   0.385
+alarm before origination 0.06 0.060   0.055   0.075
 t3, n = 100, 200 reps
                            pwy   psy qpwy0.5 qpwy0.8
-detected                 0.505 0.535    0.53   0.375
-alarm before origination 0.035 0.070    0.04   0.045
+detected                 0.505 0.535   0.540    0.40
+alarm before origination 0.030 0.070   0.025    0.04
 gaussian, n = 60, 100 reps
                           pwy  psy qpwy0.5 qpsy0.5 qpwy0.8 qpsy0.8
-detected                 0.30 0.36    0.29    0.38    0.23    0.29
-alarm before origination 0.08 0.05    0.04    0.02    0.05    0.04
+detected                 0.31 0.36    0.30    0.37    0.21    0.23
+alarm before origination 0.07 0.05    0.04    0.05    0.07    0.06
 t3, n = 60, 100 reps
                           pwy  psy qpwy0.5 qpsy0.5 qpwy0.8 qpsy0.8
-detected                 0.37 0.47    0.38    0.42    0.26    0.23
-alarm before origination 0.03 0.02    0.01    0.03    0.06    0.03
+detected                 0.36 0.47    0.40    0.37    0.25    0.23
+alarm before origination 0.03 0.02    0.02    0.04    0.04    0.04
 
 done
 
-[exit status 0, 82229 s]
+[exit status 0, 179 s]

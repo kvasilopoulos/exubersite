@@ -1,21 +1,15 @@
-"""Python cross-check of exuber's monitor(..., boundary = "fluc") (Homm &
-Breitung 2012's FLUC detector), mirroring
-radf_monitor_fluc_boundary_validation.R's table-lookup and basic-run
-checks (the R script's Monte Carlo false-alarm-rate/detection-power
-sections are not repeated here -- different RNGs make an exact
-cross-language match meaningless; docs/monitoring.md already records
-those numbers from the R side).
+"""Validation of pyexuber's monitor(..., boundary="fluc") (Homm & Breitung
+2012's FLUC detector): the table lookup, the statistic and boundary of a
+basic run, and the false-alarm rate.
 
 Run standalone: uv run --project pyexuber python
 docs/replication/monitoring/radf_monitor_fluc_boundary_validation.py
 
-Reference values: Homm & Breitung (2012) Table 7(i), already transcribed
-into both exuber/R/monitor.R's hb_fluc_table and
-pyexuber/src/exuber/monitor.py's _HB_FLUC_TABLE. The stat/boundary
-sequence for Y42 is from the same R run cited in
-radf_monitor_kurozumi_boundary_validation.py, with `boundary="fluc"`
-substituted:
-    out <- monitor(y, r_star=0.5, minw=15, boundary="fluc", sig_lvl=95)
+Reference values: Homm & Breitung (2012) Table 7(i), and, for the statistic,
+the t-statistic of R's lm() without an intercept on the same series:
+    z <- y - y[1]; d <- diff(z)
+    summary(lm(d[1:(t - 1)] ~ z[1:(t - 1)] + 0))$coef[1, 3]   # t = 76..80
+The boundary is sqrt(b + log(t / T*)), their eq. 31.
 """
 
 import sys
@@ -43,23 +37,26 @@ def main() -> None:
         print(f"sig_lvl={sig_lvl}, n_train={n_train}, k={k} (expect {expected}): {q}")
         assert q == expected
 
-    print("\n=== 2. Basic run, boundary='fluc' -- cross-check vs R ===")
+    print("\n=== 2. Basic run, boundary='fluc' -- statistic against R's lm() ===")
     mon = monitor(Y42, r_star=0.5, minw=15, boundary="fluc", sig_lvl=95)
     assert mon.t_star == 40
-    assert mon.boundary[0] == 4.19
+    np.testing.assert_allclose(
+        mon.boundary, np.sqrt(4.19 + np.log(np.arange(41, 81) / 40)), atol=1e-12
+    )
     expected_stat_tail = np.array(
-        [-1.5922477876, -1.5806550833, -1.5647907562, -1.6255928209, -1.660938116]
+        [-1.57156753677, -1.54635994394, -1.51979623109, -1.5917575676, -1.64468926915]
     )
     np.testing.assert_allclose(mon.stat[-5:, 0], expected_stat_tail, atol=1e-8)
-    print(f"T_star={mon.t_star}, boundary={mon.boundary[0]}, stat[-5:]={mon.stat[-5:, 0]}")
+    print(f"T_star={mon.t_star}, boundary={mon.boundary[[0, -1]]}, stat[-5:]={mon.stat[-5:, 0]}")
     assert np.isnan(mon.alarm[0])
 
-    # FLUC and boundary="kurozumi" (s0=0) both reuse radf()'s badf sequence
-    # (Homm & Breitung's DF_{t/n} == Kurozumi's SADF(k), both confirmed
-    # bit-identical to badf -- docs/monitoring.md, "Implementation (FLUC)").
-    mon_k = monitor(Y42, r_star=0.5, minw=15, boundary="kurozumi", sig_lvl=95)
-    np.testing.assert_allclose(mon.stat, mon_k.stat)
-    print("\nFLUC stat path is bit-identical to boundary='kurozumi' s0=0 (both == badf): OK")
+    print("\n=== 3. False alarms on random walks, nominal 5% ===")
+    rng = np.random.default_rng(1)
+    for t_star, n in ((20, 40), (50, 100), (100, 200), (100, 500), (200, 400)):
+        y = np.cumsum(rng.normal(size=(n, 5000)), axis=0)
+        rate = np.mean(~np.isnan(monitor(y, r_star=t_star, minw=15, boundary="fluc").alarm))
+        print(f"T*={t_star}, n={n}: {rate:.1%}")
+        assert 0.03 < rate < 0.07
 
     print("\nAll checks passed.")
 

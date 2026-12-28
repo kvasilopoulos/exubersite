@@ -1,0 +1,8 @@
+Share of panels rejected at the 5% level, no bubble in the data
+                           drift 0 drift 0.2
+exuber                       0.044     0.033
+Pavlidis et al.              0.011     0.021
+Pedersen & Montes Schuette   0.047     0.384
+reps: 1000  MC s.e. of a 5% rate: 0.0069 
+
+[exit status 0, 547 s]

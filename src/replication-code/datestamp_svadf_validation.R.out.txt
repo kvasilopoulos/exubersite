@@ -1,5 +1,5 @@
-=== 1. Structural: badf reused bit-for-bit from radf() ===
-max|badf diff|: 0 
+=== 1. The statistic is tau * (slope - 1) of lm() on every window ===
+max|diff| < 1e-8: TRUE 
 
 === 2. Threshold formulas ===
 svadf_threshold(100,'origination'): 0.460517  expect log(100)/10= 0.460517 
@@ -11,12 +11,12 @@ collapse always after origination when detected: TRUE
 
 === 4. Dating accuracy on a synthetic bubble+collapse episode (20 reps) ===
 detection rate: 1 
-mean |origination error|: 4.95 
-mean |collapse error|: 20.25 
+mean |origination error|: 5.1 
+mean |collapse error|: 12.9 
 
 === 5. False-alarm rate under H0 (pure random walk, 60 reps) ===
-false origination-alarm rate: 0.1333333 
+false origination-alarm rate: 0.1666667 
 
 done
 
-[exit status 0, 25 s]
+[exit status 0, 14 s]

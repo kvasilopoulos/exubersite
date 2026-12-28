@@ -1,5 +1,12 @@
 [
   {
+    "family": "dating-and-root-inference",
+    "name": "datestamp_gate_validation",
+    "file": "datestamp_gate_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
     "family": "volatility-robustness",
     "name": "datestamp_svadf_validation",
     "file": "datestamp_svadf_validation.R",
@@ -40,6 +47,13 @@
     "file": "hafner_dist_skew_power_and_size.py",
     "lang": "python",
     "output": false
+  },
+  {
+    "family": "monitoring",
+    "name": "lbi_weighted_boundary_critical_values",
+    "file": "lbi_weighted_boundary_critical_values.py",
+    "lang": "python",
+    "output": true
   },
   {
     "family": "multivariate",
@@ -207,6 +221,13 @@
     "name": "radf_lbi_validation",
     "file": "radf_lbi_validation.py",
     "lang": "python",
+    "output": false
+  },
+  {
+    "family": "monitoring",
+    "name": "radf_lbi_weight_validation",
+    "file": "radf_lbi_weight_validation.R",
+    "lang": "r",
     "output": false
   },
   {
@@ -386,8 +407,22 @@
   },
   {
     "family": "volatility-robustness",
+    "name": "radf_sb_settings_validation",
+    "file": "radf_sb_settings_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "volatility-robustness",
     "name": "radf_sb_validation",
     "file": "radf_sb_validation.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "radf_sb_versions_validation",
+    "file": "radf_sb_versions_validation.R",
     "lang": "r",
     "output": true
   },
@@ -564,6 +599,27 @@
     "name": "speed_r",
     "file": "speed_r.R",
     "lang": "r",
+    "output": false
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "ssu_size_validation",
+    "file": "ssu_size_validation.R",
+    "lang": "r",
+    "output": false
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "svadf_dating_validation",
+    "file": "svadf_dating_validation.py",
+    "lang": "python",
+    "output": true
+  },
+  {
+    "family": "volatility-robustness",
+    "name": "svadf_statistic_validation",
+    "file": "svadf_statistic_validation.py",
+    "lang": "python",
     "output": false
   },
   {

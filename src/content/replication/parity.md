@@ -12,25 +12,25 @@ the reason), and `n/a` means the method is out of scope for that layer by
 design, since exubercore ships the statistic only (see `exubercore/CLAUDE.md`
 § Scope).
 
-Last reconciled: 2026-10-06 (the quantile-monitoring bootstrap boundary was
-added on 2026-10-06, the SSU/GSSU/CUSUM and KNP rows were updated on
-2026-09-29, and the plotting row was added on 2026-12-14), against `exuber/NAMESPACE` (2.0.0 prep),
-`pyexuber/src/exuber/__init__.py` (0.1.0 prep, after the five `port/*`
-branches were merged) and exubercore v0.3.1. The remaining pyexuber gaps are
+Last reconciled: 2026-12-28, for the function names in `exuber/NAMESPACE`
+(2.0.0.9000, after the CRAN release of 2.0.0) and
+`pyexuber/src/exuber/__init__.py` (development version after 0.2.0). Both
+packages build against exubercore commit `49a0b07`, seven commits after
+v0.7.0. The remaining pyexuber gaps are
 marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 
 ## Core statistic and workflow
 
 | Method | Family file | exubercore | exuber | pyexuber | Notes |
 |---|---|---|---|---|---|
-| Recursive ADF/SADF/GSADF/BSADF statistic (PSY 2015) | - (foundational) | `radf()` | `radf()` (Rcpp glue) | `radf()` (pybind11 glue) | both bindings pin the same exubercore tag |
+| Recursive ADF/SADF/GSADF/BSADF statistic (PSY 2015) | - (foundational) | `radf()` | `radf()` (Rcpp glue) | `radf()` (pybind11 glue) | both bindings pin the same exubercore commit |
 | Minimum window `psy_minw()`, Δ-series `psy_ds()` | - | n/a | `psy_minw()`, `psy_ds()` | `psy_minw()`, `psy_ds()` | |
-| Monte Carlo critical values | - | `radf_mc()` (sim.hpp, v0.4.0) | `radf_mc_cv()`, `radf_mc_distr()` | `radf_mc_cv()`, `radf_mc_distr()` | |
+| Monte Carlo critical values | - | `radf_mc()` (sim.hpp, v0.4.0) | `radf_mc_cv()`, `radf_mc_distr()` | `radf_mc_cv()`, `radf_mc_distr()` | R has a `lag` argument, and pyexuber simulates lag 0 only |
 | Precomputed MC critical values (shared store) | - | n/a | default `cv` via `R/crit-bucket.R` | `radf_crit()` | both read `exubercrit`'s store, lag 0–4, n ≤ 4000 |
 | Wild bootstrap (HLST 2016) | - | `radf_wb()` (sim.hpp, v0.4.0) | `radf_wb_cv()`, `radf_wb_distr()` | `radf_wb_cv()`, `radf_wb_distr()` | |
 | Wild bootstrap, Phillips–Shi variant | - | `radf_wb_ps()` (sim.hpp, v0.4.0) | `radf_wb_ps_cv()`, `radf_wb_ps_distr()` (`radf_wb_cv2()` aliases) | `radf_wb_ps_cv()`, `radf_wb_ps_distr()` | |
-| Sieve bootstrap | [volatility-robustness.md](/replication/volatility-robustness) | `radf_sb()` (sim.hpp, v0.4.0) | `radf_sb_cv()`, `radf_sb_distr()` (`type = "aic"/"bic"` lag selection) | `radf_sb_cv()`, `radf_sb_distr()` | the pyexuber port exposed an off-by-one error in R's bootstrap DGP for `lag > 0`: `initmat[j, lag:1]` was one element short, and the default `lag=0` of `type="fixed"` hid it. We fixed it upstream in `exuber/R/radf_sb.R` (`initmat[j, (lag + 1):1]`, NEWS.md 2.0.0), and both implementations now agree |
-| Date-stamping | - | n/a | `datestamp()` (+ `option = "svadf"`) | `datestamp()` (+ `option="svadf"`) | Python has one documented simplification (see the `datestamp.py` docstring). R's old `sig_lvl` bug is fixed in 2.0.0 (see NEWS), so the two now agree |
+| Sieve bootstrap | [volatility-robustness.md](/replication/volatility-robustness) | `radf_sb()` (sim.hpp, v0.4.0) | `radf_sb_cv()`, `radf_sb_distr()` (`type = "aic"/"bic"` lag selection, `extra_lag`, `center`, `intercept`) | `radf_sb_cv()`, `radf_sb_distr()` (the same arguments) | since 2026-12-28 `extra_lag = 0, center = FALSE` gives the bootstrap of Pavlidis et al. (2016) in both, and they print a note on the default once per session. The pyexuber port exposed an off-by-one error in R's bootstrap DGP for `lag > 0`: `initmat[j, lag:1]` was one element short, and the default `lag=0` of `type="fixed"` hid it. We fixed it upstream in `exuber/R/radf_sb.R` (`initmat[j, (lag + 1):1]`, NEWS.md 2.0.0), and both implementations now agree |
+| Date-stamping | - | n/a | `datestamp()` (+ `option = "svadf"`, `require_rejection`) | `datestamp()` (+ `option="svadf"`, `require_rejection`) | since 2026-12-28 `require_rejection = FALSE, min_duration = psy_ds(n)` gives the dating rule of Phillips, Shi & Yu (2015) in both, and they print a note on the default once per session. Python has one documented simplification (see the `datestamp.py` docstring). R's old `sig_lvl` bug is fixed in 2.0.0 (see NEWS), so the two now agree |
 | Bubble DGP simulators (original set) | [simulation-dgps.md](/replication/simulation-dgps) | n/a | `sim_psy1/2()`, `sim_ps1/2()`, `sim_blan()`, `sim_evans()`, `sim_div()` | same seven | |
 | Bubble DGP simulators (2026-08 extensions) | [simulation-dgps.md](/replication/simulation-dgps) | n/a | `sim_psy1()`/`sim_blan()` optional axes; `sim_coexplosive()`, `sim_common()`, `sim_falsebubble()`, `sim_fi()`, `sim_mar()`, `sim_msbubble()`, `sim_tree()`, `sim_vol_*()`, `sim_innov()` | same, in `exuber.sim` (extra R attributes via `return_*` flags; multi-series DGPs return 2-D arrays) | R's `sim_dgp1/2()` are defunct aliases of `sim_psy1/2()`, not ported |
 | Tidy accessors (`summary`/`tidy`/`augment`/`diagnostics`) | - | n/a | yes | `tidy()`, `augment()`, `tidy_join()`, `augment_join()`, `summary()`, `diagnostics()` | no `index`/`data` columns in pyexuber's augment tables (`RadfResult` keeps neither) |
@@ -42,7 +42,7 @@ marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 |---|---|---|---|---|---|
 | STADF/GSTADF, time-transformed | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()`, `radf_gls_mc(transform = 0)` (v0.5.0) | `radf_tt()`, `radf_tt_cv()` | `radf_tt()`, `radf_tt_cv()` | |
 | Kernel-purge heteroskedasticity test | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_kp()` | `radf_kp()` | |
-| SBZ (WLS + kernel volatility), union | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | |
+| SBZ (WLS + kernel volatility), union | [volatility-robustness.md](/replication/volatility-robustness) | `radf_wls()`, `radf_wb_wls()` (sim.hpp, v0.6.0) | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | |
 | Hafner skew-corrected wild bootstrap | [volatility-robustness.md](/replication/volatility-robustness) | `radf_wb(dist = 2)` (sim.hpp, v0.4.0) | `radf_wb_cv(dist_skew = TRUE)` | `radf_wb_cv(dist_skew=True)` | |
 | Sign-based sGSADF, + demeaned/level-shift variant | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()`, `radf_gls_mc(transform = 1, 2)` (v0.5.0) | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | |
 | Stochastic explosive-coefficient SSU/GSSU + UR/GUR union | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `ssu_test(type = "gssu", union = TRUE)` | `ssu_test(type="gssu", union=True)` | Table I critical values throughout. In Python the `radf()` side of the union needs `_core` |
@@ -64,15 +64,15 @@ marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 
 | Method | Family file | exubercore | exuber | pyexuber | Notes |
 |---|---|---|---|---|---|
-| Training/monitoring split, Family A; PS bootstrap, Kurozumi + FLUC boundaries | [monitoring.md](/replication/monitoring) | n/a | `monitor()` (`boundary = "kurozumi"/"fluc"`) | `monitor()` (`boundary="bootstrap"/"kurozumi"/"fluc"`; default `"kurozumi"`, R defaults to `"bootstrap"`) | |
+| Training/monitoring split, Family A; PS bootstrap, Kurozumi + FLUC boundaries | [monitoring.md](/replication/monitoring) | n/a | `monitor()` (`boundary = "bootstrap"/"kurozumi"/"fluc"`) | `monitor()` (`boundary="bootstrap"/"kurozumi"/"fluc"`; default `"kurozumi"`, R defaults to `"bootstrap"`) | The FLUC boundary is the same in both since 2026-12-28 and follows the rule of Homm & Breitung (2012). exuber 2.0.0 and pyexuber 0.2.0 have an earlier rule that almost never raises an alarm. |
 | CUSUM / CUSUMV, finite-sample boundary | [monitoring.md](/replication/monitoring) | n/a | `monitor_cusum()` | `monitor_cusum()` | |
-| LBI static test + sequential mCUSUM/wCUSUM | [monitoring.md](/replication/monitoring) | n/a | `lbi_test()`, `monitor_lbi()` | `lbi_test()`, `monitor_lbi()` | |
-| Quantile global test + QPWY/QPSY monitoring | [alternative-paradigms.md](/replication/alternative-paradigms) | n/a | `quantile_test()`, `monitor_quantile(type = "qpwy"/"qpsy", boundary = "asymptotic"/"bootstrap")` | `quantile_test()`, `monitor_quantile(type=, boundary=)` (from-scratch IRLS QR solver, no new dependency) | Both have the asymptotic boundary and the bootstrap boundary of the paper's Algorithm 1. The asymptotic boundary is oversized away from the median (QPSY badly), and the bootstrap boundary removes most of that. In Python the bootstrap with QPSY is slow, because the IRLS solver is slower than `quantreg` |
+| LBI static test + sequential mCUSUM/wCUSUM | [monitoring.md](/replication/monitoring) | n/a | `lbi_test()`, `monitor_lbi()` | `lbi_test()`, `monitor_lbi()` | since 2026-12-28 the default of `monitor_lbi()` in both is the weighted detector, with `c_bar = 2.1` and `boundary = "weighted"`. Before that it was `c_bar = 0`, the flat weights |
+| Quantile global test + QPWY/QPSY monitoring | [alternative-paradigms.md](/replication/alternative-paradigms) | `quantile_stat_path()` and `quantile_boundary_boot()` (sim.hpp, v0.7.0) for the statistic and the bootstrap boundary, `quantile_boundary_mc()` (v0.6.0) for the asymptotic boundary, `radf_mc()` for the `Q` of `quantile_test()` | `quantile_test()`, `monitor_quantile(type = "qpwy"/"qpsy", boundary = "asymptotic"/"bootstrap")` | `quantile_test()`, `monitor_quantile(type=, boundary=)` | Both have the asymptotic boundary and the bootstrap boundary of the paper's Algorithm 1, and both compute everything in exubercore, so the statistic is the same to rounding. The asymptotic boundary is oversized away from the median (QPSY badly), and the bootstrap boundary removes most of that. |
 
 ## Multivariate
 
 | Method | Family file | exubercore | exuber | pyexuber | Notes |
 |---|---|---|---|---|---|
-| Common bubble (PCA + PSY) | [multivariate.md](/replication/multivariate) | n/a | `radf_common()`, `radf_common_cv()` | `radf_common()`, `radf_common_cv()` | |
+| Common bubble (PCA + PSY) | [multivariate.md](/replication/multivariate) | `radf_common_mc()` (sim.hpp, v0.6.0) | `radf_common()`, `radf_common_cv()` | `radf_common()`, `radf_common_cv()` | |
 | Co-bubble test | [multivariate.md](/replication/multivariate) | n/a | `cobubble_test()` | `cobubble_test()` | |
 | Contagion regression (min-viable subset) | [multivariate.md](/replication/multivariate) | n/a | `contagion_reg()` | `contagion_reg()` | |

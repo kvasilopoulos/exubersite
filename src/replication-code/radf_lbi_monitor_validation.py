@@ -8,7 +8,7 @@ docs/replication/monitoring/radf_lbi_monitor_validation.py
 
 Reference values: a direct R run from the exuber-project/ root,
     Rscript -e '...; ml0 <- monitor_lbi(y, r_star=0.5, c_bar=0, sig_lvl=95);
-    ml2 <- monitor_lbi(y, r_star=0.5, c_bar=2, sig_lvl=95);
+    ml2 <- monitor_lbi(y, r_star=0.5, c_bar=2, sig_lvl=95, boundary="constant");
     dput(ml0$T_star); dput(ml0$boundary);
     dput(round(tail(as.numeric(ml0$stat), 5), 10));
     dput(round(tail(as.numeric(ml2$stat), 5), 10))'
@@ -54,7 +54,7 @@ def main() -> None:
     print(f"T_star={ml0.t_star}, boundary={ml0.boundary}, stat[-5:]={ml0.stat[-5:, 0]}")
 
     print("\n=== 4. Basic run, c_bar=2 (wCUSUM) -- cross-check vs R ===")
-    ml2 = monitor_lbi(Y42, r_star=0.5, c_bar=2, sig_lvl=95)
+    ml2 = monitor_lbi(Y42, r_star=0.5, c_bar=2, sig_lvl=95, boundary="constant")
     expected_tail2 = np.array(
         [0.4699810166, 0.6453696898, 0.7566848661, 0.5331770251, 0.2414413064]
     )

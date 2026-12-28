@@ -39,9 +39,9 @@ This targets a different null and alternative from the panel average of exuber. 
 
 - Theorem 4.2 (p. 12) says that the DF statistic computed on the estimated factor $\tilde y_t$ (eq. 4.2) has a "limit distribution... unaffected by factor estimation and is identical to that of the DF statistic computed from the original data, as in Phillips et al. (2015a)".
 - Theorem 4.3 (p. 13, eq. 4.3) states that the limit of the resulting PSY-factor statistic is "then identical to that of the original PSY statistic (i.e., $F_{r_2}(W, r_0)$ in Phillips et al. (2015a))". $F_{r_2}(W, r_0)$ is the object that `radf_mc_cv()` simulates for `gsadf`.
-- The identity is asymptotic ($N, T \to \infty$). Section 5 reports that in finite samples "the finite sample distribution lies to the left of the asymptotic, which implies slight undersizing if asymptotic critical values are employed" for small $N$ (Figure 1, $T = 60, 100, 140$, $N = 20$–$100$), under a DGP with a genuine shared explosive factor. The authors' own application therefore uses finite-sample simulated critical values.
+- The identity is asymptotic ($N, T \to \infty$). Section 5 reports that in finite samples "the finite sample distribution lies to the left of the asymptotic, which implies slight undersizing if asymptotic critical values are employed" for small $N$ (Figure 1, $T = 60, 100, 140$, $N = 20$–$100$), under the null of the paper, in which one I(1) factor drives the whole panel (eq. 2.3–2.4, loadings from $U[0, 2]$, idiosyncratic standard deviation 0.1). The simulations of Section 5 therefore use finite-sample critical values. The application uses a wild bootstrap of the estimated factor (Section 6.2).
 - Theorems 4.5–4.8 give the alternative-hypothesis asymptotics, divergence rates and consistency of the origination and collapse dates. They are proved for the factor-model DGP, and the date-stamping rule of exuber (the $\log T$ duration filter) is not covered by them.
-- The empirical application covers 89 Chinese cities, monthly from January 2003 to March 2013. The authors find three common-bubble episodes in Tier 1 and 2 cities and none in Tier 3. The underlying data are not available here.
+- The empirical application covers 89 Chinese cities, monthly from January 2003 to March 2013. The authors find three common-bubble episodes in Tier 1 and 2 cities. In Tier 3 they find an episode at the start of the sample, two single months (October 2007 and February 2008) and nothing in 2010 (Section 6.3). The underlying data are not available here.
 
 ### Implementation
 
@@ -58,13 +58,32 @@ A panel with no common factor, $N$ independent random walks, is the sharpest nul
 | 50 | 4.014 | 4.333 | 4.922 | +2.20 |
 | 100 | 4.890 | 5.201 | 5.714 | +3.07 |
 
-The gap grows with $N$. At $N = 100$ the 95% critical value (5.2) is more than twice that of `radf_mc_cv()`. With more independent unit-root series, the leading component increasingly picks up whatever transient co-movement arises by chance, and its apparent persistence grows with $N$. The undersizing in Figure 1 of the paper is measured under a DGP that contains a genuine explosive factor, so it says nothing about this case. Using the univariate `radf_mc_cv(n, minw)`, which has no argument for $N$, would make the test badly oversized at realistic panel sizes.
+The gap grows with $N$. At $N = 100$ the 95% critical value (5.2) is more than twice that of `radf_mc_cv()`. With more independent unit-root series, the leading component increasingly picks up whatever transient co-movement arises by chance, and its apparent persistence grows with $N$. Theorem 4.3 and Figure 1 of the paper refer to a different null, a panel with one common I(1) factor, so they say nothing about this case. On a panel of independent series the univariate `radf_mc_cv(n, minw)`, which has no argument for $N$, would make the test badly oversized at realistic panel sizes.
 
 `radf_common_cv(n, N, minw, nrep, seed)` simulates this null (an $N$-column panel of independent random walks, PCA, GSADF). It returns the same shape as `radf_mc_cv()` (`adf_cv`, `sadf_cv`, `gsadf_cv`, `badf_cv`, `bsadf_cv`), so it works as the `cv` argument of `datestamp()`, `tidy()` and `autoplot()`. The exuber join machinery matches the `method` attribute against `"Monte Carlo"` exactly, so the object carries that label and the panel width sits in a separate `N` attribute.
 
 `test-common.R` checks that the function returns a `radf_cv`/`mc_cv`-shaped object that `datestamp()` accepts, and that the null quantile for $N = 30$ is significantly higher than for $N = 4$.
 
 Replication script: [replication/multivariate/radf_common_validation.R](#script-radf_common_validation).
+
+### Settings: paper and exuber
+
+The authors' settings are from the Cowles working paper of August 2020, which is our local copy. We have not compared them with the version in the journal.
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Factor | first eigenvector of $X'X$, without removing the mean of each series (eq. 3.1–3.2) | first principal component of the centered panel | `radf(X %*% eigen(crossprod(X))$vectors[, 1])` |
+| Regression | intercept, no trend (eq. 3.3) | the same | default |
+| Minimum window | $0.01 + 1.8/\sqrt T$ of the sample in the application, 21 of 123 months (Section 6.2) | the same rule | default |
+| Lags | BIC with at most four in the application, none in eq. 3.3 | none, and `radf_common()` has no `lag` argument | a fixed lag with `radf(factor, lag = )`, BIC not available |
+| Null hypothesis | one common I(1) factor and idiosyncratic errors (eq. 2.3–2.4) | $N$ independent random walks | `radf_mc_cv(n)`, by Theorem 4.3 |
+| Critical values in the application | bootstrap of Phillips & Shi (2020) on the factor, 5,000 replications, size controlled over 12 months (Section 6.2) | Monte Carlo with `radf_common_cv()`, 1,000 replications | `radf_wb_ps_cv(factor, nboot = 5000, tb = psy_minw(n) + 11)` |
+| Level | 5% | 5% | default |
+| Minimum duration | none stated | 0 | default |
+
+Here `factor` is `attr(res, "prcomp")$x[, 1]` for `res <- radf_common(X)`. The bootstrap of the authors adds the estimated intercept to each step (eq. 6.1), and `radf_wb_ps_cv()` leaves it out, as Phillips & Shi (2020) do.
+
+The two null hypotheses answer different questions. If the series are known to share a stochastic trend, the critical values of the paper apply. If they may be unrelated, those values reject too often, and the table above shows by how much the critical value has to rise. `radf_common_cv()` covers the second case, so it is conservative in the first, and more so in a wide panel. We have not yet recorded the loss of power in a replication script.
 
 ## Co-bubble test
 
@@ -110,6 +129,20 @@ The recursive wild-bootstrap functions of `radf_wb.R` are not reused, because th
 
 `test-cobubble.R` checks size and power against loose bounds. Replication script: [replication/multivariate/radf_cobubble_validation.R](#script-radf_cobubble_validation).
 
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Regression | constant and $x_{t-i}$ (eq. 3) | the same | default |
+| Lead or lag | minimises the residual variance (Section VI) | the same | default |
+| Candidate leads and lags | $-6, \dots, 6$ in the simulations (Section VI), $-12, \dots, 12$ for monthly data in the application (Section VII) | $-6, \dots, 6$ | default, or `lag_grid = -12:12` |
+| Variance in $S$ | short-run variance (eq. 3). In the application, the long-run variance of Newey & West (1994) with a quadratic spectral kernel and automatic bandwidth | short-run variance | default for eq. 3, not available for the application |
+| Critical values | wild bootstrap with standard normal multipliers (Section IV) | the same | default |
+| Replications | 500 in the simulations, 5,000 in the application | 499 | `nboot = 500` or `nboot = 5000` |
+| Level | 5% in the simulations. The application lists the pairs with a $p$-value of at least 0.025 in both directions | 5% | default, and `p_value` for the application |
+
+The authors first check that each series has an explosive episode, with the PSY test, up to six lags chosen by BIC and the wild bootstrap of Harvey et al. (2016) with 1,999 replications. `cobubble_test()` does not make this check, so run `radf()` with `radf_wb_cv()` first. The one departure that can matter is the variance. With positively autocorrelated residuals the short-run variance of eq. 3 makes $S$ too large and the test rejects co-explosivity too often. We have not measured by how much.
+
 ## Bubble migration
 
 ### Source
@@ -148,6 +181,19 @@ The abstract describes a bubble that "first emerged in the equity market during 
 
 Reproducing the analysis means running `radf()` and `datestamp()` on each series and comparing the date ranges, which is what the paper does. A helper that lays several `datestamp()` outputs on a shared timeline would be a plotting convenience and not a statistical addition. See practitioner-guidance.md for the same idea on a more recent dataset.
 
+### Settings: paper and exuber
+
+The authors' settings are from the Cowles working paper of September 2010, which is our local copy.
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Statistic | sup of the expanding-window coefficient statistic and of its $t$-ratio (eq. 11) | GSADF | the `sadf` of `radf()` for the $t$-ratio, not available for the coefficient |
+| Regression | intercept, no lags (eq. 10) | the same | default |
+| Minimum window | 10% of the sample | $0.01 + 1.8/\sqrt T$ of the sample | `minw = floor(0.1 * n)` |
+| First observation | chosen by BIC, moving back from the estimated origination date (Section 2.5) | the first of the sample | not available |
+| Critical values for dating | $(\log\log s)^2/4$ for the $t$-ratio, with $s$ the number of observations up to that date (Section 2.4) | simulated 95% quantiles | not available as an option of `datestamp()` |
+| Minimum duration | $\log n$ observations (eq. 14) | 0 | `min_duration = psy_ds(n)` |
+
 ## Contagion regression
 
 ### Source
@@ -160,7 +206,7 @@ Section 2.6 ("Bubble Contagion") defines a functional (time-varying) coefficient
 
 1. **Rolling AR(1) coefficients.** For every region $i$ and every subsample-ending date $s$, estimate a fixed-width rolling-window OLS AR(1) regression (eq. 1, $y_t = \delta + \beta\, y_{t-1} + e_t$, a plain Dickey–Fuller regression with an intercept and one lag) to get slope estimates $\hat\beta_{i,s}$. The window width is $S = \lfloor 0.33\,T \rfloor$ in the paper's application. This is a moving-window version of the expanding-window `badf` construction, computed from the prefix-sum pattern of `hls_segment_ssr()` and `hls_prefix_sums()`.
 2. **Functional regression** (eq. 4, p. 17):
-   $$\hat\beta_{j,s} = \delta_{1j} + \delta_{2j}\,\frac{s}{T - S + 1}\,\hat\beta_{\mathrm{core}, s-d} + \text{error}_s,$$
+   $$\hat\beta_{j,s} = \delta_{1j} + \delta_{2j}\!\left(\frac{s}{T - S + 1}\right) \hat\beta_{\mathrm{core}, s-d} + \text{error}_s,$$
    where $d \in \{0, \dots, 12\}$ is an integer delay. The text calls it months, but the empirical section discusses delays in quarters against quarterly data, so $d$ is read as native sampling periods of the input series.
 3. **Time-varying coefficient** (eq. 6, p. 26). The local-constant Nadaraya–Watson estimate with a Gaussian kernel is
    $$\hat\delta_{2j}(r; h, d) = \frac{\sum_s K_{hs}(r)\, \tilde\beta_{j,s}\, \tilde\beta_{\mathrm{core}, s-d}}{\sum_s K_{hs}(r)\, \tilde\beta^2_{\mathrm{core}, s-d}},$$
@@ -174,7 +220,7 @@ The paper reports no numeric table of estimated $d$, $h$ or $\hat\delta_{2j}$. I
 
 ### Implementation
 
-`contagion_reg(y, core, S, d, h, r_grid)` is in `exuber/R/contagion_reg.R`. It computes the fixed-window AR(1) sequence (eq. 1), the Nadaraya–Watson regression at a caller-supplied delay `d` (eq. 6) and the cross-validated bandwidth (eq. 7) when `h` is not supplied. The automatic delay search of eq. 8 is not included. It can be done by calling `contagion_reg` once per candidate $d$ and comparing the cross-validated SSE.
+`contagion_reg(y, core, S, d, h, r_grid)` is in `exuber/R/contagion_reg.R`. It computes the fixed-window AR(1) sequence (eq. 1), the Nadaraya–Watson regression at a caller-supplied delay `d` (eq. 6) and the cross-validated bandwidth (eq. 7) when `h` is not supplied. The automatic delay search of eq. 8 is not included. The returned object does not contain the cross-validated SSE, so the search cannot be done from the output of `contagion_reg()` either.
 
 A window "$\{t = s-S+1, \dots, s\}$" has $S$ levels and so $S - 1$ regression pairs. The Nadaraya–Watson ratio in `contagion_nw_delta2()` uses `crossprod(K, v)` to sum over $s$, and the cross-validation helper `contagion_loocv_sse()` uses the same orientation, since the kernel weight matrix is not symmetric.
 
@@ -187,5 +233,18 @@ No published numeric table exists to match.
 - `contagion_loocv_sse()` (eq. 7) matches a manual leave-one-out double loop (`< 1e-8`).
 - `contagion_bandwidth_cv()` picks a bandwidth strictly inside the interval $H_T$, with cross-validated SSE no worse than at either endpoint.
 - A synthetic series whose local persistence tracks that of the core series (with a known delay) shows a wider range of estimated $\delta_2(r)$ than an independent series (mean range 0.50 against 0.42 over 15 replications), so the estimator responds to a genuine time-varying relationship.
+
+### Settings: paper and exuber
+
+| Setting | Authors | exuber default | To get the authors' version |
+|---|---|---|---|
+| Autoregression | intercept, one lag of the level, no lagged differences (eq. 1) | the same | default |
+| Window for the AR(1) coefficients | fixed width $S = 0.33\,T$, 29 quarters (Section 2.6) | `floor(0.33 * T)`, at least 5 | default |
+| Kernel | Gaussian (Section 5.1.2) | the same | default |
+| Bandwidth | leave-one-out cross-validation on $[(T-S+1)^{-1/2}, (T-S+1)^{-1/10}]$ (eq. 7) | the same | default |
+| Delay | the $d$ in $0, 1, \dots, 12$ with the smallest cross-validated error (eq. 8) | `d = 0` | not available. Pass a chosen `d` |
+| Inference | none | none | default |
+
+The authors estimate a delay of 0 quarters for Wellington, 2 for Christchurch and 5 for Hamilton, so `d = 0` is a starting point only. For $d > 0$ the first $d$ windows have no matching value of the core series. `contagion_reg()` drops them, and in eq. 7 it then evaluates the coefficient at $s/(T-S+1-d)$ where the paper has $s/(T-S+1)$. With `d = 0` the two are the same. The settings are from the Cowles working paper (2015), which is our local copy.
 
 `test-contagion.R` has 19 tests. Replication script: [replication/multivariate/radf_contagion_validation.R](#script-radf_contagion_validation).

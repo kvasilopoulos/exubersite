@@ -5,15 +5,11 @@
 # (500 oracle paths) are the same, and the B = 99 column reproduces its 0.100.
 # See docs/alternative-paradigms.md, "Implementation: bootstrap boundary".
 #
-# Run from the exuber-project/ root. It takes about 4.5 hours on 15 cores;
-# NCORES sets the number of workers.
+# Run from the exuber-project/ root. Since exuber 2.1.0 the statistic and the
+# bootstrap run in exubercore (C++) on exuber.ncores threads, and the script
+# takes a few minutes; with the R code it took 4.5 hours on 15 workers.
 devtools::load_all("exuber", quiet = TRUE)
-cl <- parallel::makeCluster(as.integer(Sys.getenv("NCORES", "15")))
-invisible(parallel::clusterEvalQ(cl, {
-  pkgload::load_all("exuber", compile = FALSE, quiet = TRUE)
-  options(exuber.parallel = FALSE)
-  NULL
-}))
+options(exuber.ncores = max(1L, parallel::detectCores() - 1L))
 t3 <- function(n) rt(n, df = 3)
 path_max <- function(y, tau, type) {
   n <- length(y); minw <- psy_minw(n); r_idx <- (minw + 1L):n
@@ -32,10 +28,9 @@ one_series <- function(i, n, tau, B, seed0) {
   c(stat = path_max(y, tau, "qpsy"), asym = asym, boot99 = boot99, boot = boot)
 }
 one_oracle <- function(k, n, tau, seed0) { set.seed(seed0 + k); path_max(cumsum(t3(n)), tau, "qpsy") }
-parallel::clusterExport(cl, c("t3", "path_max", "one_series", "one_oracle"))
 t0 <- Sys.time()
-res <- do.call(rbind, parallel::parLapplyLB(cl, seq_len(160), one_series, n = 60, tau = 0.9, B = 499, seed0 = 100000L))
-orc <- unlist(parallel::parLapplyLB(cl, seq_len(500), one_oracle, n = 60, tau = 0.9, seed0 = 1000000L))
+res <- do.call(rbind, lapply(seq_len(160), one_series, n = 60, tau = 0.9, B = 499, seed0 = 100000L))
+orc <- unlist(lapply(seq_len(500), one_oracle, n = 60, tau = 0.9, seed0 = 1000000L))
 exact <- quantile(orc, 0.95, names = FALSE)
 for (m in c(120, 160)) cat(sprintf(
   "qpsy n=60 t3 tau=0.9 (%d reps): size asym %.3f, boot B=99 %.3f, boot B=499 %.3f, exact %.3f | boundary boot99 %.2f (sd %.2f), boot499 %.2f (sd %.2f), exact %.2f\n",
@@ -43,4 +38,3 @@ for (m in c(120, 160)) cat(sprintf(
   mean(res[1:m, "stat"] > res[1:m, "boot"]), mean(res[1:m, "stat"] > exact),
   mean(res[1:m, "boot99"]), sd(res[1:m, "boot99"]), mean(res[1:m, "boot"]), sd(res[1:m, "boot"]), exact))
 cat(sprintf("[%.0f min]\n", as.numeric(difftime(Sys.time(), t0, units = "mins"))))
-parallel::stopCluster(cl)

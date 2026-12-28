@@ -1,6 +1,8 @@
 # Validation script for monitor(..., boundary = "fluc") (Homm &
-# Breitung 2012's FLUC monitoring detector). See docs/
-# monitoring.md for the full write-up. Run from the exuber-project/ root
+# Breitung 2012's FLUC monitoring detector). The statistic is the
+# expanding-window ADF t-statistic without an intercept, on the series minus
+# its first observation, and the boundary is sqrt(b + log(t / T*)) with b from
+# their Table 7(i). See docs/monitoring.md for the full write-up. Run from the exuber-project/ root
 # (or adjust the devtools::load_all() path below).
 
 Sys.setenv(NOT_CRAN = "true")
@@ -34,9 +36,8 @@ cat(sprintf("kurozumi:  %.3f\n", mean(sapply(1:100, function(s) run_null(s, "kur
 cat(sprintf("bootstrap: %.3f\n", mean(sapply(1:100, function(s) run_null(s, "bootstrap")))))
 
 cat("\n=== 4. Detection power under a genuine post-training bubble ===\n")
-cat("(HB's own paper: FLUC/CUSUM monitoring generally has LESS power than\n")
-cat("a supDF-style test, though FLUC beats CUSUM -- a lower detection rate\n")
-cat("here than kurozumi/bootstrap is consistent with that, not a defect)\n\n")
+cat("(the three rules use different statistics and boundaries, so compare\n")
+cat("the detection rates together with the false-alarm rates of section 3)\n\n")
 run_detect <- function(seed, boundary) {
   set.seed(seed)
   n1 <- 75; n2 <- 40

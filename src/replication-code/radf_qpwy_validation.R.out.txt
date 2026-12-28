@@ -1,8 +1,8 @@
 === 1. Point statistics vs quantreg::rq() brute force ===
-QPWY |diff| = 0.00e+00   QPSY max|diff| = 0.00e+00
+QPWY |diff| = 2.22e-15   QPSY max|diff| = 1.33e-15
 
 === 2. quantile_boundary_sim vs per-window brute force ===
-max|diff| over qpwy/qpsy, 3 reps, 2 deltas = 2.00e-15
+in exubercore's tests/test_sim.cpp
 
 === 3. One z per replicate vs Z as a process over windows ===
 delta = 0.8: single-z boundary 1.534, correct 1.665, true size of single-z boundary 0.066
@@ -11,20 +11,20 @@ delta = 0.2: single-z boundary 1.704, correct 2.405, true size of single-z bound
 
 === 4. Empirical false-alarm rate under H0 (nominal 5%) ===
 qpwy n=150 reps=200 gaussian tau=0.5: 0.035
-qpwy n=150 reps=200 t3 tau=0.5: 0.035
-qpwy n=150 reps=200 t3 tau=0.9: 0.125
-qpwy n=150 reps=200 t3 tau=0.8: 0.085
-qpwy n=150 reps=200 t3 tau=0.2: 0.075
+qpwy n=150 reps=200 t3 tau=0.5: 0.040
+qpwy n=150 reps=200 t3 tau=0.9: 0.135
+qpwy n=150 reps=200 t3 tau=0.8: 0.090
+qpwy n=150 reps=200 t3 tau=0.2: 0.065
 qpsy n=100 reps=100 gaussian tau=0.5: 0.040
-qpsy n=100 reps=100 t3 tau=0.9: 0.440
-qpsy n=100 reps=80 t3 tau=0.5: 0.037
-qpsy n=100 reps=80 t3 tau=0.8: 0.212
-qpsy n=100 reps=80 gaussian tau=0.9: 0.350
+qpsy n=100 reps=100 t3 tau=0.9: 0.470
+qpsy n=100 reps=80 t3 tau=0.5: 0.050
+qpsy n=100 reps=80 t3 tau=0.8: 0.237
+qpsy n=100 reps=80 gaussian tau=0.9: 0.375
 
 === 5. Detection power, explosive from t = 71 of n = 100, vs SADF ===
  qpwy  qpsy  sadf 
-0.400 0.433 0.483 
+0.400 0.400 0.483 
 
 done
 
-[exit status 0, 70654 s]
+[exit status 0, 27 s]

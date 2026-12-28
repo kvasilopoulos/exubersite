@@ -1,17 +1,16 @@
 # Validation of datestamp(option = "svadf"), the SV-ADF asymmetric-threshold
-# bubble dating of Sarkar & Wells (2026, preprint). See
+# bubble dating of Sarkar & Wells (2026). See
 # docs/volatility-robustness.md, "SV-ADF".
 #
 # Run from the exuber-project/ root.
 
 devtools::load_all("exuber", quiet = TRUE)
 
-cat("=== 1. Structural: badf reused bit-for-bit from radf() ===\n")
+cat("=== 1. The statistic is tau * (slope - 1) of lm() on every window ===\n")
 set.seed(1)
 y <- cumsum(rnorm(150))
-r <- radf(y, lag = 0)
-r2 <- radf(y, minw = attr(r, "minw"), lag = 0)
-cat("max|badf diff|:", max(abs(r$badf[, 1] - r2$badf[, 1])), "\n")
+brute <- sapply(3:149, function(tau) tau * (coef(lm(y[1 + 1:tau] ~ y[1:tau]))[[2]] - 1))
+cat("max|diff| < 1e-8:", max(abs(exuber:::svadf_stat(y)[3:149] - brute)) < 1e-8, "\n")
 
 cat("\n=== 2. Threshold formulas ===\n")
 cat("svadf_threshold(100,'origination'):", exuber:::svadf_threshold(100, "origination"),

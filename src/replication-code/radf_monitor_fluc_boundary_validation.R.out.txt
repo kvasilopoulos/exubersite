@@ -11,25 +11,22 @@ sig_lvl=93 correctly errors: 'sig_lvl' must be one of 90, 95, 99 for boundary = 
 
 ── monitor (T* = 75 / 150, minw = 20, sig_lvl = 95%, boundary = fluc) ──────────
 
-   series  boundary  alarm  alarm_date
-  series1      4.19     NA        <NA>
+   series  alarm  alarm_date
+  series1     NA        <NA>
 
 
 === 3. False-alarm rate under H0: fluc vs kurozumi vs bootstrap ===
-fluc:      0.000
+fluc:      0.050
 kurozumi:  0.040
-bootstrap: 0.070
+bootstrap: 0.090
 
 === 4. Detection power under a genuine post-training bubble ===
-(HB's own paper: FLUC/CUSUM monitoring generally has LESS power than
-a supDF-style test, though FLUC beats CUSUM -- a lower detection rate
-here than kurozumi/bootstrap is consistent with that, not a defect)
+(the three rules use different statistics and boundaries, so compare
+the detection rates together with the false-alarm rates of section 3)
 
-fluc:      0.567
+fluc:      0.833
 kurozumi:  0.800
 bootstrap: 0.900
 
 === 5. Structural check: alarm never before T_star, for fluc boundary ===
 all TRUE or NA: TRUE 
-
-[exit status 0, 191 s]

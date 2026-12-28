@@ -10,18 +10,21 @@
 # the true data generating process). Section 4 compares detection rates with
 # the OLS monitors PWY and PSY.
 #
-# Run from the exuber-project/ root. Sections 3-4 use a worker cluster and take
-# about two hours on 13 cores. PILOT=1 runs a reduced version in a few
-# minutes. NCORES sets the number of workers (default 13).
+# Run from the exuber-project/ root. Since exuber 2.1.0 the statistic paths
+# and the bootstrap replicates run in exubercore (C++) on exuber.ncores
+# threads, and the whole script takes a few minutes; with the R code it took
+# about two hours on 13 worker processes. PILOT=1 runs a reduced version.
 
 devtools::load_all("exuber", quiet = TRUE)
 pilot <- nzchar(Sys.getenv("PILOT"))
-ncores <- as.integer(Sys.getenv("NCORES", "13"))
+options(exuber.ncores = max(1L, parallel::detectCores() - 1L))
 
-cat("=== 1. Bootstrap path maxima vs a brute-force rq() computation ===\n")
-# Same seed, same resample, but every window statistic from quantreg::rq().
-# quantile_boundary_boot() draws each replicate in a foreach loop with its own
-# random-number stream, so the check calls the single-replicate draw directly.
+cat("=== 1. Statistic paths vs a brute-force rq() computation ===\n")
+# Every window statistic from quantreg::rq() against the paths that the
+# bootstrap evaluates on each resample. The bootstrap draws its resamples in
+# exubercore with its own generator, which R cannot reproduce; exubercore's
+# tests/test_sim.cpp checks that each replicate is the largest statistic of
+# its resampled path.
 rq_stat <- function(yy, tau) {
   m <- length(yy)
   ylag <- yy[1:(m - 1)]
@@ -34,21 +37,11 @@ set.seed(9)
 y <- cumsum(rt(45, df = 3))
 n <- length(y)
 minw <- 12
-u <- diff(y)
-u <- u - mean(u)
-for (type in c("qpwy", "qpsy")) {
-  set.seed(21)
-  got <- vapply(1:4, function(i) exuber:::quantile_boot_max(u, 0.7, minw, type), numeric(1))
-  set.seed(21)
-  want <- vapply(1:4, function(i) {
-    ys <- cumsum(c(0, sample(u, n - 1L, replace = TRUE)))
-    max(vapply((minw + 1L):n, function(r) {
-      if (type == "qpwy") rq_stat(ys[1:r], 0.7) else max(vapply(1:(r - minw), function(r1) rq_stat(ys[r1:r], 0.7), numeric(1)))
-    }, numeric(1)))
-  }, numeric(1))
-  cat(sprintf("%s: max|diff| over 4 replicates = %.2e
-", type, max(abs(got - want))))
-}
+r_idx <- (minw + 1L):n
+want_wy <- vapply(r_idx, function(r) rq_stat(y[1:r], 0.7), numeric(1))
+want_sy <- vapply(r_idx, function(r) max(vapply(1:(r - minw), function(r1) rq_stat(y[r1:r], 0.7), numeric(1))), numeric(1))
+cat(sprintf("qpwy: max|diff| over the path = %.2e\n", max(abs(exuber:::qpwy_stat_path(y, 0.7, r_idx) - want_wy))))
+cat(sprintf("qpsy: max|diff| over the path = %.2e\n", max(abs(exuber:::qpsy_stat_path(y, 0.7, r_idx, minw) - want_sy))))
 
 cat("\n=== 2. The b = 100 burn-in of Algorithm 1 changes nothing ===\n")
 # The statistic regresses with an intercept, so adding a constant to the
@@ -59,15 +52,6 @@ ys <- cumsum(rnorm(60))
 r_idx <- 15:60
 shift <- exuber:::qpsy_stat_path(ys + 37.5, 0.8, r_idx, 14) - exuber:::qpsy_stat_path(ys, 0.8, r_idx, 14)
 cat(sprintf("QPSY path, series shifted by 37.5: max|diff| = %.2e\n", max(abs(shift))))
-
-# Worker cluster (sections 3 and 4) ------------------------------------------
-cl <- parallel::makeCluster(ncores)
-on.exit(parallel::stopCluster(cl), add = TRUE)
-invisible(parallel::clusterEvalQ(cl, {
-  pkgload::load_all("exuber", compile = FALSE, quiet = TRUE)
-  options(exuber.parallel = FALSE)
-  NULL
-}))
 
 gauss <- function(n) rnorm(n)
 t3 <- function(n) rt(n, df = 3)
@@ -96,7 +80,6 @@ one_oracle <- function(k, type, n, innov, tau, seed0) {
   set.seed(seed0 + k)
   path_max(cumsum(innov(n)), tau, type)
 }
-parallel::clusterExport(cl, c("gauss", "t3", "path_max", "one_series", "one_oracle", "rq_stat"))
 
 cat("\n=== 3. False-alarm rate under H0, bootstrap vs asymptotic boundary (nominal 5%) ===\n")
 cat("exact = 95% quantile of the path supremum under the true DGP\n")
@@ -120,8 +103,8 @@ for (k in seq_along(cfgs)) {
   type <- cfg[[1]]; n <- cfg[[2]]; reps <- cfg[[3]]; B <- cfg[[4]]; K <- cfg[[5]]
   innov <- cfg[[7]]; tau <- cfg[[8]]
   t0 <- Sys.time()
-  res <- do.call(rbind, parallel::parLapplyLB(cl, seq_len(reps), one_series, type = type, n = n, innov = innov, tau = tau, B = B, seed0 = 10000L * k))
-  orc <- unlist(parallel::parLapplyLB(cl, seq_len(K), one_oracle, type = type, n = n, innov = innov, tau = tau, seed0 = 900000L + 10000L * k))
+  res <- do.call(rbind, lapply(seq_len(reps), one_series, type = type, n = n, innov = innov, tau = tau, B = B, seed0 = 10000L * k))
+  orc <- unlist(lapply(seq_len(K), one_oracle, type = type, n = n, innov = innov, tau = tau, seed0 = 900000L + 10000L * k))
   exact <- quantile(orc, 0.95, names = FALSE)
   row <- data.frame(
     type = type, n = n, innov = cfg[[6]], tau = tau, reps = reps, B = B,
@@ -174,7 +157,6 @@ one_power <- function(i, n, innov, B_wy, B_sy, seed0, sadf_cv, gsadf_cv, do_qpsy
   }
   out
 }
-parallel::clusterExport(cl, c("sim_bubble", "one_power"))
 # QPWY and PWY at n = 100; QPSY and PSY at n = 60, where the bootstrap is affordable
 setups <- list(
   list(n = 100, reps = 200, B_wy = 199, B_sy = 0, do_qpsy = FALSE),
@@ -184,8 +166,8 @@ if (pilot) setups <- lapply(setups, function(z) { z$reps <- 26; z$B_wy <- 49; z$
 for (st in setups) {
   cv_ols <- radf_mc_cv(st$n, nrep = 2000, seed = 1)
   for (cfg in list(list("gaussian", gauss, 1), list("t3", t3, 2))) {
-    res <- do.call(rbind, parallel::parLapplyLB(
-      cl, seq_len(st$reps), one_power,
+    res <- do.call(rbind, lapply(
+      seq_len(st$reps), one_power,
       n = st$n, innov = cfg[[2]], B_wy = st$B_wy, B_sy = st$B_sy,
       seed0 = 70000L + 1000L * cfg[[3]], sadf_cv = cv_ols$sadf_cv[2], gsadf_cv = cv_ols$gsadf_cv[2],
       do_qpsy = st$do_qpsy

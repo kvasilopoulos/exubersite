@@ -7,7 +7,7 @@
 # component Z of the limit is simulated as a process over windows and not as
 # one draw per replicate.
 #
-# Run from the exuber-project/ root. Sections 4-5 take about 30 minutes.
+# Run from the exuber-project/ root. It takes a few minutes.
 
 devtools::load_all("exuber", quiet = TRUE)
 
@@ -30,29 +30,10 @@ brute <- vapply(r_idx, function(r) max(vapply(1:(r - minw), function(r1) rq_stat
 cat(sprintf("QPWY |diff| = %.2e   QPSY max|diff| = %.2e\n", d1, max(abs(qpsy - brute))))
 
 cat("\n=== 2. quantile_boundary_sim vs per-window brute force ===\n")
-n <- 30
-minw <- 8
-delta <- c(0.3, 0.9)
-worst <- 0
-for (type in c("qpwy", "qpsy")) {
-  sim <- exuber:::quantile_boundary_sim(n, minw, 3, delta, type = type, seed = 11)
-  set.seed(11)
-  for (i in 1:3) {
-    e <- rnorm(n - 1)
-    v <- rnorm(n - 1)
-    x <- c(0, cumsum(e))[1:(n - 1)]
-    U <- NULL
-    for (hi in minw:(n - 1)) {
-      for (lo in if (type == "qpwy") 0 else 0:(hi - minw)) {
-        k <- (lo + 1):hi
-        xb <- x[k] - mean(x[k])
-        U <- rbind(U, (delta * sum(xb * e[k]) + sqrt(1 - delta^2) * sum(xb * v[k])) / sqrt(sum(xb^2)))
-      }
-    }
-    worst <- max(worst, abs(sim[i, ] - apply(U, 2, max)))
-  }
-}
-cat(sprintf("max|diff| over qpwy/qpsy, 3 reps, 2 deltas = %.2e\n", worst))
+# Since exuber 2.1.0 the boundary simulation runs in exubercore with its own
+# generator, which R cannot reproduce. exubercore's tests/test_sim.cpp
+# regenerates the draws and checks every window against a direct fit.
+cat("in exubercore's tests/test_sim.cpp\n")
 
 cat("\n=== 3. One z per replicate vs Z as a process over windows ===\n")
 # QPWY slice (lo = 0), n = 200, psy_minw, 4000 reps: 95% boundary under the

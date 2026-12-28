@@ -1,0 +1,10 @@
+ drift  ar lag bubble k (paper) k, centered   k+1 k+1, centered (exuber)
+   0.0 0.0   0  FALSE     0.022       0.040 0.020                  0.040
+   0.2 0.0   0  FALSE     0.032       0.043 0.028                  0.038
+   0.0 0.3   0  FALSE     0.202       0.240 0.020                  0.032
+   0.0 0.3   1  FALSE     0.032       0.052 0.038                  0.045
+   0.0 0.0   0   TRUE     0.815       0.825 0.820                  0.825
+   0.0 0.3   1   TRUE     0.452       0.485 0.475                  0.500
+reps: 400  MC s.e. of a 5% rate: 0.0109  minutes: 2.8 
+
+[exit status 0, 172 s]

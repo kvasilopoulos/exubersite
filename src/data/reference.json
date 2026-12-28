@@ -4271,7 +4271,41 @@
           "desc": [
             {
               "t": "text",
-              "v": "The minimum duration of an explosive period for it to be\nreported (default = 0). With "
+              "v": "The minimum duration of an explosive period for it to be\nreported. The default is 0, and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "log(n)"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "psy_minw",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "psy_ds"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ") with\n"
             },
             {
               "t": "code",
@@ -4284,7 +4318,20 @@
             },
             {
               "t": "text",
-              "v": " it applies both to the run\nabove the origination threshold and to the run below the collapse threshold."
+              "v": ". With\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "option = \"svadf\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " it applies both to the run above the origination\nthreshold and to the run below the collapse threshold."
             }
           ]
         },
@@ -6355,6 +6402,90 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The statistic, the choice of the lag and the wild bootstrap are those of Evripidou et al. (2022), and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "nboot = 500"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " gives the number of replications of their simulations. For their application to monthly metal prices they use "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "lag_grid = -12:12"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "nboot = 5000"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". There they also replace the variance in the statistic by the long-run variance of Newey & West (1994), to allow for autocorrelated residuals. That is not available here, so the test can reject co-explosivity too often when the residuals are autocorrelated. Before the test they check that each series has an explosive episode, with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_wb_cv(y, nboot = 1999)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -6478,33 +6609,7 @@
           },
           {
             "t": "text",
-            "v": ", is not implemented. If you need a search, call "
-          },
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "contagion_reg"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " once for each candidate "
-          },
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "d"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " and compare the fit."
+            "v": ", is not implemented, and the result does not contain the cross-validated error that this search compares."
           }
         ],
         [
@@ -6806,6 +6911,43 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The window "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "S"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", the Gaussian kernel and the cross-validated bandwidth are those of Greenaway-McGrevy & Phillips (2016). The delay is not. They choose the "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "d"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " between 0 and 12 with the smallest cross-validated error (eq. 8), and here it is 0 unless you set it. For house prices in New Zealand they estimate delays of 0, 2 and 5 quarters, so the choice matters. The settings are taken from the working paper (Cowles Foundation Discussion Paper 2004)."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -7548,6 +7690,30 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The defaults are those of Kurozumi & Nishi (2025): no minimum window, a variance of the differences computed without subtracting their mean, and the critical values of Table I. For CSSQ and GCSSQ each tail has half of the level, as in the paper. The authors report their simulations at the 0.05 level, which is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "sig_lvl = 95"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -7572,7 +7738,7 @@
         "datestamp.radf_obj"
       ],
       "title": "Date-stamping periods of mildly explosive behavior",
-      "usage": "datestamp(object, cv = NULL, min_duration = 0L, ...)\n\ndatestamp(\n  object,\n  cv = NULL,\n  min_duration = 0L,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\", \"svadf\"),\n  nonrejected = FALSE,\n  ...\n)",
+      "usage": "datestamp(object, cv = NULL, min_duration = NULL, ...)\n\ndatestamp(\n  object,\n  cv = NULL,\n  min_duration = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\", \"svadf\"),\n  nonrejected = FALSE,\n  require_rejection = TRUE,\n  ...\n)",
       "description": [
         [
           {
@@ -7687,7 +7853,41 @@
           "desc": [
             {
               "t": "text",
-              "v": "The minimum duration of an explosive period for it to be\nreported (default = 0). With "
+              "v": "The minimum duration of an explosive period for it to be\nreported. The default is 0, and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "log(n)"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "psy_minw",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "psy_ds"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ") with\n"
             },
             {
               "t": "code",
@@ -7700,7 +7900,20 @@
             },
             {
               "t": "text",
-              "v": " it applies both to the run\nabove the origination threshold and to the run below the collapse threshold."
+              "v": ". With\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "option = \"svadf\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " it applies both to the run above the origination\nthreshold and to the run below the collapse threshold."
             }
           ]
         },
@@ -7805,53 +8018,45 @@
             },
             {
               "t": "text",
-              "v": " option\ncompares the "
+              "v": " option\ncompares the coefficient statistic "
+            },
+            {
+              "t": "eqn",
+              "tex": "\\tau(\\hat\\rho - 1)",
+              "display": false
+            },
+            {
+              "t": "text",
+              "v": " of an expanding\nwindow of "
+            },
+            {
+              "t": "eqn",
+              "tex": "\\tau",
+              "display": false
+            },
+            {
+              "t": "text",
+              "v": " observations with two closed-form thresholds that depend\nonly on the sample size, "
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "badf"
+                  "v": "log(tau)/10"
                 }
               ]
             },
             {
               "t": "text",
-              "v": " sequence of "
+              "v": " for origination and\n"
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "radf()"
-                }
-              ]
-            },
-            {
-              "t": "text",
-              "v": " with two closed-form\nthresholds that depend only on the sample size, "
-            },
-            {
-              "t": "code",
-              "c": [
-                {
-                  "t": "text",
-                  "v": "log(t)/10"
-                }
-              ]
-            },
-            {
-              "t": "text",
-              "v": " for\norigination and "
-            },
-            {
-              "t": "code",
-              "c": [
-                {
-                  "t": "text",
-                  "v": "log(t)/2"
+                  "v": "log(tau)/2"
                 }
               ]
             },
@@ -7870,7 +8075,20 @@
             },
             {
               "t": "text",
-              "v": ". See\nCaveats."
+              "v": ". It computes the\nstatistic from the data in "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "object"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", without lags, and takes only the\nfirst window from it. See Caveats."
             }
           ]
         },
@@ -7879,7 +8097,20 @@
           "desc": [
             {
               "t": "text",
-              "v": "logical. Whether to return a table for every series, also\nfor those that do not reject the null hypothesis. A series that does not\nreject has no episodes, so its table is empty: without evidence of explosive\nbehaviour over the whole sample, the crossings of the date-by-date critical\nvalue are taken as chance. It is ignored when "
+              "v": "logical. Whether to return a table for every series, also\nfor those that do not reject the null hypothesis. A series that does not\nreject has no episodes, so its table is empty: without evidence of explosive\nbehaviour over the whole sample, the crossings of the date-by-date critical\nvalue are taken as chance, unless "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "require_rejection = FALSE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ". It is\nignored when "
             },
             {
               "t": "code",
@@ -7893,6 +8124,54 @@
             {
               "t": "text",
               "v": "."
+            }
+          ]
+        },
+        {
+          "name": "require_rejection",
+          "desc": [
+            {
+              "t": "text",
+              "v": "logical. Whether to date a series only when its overall\nstatistic (GSADF or SADF) rejects the null hypothesis (default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ").\nWith "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "FALSE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " every run above the critical values is dated, as Phillips,\nShi & Yu (2015) do together with a minimum duration. It is ignored when\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "option = \"svadf\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ". See the section on differences from the paper."
             }
           ]
         }
@@ -8276,6 +8555,122 @@
       "author": null,
       "sections": [
         {
+          "title": "Differences from the paper",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Phillips, Shi & Yu (2015) date every period in which the statistic is above its critical value for at least "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "log(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " periods. The default first asks that the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no minimum duration. A note says so the first time you call the function in an R session. Use "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "require_rejection = FALSE, min_duration = psy_ds(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " for the rule of the paper. The date-by-date critical values hold the error rate at one date and not over the whole sample, so some protection is needed: with neither rule, 39% of random walks of 100 observations get at least one episode at the 5% level. The default brings this to 5.0% and the rule of the paper to 4.8%. The default finds more bubbles, 90% against 87% in the same simulation (3000 series, a root of 1.05 for 20 periods), because it keeps short episodes."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "The other settings agree with the paper: the 5% level, critical values from 2000 Monte Carlo replications at the length of the sample and, in "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", no lags and a minimum window of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "0.01 + 1.8 / sqrt(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " of the sample. The paper lets the minimum duration depend on the frequency of the data, as "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "delta * log(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". Use "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = psy_ds(n, delta = )"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " for a value of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "delta"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " other than 1."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Caveats",
           "body": [
             [
@@ -8329,7 +8724,39 @@
               },
               {
                 "t": "text",
-                "v": " do. The paper dates an origination only when the statistic stays above the origination threshold for at least two consecutive periods. The default "
+                "v": " do. The statistic, the two thresholds and the gap of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "log(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " periods before the search for a collapse are those of the paper."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "The rule does not control the share of series that get an episode by chance. With the default minimum duration of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "log(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " periods, 12% of random walks of 100 observations and 22% of 300 observations get one. With "
               },
               {
                 "t": "code",
@@ -8342,33 +8769,26 @@
               },
               {
                 "t": "text",
-                "v": " does not impose this rule, and "
+                "v": " the shares are 38% and 46%."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "With daily data the paper dates an origination only when the statistic stays above its threshold for at least two calendar months, and a collapse only when it stays below its threshold for one month. "
               },
               {
                 "t": "code",
                 "c": [
                   {
                     "t": "text",
-                    "v": "min_duration = 2"
+                    "v": "min_duration"
                   }
                 ]
               },
               {
                 "t": "text",
-                "v": " does. The same value also applies to the collapse, so "
-              },
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "min_duration = 2"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": " asks for two periods below the collapse threshold where the paper asks for one."
+                "v": " applies one length to both, so the two rules together are not available."
               }
             ]
           ]
@@ -8941,6 +9361,93 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Sollis (2017) use a minimum regime length "
+              },
+              {
+                "t": "eqn",
+                "tex": "s",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " of 0.1 of the sample in their simulations (200 observations) and 0.05 in their application (389 observations). The default is the second value, and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "trim = 0.1"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " gives the first. They let the collapse regime be half as long ("
+              },
+              {
+                "t": "eqn",
+                "tex": "s/2",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": ") and the final regime as short as one observation. Here "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "trim"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " applies to every regime, so a shorter collapse, or a recovery that starts very close to the end of the sample, cannot be dated. This part of their version is not available."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "The authors date a series only after the GSADF test rejects at the 5% level, with one lag and critical values from 10,000 replications. This function does not run the test. Use "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf(y, lag = 1)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv(n, nrep = 10000, lag = 1)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " first."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -9756,6 +10263,153 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The minimum regime length ("
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "trim = 0.1"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "), the minimum window of the first step, its "
+              },
+              {
+                "t": "eqn",
+                "tex": "\\ln(T)",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " minimum duration and the joining of runs ("
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "join = 3"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ") are those of Harvey, Leybourne & Whitehouse (2020). Three settings differ: "
+              },
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " The authors use one lag in the first step. Here it has no lags, and there\nis no argument to change this.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " The authors test at the 5% level and do not state how they obtain the\ncritical values. The default is a wild bootstrap with 199 replications, which\nprotects the detection against changing volatility. Pass "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "cv"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " to use another\nset, for example "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "link",
+                            "topic": "radf_mc_cv",
+                            "external": false,
+                            "href": null,
+                            "c": [
+                              {
+                                "t": "text",
+                                "v": "radf_mc_cv"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ".\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " The authors let the collapse regime be half as long as the others and the\nfinal regime as short as one observation. Here "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "trim"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " applies to every\nregime, as in "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "link",
+                            "topic": "dating_hls",
+                            "external": false,
+                            "href": null,
+                            "c": [
+                              {
+                                "t": "text",
+                                "v": "dating_hls"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ".\n"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -10337,6 +10991,85 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Kejriwal, Nguyen & Perron (2025) report their simulations and their application with a trimming of 0.10, and they describe the results for 0.05 as very similar. "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "trim = 0.1"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " gives their setting. The default is 0.05 because it allows shorter episodes and matches "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "dating_hls",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "dating_hls"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "dating_pdc",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "dating_pdc"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The omission of the residual ("
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "omit = TRUE"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ") and the given number of breaks follow the paper."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -10408,7 +11141,28 @@
           },
           {
             "t": "text",
-            "v": " finds where the recursive BSADF statistic crosses a critical value. This function instead fits an explicit regime-switching model directly to the series, and it needs no critical values. PDC prove that the collapse date is identified first, because its effect on the residual sum of squares dominates that of the origination date. This justifies estimating the breaks sequentially and not jointly. The alternative of Harvey, Leybourne & Sollis (2017) selects among models by BIC and fits them jointly, and it is not implemented here (see the package's enhancement notes for the cost and benefit considerations)."
+            "v": " finds where the recursive BSADF statistic crosses a critical value. This function instead fits an explicit regime-switching model directly to the series, and it needs no critical values. PDC prove that the collapse date is identified first, because its effect on the residual sum of squares dominates that of the origination date. This justifies estimating the breaks sequentially and not jointly. "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "dating_hls",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "dating_hls"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " implements the alternative of Harvey, Leybourne & Sollis (2017), which selects among models by BIC and fits the breaks of each model jointly."
           }
         ],
         [
@@ -10675,7 +11429,7 @@
           "desc": [
             {
               "t": "text",
-              "v": "Minimum fraction of the (differenced) sample required on either side\nof each breakpoint search (default 0.05, as in the empirical application of KS.\nPDC use 0.05 to 0.1 in their simulations)."
+              "v": "Minimum fraction of the (differenced) sub-sample required on either\nside of each breakpoint search (default 0.05, the value that PDC and KS use for\nthe full sample)."
             }
           ]
         },
@@ -10928,13 +11682,13 @@
         [
           {
             "t": "text",
-            "v": "Pang, T., Du, L., & Chong, T. T. L. (2021). Estimating multiple breaks in the bubble regime with SSR minimization. Journal of Management Science and Engineering."
+            "v": "Pang, T., Du, L., & Chong, T. T. L. (2021). Estimating multiple breaks in nonstationary autoregressive models. Journal of Econometrics, 221(1), 277-311."
           }
         ],
         [
           {
             "t": "text",
-            "v": "Kurozumi, E., & Skrobotov, A. (2023). Bubble dating: a sequential testing approach."
+            "v": "Kurozumi, E., & Skrobotov, A. (2023). On the asymptotic behavior of bubble date estimators. Journal of Time Series Analysis, 44(4), 359-373."
           }
         ],
         [
@@ -11079,6 +11833,49 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Pang, Du & Chong (2021) fit three regimes and search the first break between 5% and 95% of the sample, which are the defaults here. Kurozumi & Skrobotov (2023) fit four regimes ("
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "regimes = 4"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "), and in their application they choose the number of regimes by BIC, which is not available. Their version for time-varying volatility is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "dating_pdc(y, regimes = 4, type = \"wls\")"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", with a Gaussian kernel and a bandwidth from leave-one-out cross-validation, as here. The plain estimator is the default because it is the method of the two earlier papers."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "One detail differs. Kurozumi & Skrobotov exclude 5% of the full sample at each end of every search. Here the later searches exclude 5% of the sub-sample, which is a smaller number of observations. The authors found almost no difference between 5% and 1%."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -11637,118 +12434,6 @@
                 "c": [
                   {
                     "t": "text",
-                    "v": "exuber.show_progress"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": " "
-              },
-              {
-                "t": "list",
-                "ordered": false,
-                "items": [
-                  {
-                    "name": null,
-                    "body": [
-                      {
-                        "t": "text",
-                        "v": " Should lengthy operations such as "
-                      },
-                      {
-                        "t": "code",
-                        "c": [
-                          {
-                            "t": "text",
-                            "v": "radf_recovery_cv()"
-                          }
-                        ]
-                      },
-                      {
-                        "t": "text",
-                        "v": " show a progress\nbar? Default: TRUE. The simulations that run in C++ (see\n"
-                      },
-                      {
-                        "t": "code",
-                        "c": [
-                          {
-                            "t": "text",
-                            "v": "exuber.ncores"
-                          }
-                        ]
-                      },
-                      {
-                        "t": "text",
-                        "v": ") show none.\n"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "exuber.parallel"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": " "
-              },
-              {
-                "t": "list",
-                "ordered": false,
-                "items": [
-                  {
-                    "name": null,
-                    "body": [
-                      {
-                        "t": "text",
-                        "v": " Should lengthy operations run on parallel worker processes? Default: TRUE in\nan interactive session and FALSE otherwise (scripts, knitr and R CMD check),\nbecause starting workers costs a few seconds. Set it to TRUE in a script to opt\nin. The worker cluster is started once per session and reused. The\nsimulations of "
-                      },
-                      {
-                        "t": "code",
-                        "c": [
-                          {
-                            "t": "text",
-                            "v": "radf_recovery_cv()"
-                          }
-                        ]
-                      },
-                      {
-                        "t": "text",
-                        "v": " and "
-                      },
-                      {
-                        "t": "code",
-                        "c": [
-                          {
-                            "t": "text",
-                            "v": "radf_common_cv()"
-                          }
-                        ]
-                      },
-                      {
-                        "t": "text",
-                        "v": " honor\nthe option. The standalone tests and monitors\nrun serially regardless.\n"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
                     "v": "exuber.ncores"
                   }
                 ]
@@ -11766,20 +12451,7 @@
                     "body": [
                       {
                         "t": "text",
-                        "v": " How many cores to use. It is the number of worker processes when\n"
-                      },
-                      {
-                        "t": "code",
-                        "c": [
-                          {
-                            "t": "text",
-                            "v": "exuber.parallel"
-                          }
-                        ]
-                      },
-                      {
-                        "t": "text",
-                        "v": " is TRUE. It is also, always, the number of threads on\nwhich "
+                        "v": " The number of threads on which "
                       },
                       {
                         "t": "code",
@@ -11805,7 +12477,7 @@
                       },
                       {
                         "t": "text",
-                        "v": ", "
+                        "v": ",\n"
                       },
                       {
                         "t": "code",
@@ -11818,7 +12490,7 @@
                       },
                       {
                         "t": "text",
-                        "v": ",\n"
+                        "v": ", "
                       },
                       {
                         "t": "code",
@@ -11844,7 +12516,7 @@
                       },
                       {
                         "t": "text",
-                        "v": " versions, "
+                        "v": " versions,\n"
                       },
                       {
                         "t": "code",
@@ -11857,7 +12529,7 @@
                       },
                       {
                         "t": "text",
-                        "v": ",\n"
+                        "v": ", "
                       },
                       {
                         "t": "code",
@@ -11883,7 +12555,7 @@
                       },
                       {
                         "t": "text",
-                        "v": " and "
+                        "v": ",\n"
                       },
                       {
                         "t": "code",
@@ -11896,7 +12568,72 @@
                       },
                       {
                         "t": "text",
-                        "v": " run their replications in C++. Threads start\nat no noticeable cost, and the results of these functions do not depend on\nthe number of threads. Default: the number of system cores minus 1 (2 in a\nnon-interactive session), capped by the "
+                        "v": ", "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_sbz_cv()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ", "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_sbz_union()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ",\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_common_cv()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ", "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "quantile_test()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " and "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "monitor_quantile()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " run\ntheir replications and quantile-regression fits in C++. Threads start at no\nnoticeable cost, and the results of these functions do not depend on the number\nof threads. Default: the number of system cores minus 1 (2 in a non-interactive\nsession), capped by the "
                       },
                       {
                         "t": "code",
@@ -11909,7 +12646,7 @@
                       },
                       {
                         "t": "text",
-                        "v": " environment variable\nwhen it is set.\n"
+                        "v": " environment variable when it is set.\n"
                       }
                     ]
                   }
@@ -12537,7 +13274,28 @@
         [
           {
             "t": "text",
-            "v": "Only the static test, which uses a single full-sample window, is implemented. The main contribution of Breitung & Diegel is a sequential, exponentially weighted extension for monitoring a series when the start date is unknown. Its exact weighting scheme and boundary constant are not pinned down here, so this function does not implement it."
+            "v": "This is the static test, which uses a single full-sample window. "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "monitor_lbi",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "monitor_lbi"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " implements the sequential extension of Breitung & Diegel for a bubble with an unknown start date."
           }
         ]
       ],
@@ -12812,7 +13570,7 @@
         [
           {
             "t": "text",
-            "v": "Breitung, J., & Diegel, M. (2025). A locally best invariant sequential test for explosive behavior in the presence of nonstationary volatility. Journal of Time Series Analysis."
+            "v": "Breitung, J., & Diegel, M. (2025). Sequential detector statistics for speculative bubbles. Journal of Time Series Analysis, 46(5), 829-845."
           }
         ]
       ],
@@ -12867,6 +13625,17 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The statistic and the normal critical value are those of Breitung & Diegel (2025, eq. 5), so the default call is their test. For a series with a linear trend they remove the mean of the first differences (their Section 3.3). This version is not available."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -13319,46 +14088,46 @@
           },
           {
             "t": "text",
-            "v": " implements the FLUC detector of Homm & Breitung (2012). Their "
+            "v": " implements the FLUC detector of Homm & Breitung (2012). The statistic is the expanding-window ADF t-statistic without an intercept, computed on the series minus its first observation. An alarm is raised when it exceeds "
           },
           {
             "t": "code",
             "c": [
               {
                 "t": "text",
-                "v": "DF_{t/n}"
+                "v": "sqrt(b + log(t / T*))"
               }
             ]
           },
           {
             "t": "text",
-            "v": " is also exactly the "
+            "v": ", where "
           },
           {
             "t": "code",
             "c": [
               {
                 "t": "text",
-                "v": "badf"
+                "v": "b"
               }
             ]
           },
           {
             "t": "text",
-            "v": " sequence of "
+            "v": " is the published constant of their Table 7 (the case without detrending) for the training length and the horizon "
           },
           {
             "t": "code",
             "c": [
               {
                 "t": "text",
-                "v": "radf()"
+                "v": "n / T*"
               }
             ]
           },
           {
             "t": "text",
-            "v": ", and it is compared with a published constant from their Table 7 (the case without detrending) and not with a simulated one. "
+            "v": ". The table assumes a random walk without drift under the null. It covers training lengths up to 100, and longer training windows use the values for 100. "
           },
           {
             "t": "code",
@@ -14019,7 +14788,7 @@
             },
             {
               "t": "text",
-              "v": " and "
+              "v": "; with "
             },
             {
               "t": "code",
@@ -14032,7 +14801,20 @@
             },
             {
               "t": "text",
-              "v": "), the calibrated "
+              "v": " or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "s0 > 0"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " the path covers the monitoring period only), the calibrated "
             },
             {
               "t": "code",
@@ -14045,7 +14827,33 @@
             },
             {
               "t": "text",
-              "v": " (one flat value for each series), the length of the training window "
+              "v": " (one flat value for each series, or a path over the monitoring period with "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"fluc\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "s0 > 0"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), the length of the training window "
             },
             {
               "t": "code",
@@ -14251,6 +15059,192 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "\"bootstrap\""
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ": Phillips & Shi (2020) have no separate training\nwindow. They monitor from the first date after the minimum window, fit the\nnull model on the full sample, use 999 bootstrap replications, control the size\nover a span that the user chooses (two years of monthly data in their\napplication), and select up to 6 lags by BIC in each sub-sample. We fit the null\nmodel on the training window only, because a user who monitors in real time does\nnot have the later data. The size is controlled over a span as long as the\ntraining window, and the defaults are 500 replications and no lags. For their\nprocedure use "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "link",
+                            "topic": "radf",
+                            "external": false,
+                            "href": null,
+                            "c": [
+                              {
+                                "t": "text",
+                                "v": "radf"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " and "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "link",
+                            "topic": "datestamp",
+                            "external": false,
+                            "href": null,
+                            "c": [
+                              {
+                                "t": "text",
+                                "v": "datestamp"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " with\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_wb_ps_cv(y, nboot = 999, tb = ps_tb(length(y), \"monthly\", 2))"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ". The\nchoice of the lag in each sub-sample is not available.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "\"kurozumi\""
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ": the statistic and the critical values are those of\nKurozumi (2020), who uses "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "s0"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " of 0, 0.4 and 0.8 and training windows of 50,\n100 and 200 observations. With serially correlated errors he selects up to 4 lags\nby BIC at each date, which is not available. With "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "s0 > 0"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " the statistic has\nno lags and "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "lag"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " is ignored. This boundary is the default in the Python\npackage pyexuber.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "\"fluc\""
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ": the statistic and the boundary are those of Homm &\nBreitung (2012). Their simulations use a training window of one fifth of the\nsample ("
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "r_star = 0.2"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": "). Their version for a series with a drift (Table 7,\npart ii) is not available.\n"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -14788,7 +15782,7 @@
             },
             {
               "t": "text",
-              "v": " in AHLTZ) of the one-sided kernel\nspot-variance estimator when "
+              "v": " in the paper of Astill et al.) of the\none-sided kernel spot-variance estimator when "
             },
             {
               "t": "code",
@@ -14801,7 +15795,7 @@
             },
             {
               "t": "text",
-              "v": ". The default "
+              "v": " (default\n"
             },
             {
               "t": "code",
@@ -14814,7 +15808,7 @@
             },
             {
               "t": "text",
-              "v": " is the\nvalue that the authors recommend from their experiments (their Section 3:\n\"setting H = 20 delivered a procedure with the best trade-off\" between\nrobustness of the false-alarm rate and power). It is ignored when\n"
+              "v": "). The authors do not recommend a fixed bandwidth. See the section on\ntheir settings. It is ignored when "
             },
             {
               "t": "code",
@@ -15111,6 +16105,120 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " Homm & Breitung (2012) derive "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "b_alpha = 4.6"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " for the 5% level, but\ntheir simulations use the finite-sample constants of their Table 8 and a\ntraining window of one fifth of the sample. Use "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "boundary = \"finite\""
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " and\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "r_star = 0.2"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " for these. The default is the asymptotic constant because it\nholds for every training length and horizon.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " The function assumes no drift under the null hypothesis. For a series with\na drift Homm & Breitung cumulate recursive residuals and use other constants\n(Table 8, part ii). This version is not available, and an upward trend can raise\na false alarm.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " Astill et al. (2023) choose the bandwidth of the kernel at each date by\ncross-validation over the last 20 observations, and they leave the current\nobservation out of the variance. Here the bandwidth is fixed ("
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "h = 20"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ") and\nthe current observation is included. Their version is not available.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " In their simulations Astill et al. replace 4.6, which they call very\nconservative in practice, with 0.147 for the standard statistic and 0.177 for the\nkernel one. These values give a false-alarm rate of 10% with 219 training and 36\nmonitoring periods, so pass them as "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "b_alpha"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " only for the same design.\n"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -15134,7 +16242,7 @@
         "monitor_lbi"
       ],
       "title": "Sequential LBI Monitoring for an Unknown Bubble Start Date (Breitung & Diegel 2025)",
-      "usage": "monitor_lbi(data, r_star = 0.5, c_bar = 0, sig_lvl = 95)",
+      "usage": "monitor_lbi(\n  data,\n  r_star = 0.5,\n  c_bar = 2.1,\n  sig_lvl = 95,\n  boundary = c(\"weighted\", \"constant\")\n)",
       "description": [
         [
           {
@@ -15148,7 +16256,7 @@
           },
           {
             "t": "text",
-            "v": " implements the sequential, constant-boundary extension of the locally best invariant statistic of "
+            "v": " implements the sequential extension of the locally best invariant statistic of "
           },
           {
             "t": "code",
@@ -15182,7 +16290,7 @@
           },
           {
             "t": "text",
-            "v": " that is assumed free of exuberance, it compares the (optionally exponentially weighted) partial sum of the post-training first differences with a constant boundary and flags the first monitoring date at which the boundary is breached."
+            "v": " that is assumed free of exuberance, it compares the exponentially weighted partial sum of the post-training first differences with a boundary and flags the first monitoring date at which the boundary is breached."
           }
         ]
       ],
@@ -15237,7 +16345,39 @@
           },
           {
             "t": "text",
-            "v": ". A single constant boundary therefore controls size uniformly across the whole monitoring window. The paper shows that this constant-boundary detector (\"mCUSUM\" at "
+            "v": ". One critical value therefore controls the probability of a false alarm over the whole monitoring window."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "With "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "boundary = \"weighted\""
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", the default, the boundary is proportional to the weights, so it is low at the start of the monitoring period and rises with them. With "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "boundary = \"constant\""
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " it is one number. In the retrospective comparison of the paper this constant-boundary detector (\"mCUSUM\" at "
           },
           {
             "t": "code",
@@ -15263,7 +16403,7 @@
           },
           {
             "t": "text",
-            "v": ") is more powerful than the classical CUSUM test with a time-varying boundary, to which it is compared."
+            "v": ") is more powerful than the classical CUSUM test with a time-varying boundary."
           }
         ]
       ],
@@ -15493,39 +16633,52 @@
               "c": [
                 {
                   "t": "text",
+                  "v": "2.1"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " is the value of the authors for real-time monitoring, and\nthe weighted boundary has critical values for this value only. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
                   "v": "0"
                 }
               ]
             },
             {
               "t": "text",
-              "v": " is the flat-weight \"mCUSUM\" variant, which is appropriate\nwhen a bubble is equally likely to start at any point in the monitoring window.\nFor a moderate gain in power when a bubble that starts partway through the\nwindow is more plausible, the paper suggests "
+              "v": " is the\nflat-weight \"mCUSUM\" variant, which weights every monitoring date equally. Its\nweighted boundary is constant, so both choices of "
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "2"
+                  "v": "boundary"
                 }
               ]
             },
             {
               "t": "text",
-              "v": ". The critical values\n("
+              "v": " then give the\nsame result. Any other value needs "
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "sig_lvl"
+                  "v": "boundary = \"constant\""
                 }
               ]
             },
             {
               "t": "text",
-              "v": ") are the same for every "
+              "v": ", whose critical\nvalues are the same for every "
             },
             {
               "t": "code",
@@ -15615,6 +16768,37 @@
               "v": ".\nTable 1 of Breitung & Diegel tabulates only these."
             }
           ]
+        },
+        {
+          "name": "boundary",
+          "desc": [
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"weighted\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (default) for a boundary proportional to the\nweights, or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"constant\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " for a flat one."
+            }
+          ]
         }
       ],
       "value": {
@@ -15649,7 +16833,7 @@
             },
             {
               "t": "text",
-              "v": "), the constant "
+              "v": "), the "
             },
             {
               "t": "code",
@@ -15662,7 +16846,7 @@
             },
             {
               "t": "text",
-              "v": ", the length of the training window "
+              "v": " (one value for each monitoring date, or a single number if it is constant), the length of the training window "
             },
             {
               "t": "code",
@@ -15720,12 +16904,12 @@
         ]
       },
       "format": null,
-      "examples": "# A martingale training window, explosive from t = 150 to the sample end\ny <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7)\nres <- monitor_lbi(y, r_star = 100)\nprint(res) # alarm should fire soon after t = 150\nautoplot(res)\n\n# wCUSUM: exponentially up-weight later monitoring observations\nautoplot(monitor_lbi(y, r_star = 100, c_bar = 2))",
+      "examples": "# A martingale training window, explosive from t = 150 to the sample end\ny <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7)\nres <- monitor_lbi(y, r_star = 100)\nprint(res) # alarm should fire soon after t = 150\nautoplot(res)\n\n# Flat weights and a constant boundary\nautoplot(monitor_lbi(y, r_star = 100, c_bar = 0))",
       "references": [
         [
           {
             "t": "text",
-            "v": "Breitung, J., & Diegel, M. (2025). A locally best invariant sequential test for explosive behavior in the presence of nonstationary volatility. Journal of Time Series Analysis."
+            "v": "Breitung, J., & Diegel, M. (2025). Sequential detector statistics for speculative bubbles. Journal of Time Series Analysis, 46(5), 829-845."
           }
         ]
       ],
@@ -15864,6 +17048,77 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Breitung & Diegel (2025) use two detectors for real-time monitoring (their Section 4.2). One has the weights of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "c_bar = 2.1"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and a boundary that is proportional to the weights, with a critical value of 1.25 at the 5% level. This is the default. The other has flat weights and the constant boundary, 1.95 at the 5% level, which is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "c_bar = 0"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ],
+            [
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "c_bar = 2"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "boundary = \"constant\""
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is the detector that they recommend for a retrospective test. Its small early weights delay the alarm in monitoring. We compared the three on 5000 series of 200 observations with a training window of 100 and a root of 1.03 from observation 130. By the end of the sample 42% have an alarm with the default, 41% with flat weights and 44% with the retrospective detector. In the first 20 periods of the bubble the shares are 13.1%, 8.7% and 0.8%."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "The variance comes from the training window, as in the paper. The detector is therefore not robust to a change in volatility after the training window."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -16311,20 +17566,20 @@
           },
           {
             "t": "text",
-            "v": " for QPSY. The paper also discards the first 100 draws of each resample. We omit this step because the statistic has an intercept, so it does not depend on the level of the series, and the draws are i.i.d., so the retained values already have the same distribution. Set "
+            "v": " for QPSY. The fits and the replicates run in C++ on "
           },
           {
             "t": "code",
             "c": [
               {
                 "t": "text",
-                "v": "options(exuber.parallel = TRUE)"
+                "v": "getOption(\"exuber.ncores\")"
               }
             ]
           },
           {
             "t": "text",
-            "v": " to spread the replicates over workers."
+            "v": " threads. The paper also discards the first 100 draws of each resample. We omit this step because the statistic has an intercept, so it does not depend on the level of the series, and the draws are i.i.d., so the retained values already have the same distribution."
           }
         ]
       ],
@@ -16955,7 +18210,7 @@
             [
               {
                 "t": "text",
-                "v": "The asymptotic boundary is well sized near the median in finite samples, with a false-alarm rate of 3.5 to 4.0% at a nominal 5% (Gaussian and "
+                "v": "The asymptotic boundary is well sized near the median in finite samples, with a false-alarm rate of 3.5 to 5.0% at a nominal 5% (Gaussian and "
               },
               {
                 "t": "eqn",
@@ -16977,7 +18232,7 @@
               },
               {
                 "t": "text",
-                "v": "). Away from the median the small early windows make both statistics oversized, and QPSY badly so even with Gaussian innovations. The false-alarm rate of QPSY is 35% at "
+                "v": "). Away from the median the small early windows make both statistics oversized, and QPSY badly so even with Gaussian innovations. The false-alarm rate of QPSY is 37.5% at "
               },
               {
                 "t": "code",
@@ -16999,7 +18254,7 @@
               },
               {
                 "t": "text",
-                "v": " innovations it is 21% at "
+                "v": " innovations it is 24% at "
               },
               {
                 "t": "code",
@@ -17012,7 +18267,7 @@
               },
               {
                 "t": "text",
-                "v": " and 44% at "
+                "v": " and 47% at "
               },
               {
                 "t": "code",
@@ -17047,7 +18302,7 @@
               },
               {
                 "t": "text",
-                "v": " innovations the rate for QPWY is 7.5 to 8.5% at "
+                "v": " innovations the rate for QPWY is 6.5 to 9% at "
               },
               {
                 "t": "code",
@@ -17073,7 +18328,7 @@
               },
               {
                 "t": "text",
-                "v": " and 12.5% at "
+                "v": " and 13.5% at "
               },
               {
                 "t": "code",
@@ -17112,7 +18367,7 @@
               },
               {
                 "t": "text",
-                "v": " provides. With it the false-alarm rate was between 4.5 and 6.5% in all but one of the cases above ("
+                "v": " provides. With it the false-alarm rate was between 2.5 and 6.7% in every case above ("
               },
               {
                 "t": "code",
@@ -17138,7 +18393,33 @@
               },
               {
                 "t": "text",
-                "v": " for QPSY), including QPSY at "
+                "v": " for QPSY, "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "nrep = 199"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "99"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "), including QPSY at "
               },
               {
                 "t": "code",
@@ -17164,42 +18445,7 @@
               },
               {
                 "t": "text",
-                "v": ". The exception is QPSY with "
-              },
-              {
-                "t": "eqn",
-                "tex": "t_3",
-                "display": false
-              },
-              {
-                "t": "text",
-                "v": " innovations at "
-              },
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "tau = 0.9"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": ", which stays at 10% when "
-              },
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "nrep = 99"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": ". A larger "
+                "v": ". The bootstrap boundary of one series is noisy for QPSY with heavy tails at extreme quantiles, so keep the default "
               },
               {
                 "t": "code",
@@ -17212,20 +18458,20 @@
               },
               {
                 "t": "text",
-                "v": " and a less extreme "
+                "v": " or more there. Tied values, such as those of a rounded index, can give the regression on a window several solutions. "
               },
               {
                 "t": "code",
                 "c": [
                   {
                     "t": "text",
-                    "v": "tau"
+                    "v": "quantreg"
                   }
                 ]
               },
               {
                 "t": "text",
-                "v": " help. For "
+                "v": " then warns that the solution may be nonunique, and this function can pick a different one, which changes the statistic of that window. On series rounded to one decimal this happened in under 1% of windows. For "
               },
               {
                 "t": "code",
@@ -17286,6 +18532,81 @@
               {
                 "t": "text",
                 "v": ". The numbers for both boundaries are in docs/alternative-paradigms.md."
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Wu, Shi & Wu (2025) monitor at the quantile selected by their eq. 33 and use bootstrap critical values, with 199 replications in the simulations and 999 in the application. For one series the closest call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "monitor_quantile(y,\ntau = quantile_test(y)$tau, boundary = \"bootstrap\", nrep = 199)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "type = \"qpsy\""
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " gives their second statistic. The minimum window of their simulations is the default. In the application it is 24 months."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "Three parts of their procedure are not available. They compute a new critical value at every date from the data up to that date, whereas exuber has one boundary for the whole path. They estimate the density with an Epanechnikov kernel, and exuber uses a Gaussian one. In the application they choose the lag by BIC at every date, and exuber has no lags."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "The default is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "tau = 0.5"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " because the asymptotic boundary is accurate there. For "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "type = \"qpwy\""
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with 100 Gaussian observations the false-alarm rate at the 5% level is 3.0% with either boundary."
               }
             ]
           ]
@@ -17667,7 +18988,63 @@
       "seealso": null,
       "source": null,
       "author": null,
-      "sections": []
+      "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "psy_minw"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is the rule that Phillips, Shi & Yu (2015) recommend in Section 2.3. Their application uses it (90 of 1680 months) and checks the results with windows of 36, 48 and 60 months. "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "psy_ds"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is their minimum duration "
+              },
+              {
+                "t": "eqn",
+                "tex": "\\delta \\log(T)",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": ", rounded to a whole number. They let "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "delta"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " depend on the frequency of the data. For a minimum of one year in a sample of 30 years they give 0.7 for yearly and 5 for monthly data (footnote 10)."
+              }
+            ]
+          ]
+        }
+      ]
     },
     "quantile_test": {
       "topic": "quantile_test",
@@ -18355,6 +19732,80 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Wu, Shi & Wu (2025) select "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "tau"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " on the grid that is the default here, with the same bandwidth and no lags in their simulations. The defaults differ in three places. "
+              },
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " They estimate the density with an Epanechnikov kernel and exuber uses a\nGaussian one. The kernel cannot be changed.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " Their asymptotic critical values come from 2000 replications, which is\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "quantile_test(y, nrep = 2000)"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ".\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " For their power results and the application they use a bootstrap, with 199\nand 999 replications. It is not available here. In their Table II the size of\nthe test at the selected quantile is 2.7 to 5.6% with asymptotic values and 4.7\nto 6.2% with the bootstrap (100 observations, 5% level).\n"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " In the application they also add up to three lags, chosen by BIC, which is not available."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -18765,7 +20216,99 @@
       "seealso": null,
       "source": null,
       "author": null,
-      "sections": []
+      "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The defaults are those of Phillips, Shi & Yu (2015). They recommend a minimum window of "
+              },
+              {
+                "t": "eqn",
+                "tex": "0.01 + 1.8/\\sqrt{T}",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " of the sample (Section 2.3), which is 90 of the 1680 months in their S&P 500 application, and use no lags there. They advise a small fixed lag. In their Table 2 the GSADF test at the 5% level rejects a true unit root 6.1% of the time with no lags, 13.0% with one and 78.7% with six (100 observations), and choosing the lag by BIC with at most three gives 18.9%. In their simulations of the dating rule the window has 12 of 100 observations."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "Phillips, Wu & Yu (2011) use the "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "sadf"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " statistic, a minimum window of 10% of the sample and up to 12 lags, dropping the last one until it is significant at the 5% level. exuber has no such search. With a chosen lag "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "k"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " the call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf(y, minw = floor(0.1 * n), lag = k)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". They date a bubble with the critical value "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "log(log(s))/100"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", where "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "s"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is the number of observations up to that date. exuber uses the 5% value of the Dickey-Fuller distribution, -0.08, and their rule is not available."
+              }
+            ]
+          ]
+        }
+      ]
     },
     "radf_common": {
       "topic": "radf_common",
@@ -18868,7 +20411,7 @@
         [
           {
             "t": "text",
-            "v": "Theorem 4.3 of the paper claims that the null limiting distribution of the resulting statistic is asymptotically identical to the standard PSY/GSADF distribution, which would let "
+            "v": "The critical values depend on what the series have in common when there is no bubble. In the null model of the paper one I(1) factor drives the whole panel, and Theorem 4.3 states that the limit of the statistic is then that of the standard PSY statistic, which is what "
           },
           {
             "t": "code",
@@ -18889,20 +20432,28 @@
           },
           {
             "t": "text",
-            "v": " apply directly. An independent validation found that this identity does "
+            "v": " simulates. The null model of "
           },
           {
-            "t": "strong",
+            "t": "code",
             "c": [
               {
-                "t": "text",
-                "v": "not"
+                "t": "link",
+                "topic": "radf_common_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_common_cv"
+                  }
+                ]
               }
             ]
           },
           {
             "t": "text",
-            "v": " hold at practical panel widths "
+            "v": " is a panel of independent random walks. The first principal component then picks up movements that the series share by chance, and the critical values grow with the panel width "
           },
           {
             "t": "code",
@@ -18928,7 +20479,7 @@
           },
           {
             "t": "text",
-            "v": " the true critical value is more than double that of "
+            "v": " they are more than double those of "
           },
           {
             "t": "code",
@@ -18949,20 +20500,7 @@
           },
           {
             "t": "text",
-            "v": ", and the gap grows as "
-          },
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "N"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " increases. PCA on a panel of independent (non-cointegrated) I(1) series does not behave like a single random walk once there are more series from which transient co-movement can arise. Use "
+            "v": ". We recommend "
           },
           {
             "t": "code",
@@ -18983,20 +20521,7 @@
           },
           {
             "t": "text",
-            "v": " for the critical values and "
-          },
-          {
-            "t": "strong",
-            "c": [
-              {
-                "t": "text",
-                "v": "not"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " "
+            "v": " when the series may be unrelated, because the values of "
           },
           {
             "t": "code",
@@ -19017,20 +20542,20 @@
           },
           {
             "t": "text",
-            "v": ". The critical values of "
+            "v": " are then much too low. For a panel that is known to share a stochastic trend "
           },
           {
             "t": "code",
             "c": [
               {
                 "t": "link",
-                "topic": "radf_mc_cv",
+                "topic": "radf_common_cv",
                 "external": false,
                 "href": null,
                 "c": [
                   {
                     "t": "text",
-                    "v": "radf_mc_cv"
+                    "v": "radf_common_cv"
                   }
                 ]
               }
@@ -19038,20 +20563,7 @@
           },
           {
             "t": "text",
-            "v": " do not depend on the panel width, and they are badly undersized here once "
-          },
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "text",
-                "v": "N"
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": " grows past a handful of series."
+            "v": " is conservative."
           }
         ]
       ],
@@ -19424,6 +20936,179 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Chen, Phillips & Shi (2023) use the default minimum window of exuber in their application (21 of 123 months). Their settings differ from the defaults in three places. "
+              },
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " They extract the factor without removing the mean of each series. The\ncall is "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf(X %*% eigen(crossprod(X))$vectors[, 1])"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " for a matrix\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "X"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ".\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " They choose the lag by BIC with at most four. That is not available, and\nthis function has no "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "lag"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " argument. A fixed lag is possible with\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf(f, lag = 1)"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ", where "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "f"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " is "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "attr(x, \"prcomp\")$x[, 1]"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " for a\nresult "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "x"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " of this function.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " Their critical values come from the bootstrap of Phillips & Shi (2020) on\nthe factor, with 5000 replications and the size controlled over 12 months. The\ncall is "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "radf_wb_ps_cv(f, nboot = 5000, tb = psy_minw(n) + 11)"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ". The\nbootstrap series of the authors also contain the estimated intercept, which\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "link",
+                            "topic": "radf_wb_ps_cv",
+                            "external": false,
+                            "href": null,
+                            "c": [
+                              {
+                                "t": "text",
+                                "v": "radf_wb_ps_cv"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " leaves out.\n"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " These settings are taken from the working paper (Cowles Foundation Discussion Paper 2251)."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -19529,7 +21214,7 @@
           },
           {
             "t": "text",
-            "v": ". Independent validation showed that "
+            "v": ". The critical values of "
           },
           {
             "t": "code",
@@ -19550,7 +21235,7 @@
           },
           {
             "t": "text",
-            "v": ", whose critical values do not depend on the panel width, is badly undersized as a stand-in for this null once "
+            "v": " do not depend on the panel width and are too low for this null once "
           },
           {
             "t": "code",
@@ -20151,6 +21836,51 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The null model here is ours. In Chen, Phillips & Shi (2023) one I(1) factor drives the whole panel when there is no bubble, and by their Theorem 4.3 the critical values are then those of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv(n, nrep = 2000)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". They are lower, so the test rejects more often. In their application the authors use a bootstrap of the factor (see "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf_common",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf_common"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ")."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -20217,7 +21947,7 @@
         [
           {
             "t": "text",
-            "v": "The paper proves (Theorem 1 and Remark 3.2) that the null limiting distribution of the purged statistic is identical to the standard homoskedastic GSADF null. "
+            "v": "The paper proves (Theorem 2 and Remark 3.2) that the null limiting distribution of the purged statistic is identical to the standard homoskedastic GSADF null. "
           },
           {
             "t": "code",
@@ -20849,6 +22579,98 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne, Taylor & Zu (2024) use a minimum window of 10 percent of the sample, a Gaussian kernel with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "h = 0.1 * T^(-0.25)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and no lags. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp(y, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", as for all its tests. The authors compare the statistic with finite-sample critical values simulated for the purged statistic. For "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "gsadf"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " at the 0.05 level they are 1.828 for 100 observations, 1.789 for 200 and 1.935 for 400 (Table I, with intercept). The values of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf_mc_cv",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf_mc_cv"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " are the same in the limit and higher in samples of this size, so the test is conservative with them. For 300 observations and the default window we simulated 1.897 for the purged statistic and 2.121 for the ordinary one."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -21274,7 +23096,84 @@
       ],
       "source": null,
       "author": null,
-      "sections": []
+      "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Phillips, Shi & Yu (2015) simulate random walks with standard normal errors and use 2000 replications (Tables 1 and 8). The critical values that exuber downloads by default also come from 2000 replications. "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv()"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " uses 1000 to save time, so the call for their setting is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv(n, nrep = 2000)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". Their random walk has a drift of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "1/T"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " in each period and ours has none. As in the paper, the critical value for the "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "bsadf"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " sequence at each date is that of the SADF statistic for the observations up to that date. Phillips, Wu & Yu (2011) use 10000 replications and a minimum window of 10% of the sample, which is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv(n, minw = floor(0.1 * n), nrep = 10000)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        }
+      ]
     },
     "radf_recovery": {
       "topic": "radf_recovery",
@@ -22308,6 +24207,70 @@
               }
             ]
           ]
+        },
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Phillips & Shi (2014) apply the crossing rule to every series. The condition that the GSADF statistic of the reversed series rejects is ours, and it cannot be switched off. Without it the rule dates 26.5% of random walks at the 5% level (n = 100), and with it 4.5%."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "In their simulations the authors use a minimum window of 24 observations for a sample of 100, no lags and critical values from 2000 replications. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_recovery(y, minw = 24, nrep = 2000)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default window is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", which is 19 for 100 observations, and the default of 1000 replications saves time. In their application they also ask for a minimum duration of one year ("
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = 12"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with monthly data) and select up to 4 lags by BIC, which is not available."
+              }
+            ]
+          ]
         }
       ]
     },
@@ -22906,7 +24869,7 @@
         "radf_sb_distr"
       ],
       "title": "Panel Sieve Bootstrap Critical Values",
-      "usage": "radf_sb_cv(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL\n)\n\nradf_sb_distr(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL\n)",
+      "usage": "radf_sb_cv(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL,\n  extra_lag = 1L,\n  center = TRUE,\n  intercept = TRUE\n)\n\nradf_sb_distr(\n  data,\n  minw = NULL,\n  lag = 0L,\n  nboot = 500L,\n  type = c(\"fixed\", \"aic\", \"bic\"),\n  max_lag = 8L,\n  seed = NULL,\n  extra_lag = 1L,\n  center = TRUE,\n  intercept = TRUE\n)",
       "description": [
         [
           {
@@ -23317,6 +25280,72 @@
               "v": " before the simulation. If you set it, the value is saved as the\n\"seed\" attribute of the returned value. The default, NULL, leaves the state of\nthe rng unchanged and returns .Random.seed as the \"seed\" attribute. Results are\nreproducible across the parallel and the non-parallel option when you use the\nsame seed."
             }
           ]
+        },
+        {
+          "name": "extra_lag",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Number of lagged differences that the bootstrap series have in\naddition to "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "lag"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (default = 1). Pavlidis et al. (2016) use 0."
+            }
+          ]
+        },
+        {
+          "name": "center",
+          "desc": [
+            {
+              "t": "text",
+              "v": "logical. Whether to subtract the mean of each resample of\nresiduals (default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "). Pavlidis et al. (2016) do not. See the section\non differences from the paper."
+            }
+          ]
+        },
+        {
+          "name": "intercept",
+          "desc": [
+            {
+              "t": "text",
+              "v": "logical. Whether the bootstrap series keep the intercept that is\nestimated from the data (default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), as in Pavlidis et al. (2016). The\nintercept carries the drift of the data. Pedersen & Sch\u00fctte (2020) leave it out,\nand the test then rejects too often when the data drift: with a drift of 0.2 per\nperiod, their version rejects for 38% of panels of 5 random walks at the 5% level."
+            }
+          ]
         }
       ],
       "value": {
@@ -23623,7 +25652,201 @@
       ],
       "source": null,
       "author": null,
-      "sections": []
+      "sections": [
+        {
+          "title": "Differences from the paper",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The default departs from Appendix B of Pavlidis et al. (2016) in two places. A note says so the first time you call the function in an R session. Use "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "extra_lag = 0, center = FALSE"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " for the bootstrap of the paper. "
+              },
+              {
+                "t": "list",
+                "ordered": false,
+                "items": [
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " Each resample of residuals is centered. Without centering, every\nbootstrap path gets a random drift on top of the estimated one, the critical\nvalues are too high and the test misses bubbles. For a panel of 5 random walks\nthe test at the 5% level rejects 1.3% of the time without centering and\n4.3% with it.\n"
+                      }
+                    ]
+                  },
+                  {
+                    "name": null,
+                    "body": [
+                      {
+                        "t": "text",
+                        "v": " The bootstrap series have "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "lag + 1"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " lagged differences where the\npaper has "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "lag"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ". The extra lag protects against a "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "lag"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " that is too\nshort. When the differences follow an AR(1) with coefficient 0.3 and\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "lag = 0"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ", the paper's version rejects 20% of the time at the 5% level\nand the default 3.2%.\n"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " These rates are for 100 observations and 400 simulated data sets. The power against a bubble is the same or slightly higher with the default: 82.5% against 81.5% with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "lag = 0"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", and 50.0% against 45.2% with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "lag = 1"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and autocorrelated differences."
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Pavlidis et al. (2016) use a minimum window of 36 observations and report results for 4 lags. Their number of bootstrap draws is not stated. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sb_cv(data, minw = 36, lag = 4, extra_lag = 0, center = FALSE)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", used with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf(data, minw = 36, lag = 4)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". Pedersen & Sch\u00fctte (2020) study single series. They use the default minimum window of exuber, choose the lag by BIC with a maximum of "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "floor(8 * (n /\n100)^0.25)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", and draw 899 bootstrap samples. The closest call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sb_cv(y, type = \"bic\", max_lag = floor(8 * (n / 100)^0.25), nboot =\n899, extra_lag = 0, center = FALSE, intercept = FALSE)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". Their residuals come from a regression that includes the lagged level, which is not available."
+              }
+            ]
+          ]
+        }
+      ]
     },
     "radf_sbz": {
       "topic": "radf_sbz",
@@ -24463,6 +26686,103 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the sample, a Gaussian kernel, a bandwidth chosen by leave-one-out cross-validation between "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "1/(2T)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "1/6"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", no intercept and no lags. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz(y, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", and their statistic is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "sadf"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", as for all its tests. The double supremum "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "gsadf"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is an extension that the paper only suggests (Section 7)."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -25300,6 +27620,51 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2019, Section 4) use normal multipliers, 499 draws and a minimum window of 10 percent of the sample. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz_cv(y,\nminw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -26307,6 +28672,103 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the sample, a Gaussian kernel, a bandwidth chosen by leave-one-out cross-validation between "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "1/(2T)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "1/6"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", 499 bootstrap draws and no lags. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz_union(y, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", as for all its tests. The paper scales "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "supBZ"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with the ratio of critical values at the level of the test. The function always uses the ratio at the 0.05 level, so "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "U"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is the statistic of the paper for a test at that level. The versions for the 0.10 and 0.01 levels are not available."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -27103,6 +29565,64 @@
           ]
         },
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use a minimum window of 10 percent of the sample, no intercept, and critical values from 2000 replications. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign(y, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_cv(n, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", as for all its tests. For serial correlation the first paper prewhitens the series (Section 8.1) and the second adds a lagged difference (Remark 6). Neither correction is available. The papers count an unchanged price as a fall, and exuber gives it the value zero. This matters only for series with unchanged prices."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -27647,6 +30167,51 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2020, Table 1) use 2000 replications, as here, and a minimum window of 10 percent of the sample. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_cv(n,\nminw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -28373,6 +30938,85 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use a minimum window of 10 percent of the sample. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_dm(y,\nminw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_dm_cv(n, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", as for all its tests. The corrections for serial correlation and the treatment of unchanged prices are as described in "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf_sign",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf_sign"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -28786,6 +31430,51 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use 2000 replications, as here, and a minimum window of 10 percent of the sample. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_dm_cv(n, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": "."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -29122,7 +31811,7 @@
             },
             {
               "t": "text",
-              "v": ", the midpoint on the log scale of the cross-validation search\nrange "
+              "v": ", a value that the paper gives in Section 4. It is the midpoint\non the log scale of the cross-validation search range\n"
             },
             {
               "t": "eqn",
@@ -29131,7 +31820,7 @@
             },
             {
               "t": "text",
-              "v": " of the paper."
+              "v": " of its simulations."
             }
           ]
         }
@@ -29552,6 +32241,103 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The defaults are the uniform kernel, the minimum window "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and no lags, as in the simulations of the paper (Section 5). The default bandwidth "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "T^(-2/5)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is the example given in Section 4. In the simulations the authors choose the bandwidth by leave-one-out cross-validation between "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "T^(-0.5)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "T^(-0.3)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". This is not available, but you can pass a bandwidth of your own in "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "h"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". Two details differ. The statistic of the paper (eq. 17) uses one variance estimate for the full sample, and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_tt"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " uses the residual variance of each window. The two agree in large samples under the null. The Gaussian kernel of the paper is truncated at -1 and 1, and the one here is not. The versions of the paper are not available."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -30162,6 +32948,56 @@
       "author": null,
       "sections": [
         {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Kurozumi, Skrobotov & Tsarev use asymptotic critical values, which for STADF are the three numbers above. The function simulates finite-sample values instead, at the "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "n"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " you give. Use "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "minw = floor(0.1 * n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and a large "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "n"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " to approach the values of the paper."
+              }
+            ]
+          ]
+        },
+        {
           "title": "Status",
           "body": [
             [
@@ -30419,7 +33255,7 @@
           "desc": [
             {
               "t": "text",
-              "v": "Logical. If TRUE, use the fixed right-skewed multiplier\ndistribution of Hafner (2020) instead of the default standard normal or\n("
+              "v": "Logical. If TRUE, use the fixed right-skewed multiplier\ndistribution of Hafner (2020), and only that part of the paper, instead of the default standard normal or\n("
             },
             {
               "t": "code",
@@ -30808,7 +33644,92 @@
       ],
       "source": null,
       "author": null,
-      "sections": []
+      "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey et al. (2016, Section 6) use a minimum window of 10 percent of the sample, 499 bootstrap draws, normal multipliers and no lags. They study the SADF statistic only. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_wb_cv(y, minw = floor(0.1 * n),\nnboot = 499)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", used with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf(y, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". Their application uses 9999 draws and up to 6 lags, chosen by BIC, in the observed statistic. The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", the rule of Phillips et al. (2015), as for all its tests. The Rademacher option is not in the paper. Hafner (2020) also uses a window of 10 percent, with 5000 draws. The closest call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_wb_cv(y, minw = floor(0.1 * n), nboot = 5000, dist_skew =\nTRUE)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". That paper resamples the residuals of an autoregression with an intercept and computes the statistic with the same lags. Here "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "dist_skew"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " changes the multiplier only and applies it to the first differences, and the rest of the procedure is not available."
+              }
+            ]
+          ]
+        }
+      ]
     },
     "radf_wb_ps_cv": {
       "topic": "radf_wb_ps_cv",
@@ -31534,7 +34455,45 @@
       ],
       "source": null,
       "author": null,
-      "sections": []
+      "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Phillips & Shi (2020, Section 5) use the default minimum window of exuber, 999 bootstrap draws and series that cover the minimum window plus a monitoring period of 24 months. They choose the lag by BIC with a maximum of 6, separately in every subsample. That selection is not available here. The closest call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_wb_ps_cv(y, nboot = 999, adflag = 6, type = \"bic\",\ntb = minw + 24 - 1)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", where "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "minw = psy_minw(y)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The criterion then chooses the order of the null model only, and the bootstrap statistics have 6 lags. As in the paper (eq. 19), the null model is fitted with an intercept and the bootstrap series are built without it."
+              }
+            ]
+          ]
+        }
+      ]
     },
     "reexports": {
       "topic": "reexports",
@@ -31874,7 +34833,7 @@
           },
           {
             "t": "text",
-            "v": " (Phillips & Magdalinos 2007, who omit the intercept in their eq. 58 \"to exclude the presence of a deterministically explosive component\") and reports "
+            "v": " (the model of Phillips & Magdalinos 2007) and reports "
           },
           {
             "t": "eqn",
@@ -31913,7 +34872,7 @@
         [
           {
             "t": "text",
-            "v": "Guo, Sun & Wang (2019) show that the ordinary t-statistic for "
+            "v": "The t-statistic for "
           },
           {
             "t": "eqn",
@@ -31922,7 +34881,7 @@
           },
           {
             "t": "text",
-            "v": ", estimated by OLS with no intercept, is asymptotically "
+            "v": " from this regression is asymptotically "
           },
           {
             "t": "strong",
@@ -31935,11 +34894,11 @@
           },
           {
             "t": "text",
-            "v": " under i.i.d. errors, and also under weakly dependent errors when a HAC standard error is used. This differs from the classical stationary and unit-root cases. An ordinary-looking Wald interval, "
+            "v": " under i.i.d. errors when the episode has no drift (Guo, Sun & Wang 2019, Section 2). An ordinary-looking Wald interval, "
           },
           {
             "t": "eqn",
-            "tex": "\\hat\\rho \\pm z_{\\alpha/2}\\cdot\nse(\\hat\\rho)",
+            "tex": "\\hat\\rho \\pm z_{\\alpha/2}\\cdot se(\\hat\\rho)",
             "display": false
           },
           {
@@ -31953,7 +34912,7 @@
           },
           {
             "t": "text",
-            "v": ". The interval has the same form as a classical normal-theory interval, which would be invalid for an explosive root, but the justification is different: it rests on the explosive-root central limit theorem of Guo, Sun & Wang and not on the classical stationary one."
+            "v": ". The interval has the same form as a classical normal-theory interval, but the justification is different: it rests on the limit theory for a moderately explosive root and not on the classical stationary theorem."
           }
         ],
         [
@@ -32026,7 +34985,7 @@
           },
           {
             "t": "text",
-            "v": " explosive root, with no drift and no unknown localizing rate. When that assumption is in doubt, the default "
+            "v": " explosive root, with no drift and no unknown localizing rate. The default "
           },
           {
             "t": "code",
@@ -32039,7 +34998,7 @@
           },
           {
             "t": "text",
-            "v": " type is safer, because the result of Guo, Sun & Wang allows for drift and weak dependence."
+            "v": " type also covers a root that approaches one as the sample grows, but it needs the absence of a drift too."
           }
         ],
         [
@@ -32331,7 +35290,7 @@
             },
             {
               "t": "text",
-              "v": " (default) for the normal-t interval of Guo, Sun &\nWang, or "
+              "v": " (default) for the normal-t interval, or\n"
             },
             {
               "t": "code",
@@ -32344,7 +35303,7 @@
             },
             {
               "t": "text",
-              "v": " for the fixed-root Cauchy interval of Phillips &\nMagdalinos."
+              "v": " for the fixed-root Cauchy interval of Phillips & Magdalinos."
             }
           ]
         },
@@ -32883,6 +35842,136 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Guo, Sun & Wang recommend the t-statistic from a regression "
+              },
+              {
+                "t": "em",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "with"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " an intercept, which is normal with or without a drift. This version is not available. We omit the intercept because the series then grows by a constant factor, which is what the doubling time measures. The cost is a wrong size when the episode has a drift. In their simulations (100 observations, 5% level) the test without an intercept rejects the true root in 5% of samples with no drift and in 28% to 97% of samples with one. For serially correlated errors they use a long-run variance and Student's t quantiles, and this is not available either."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "The authors end the sample at the highest point of the episode. The "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_obj"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " method uses all dates from "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "Start"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " to "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "End"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "End"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " is the first date back below the critical value. After an abrupt crash it is the crash itself, which lowers "
+              },
+              {
+                "t": "eqn",
+                "tex": "\\hat\\rho",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": ". For the authors' choice, pass the observations from "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "Start"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " to "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "Peak"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " to the default method. "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "type = \"cauchy\""
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " gives the interval of Phillips & Magdalinos (2007)."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [
@@ -41789,6 +44878,30 @@
       "source": null,
       "author": null,
       "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "The minimum windows, the regressions and the critical values are those of Kurozumi & Nishi (2025), so the defaults give their SSU test at the 0.05 level. They recommend the union, which is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "ssu_test(y, union = TRUE)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The paper does not state which critical values it uses for SADF and GSADF in the union. exuber uses finite-sample values. The size of SSU depends on the level at which the series starts. In our simulations of 100 observations at the 0.05 level it rejects 7.8 percent of random walks that start at 0, and 2.8 percent of those that start at 173, the starting level in the paper, which reports 3.7 percent."
+              }
+            ]
+          ]
+        },
         {
           "title": "Status",
           "body": [

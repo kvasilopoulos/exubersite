@@ -1,0 +1,10 @@
+Share of random walks dated:
+                any length at least log(n)
+no gate (paper)      0.389           0.048
+gate (exuber)        0.050           0.024
+Share of bubble series dated:
+                any length at least log(n)
+no gate (paper)      0.966           0.865
+gate (exuber)        0.898           0.857
+
+[exit status 0, 14 s]

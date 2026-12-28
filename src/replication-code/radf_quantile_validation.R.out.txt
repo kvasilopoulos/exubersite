@@ -5,7 +5,7 @@ computation (bit-for-bit) ===
 radf()$adf: -1.456782  manual Q: -1.456782  match: TRUE 
 
 === 2. Empirical size under H0 (pure random walk), tau='optimal' ===
-False-detection rate (100 reps, nominal 5%): 0.050
+False-detection rate (100 reps, nominal 5%): 0.040
 
 === 3. Empirical size under H0, fixed tau=0.5 ===
 False-detection rate at tau=0.5 (nominal 5%): 0.030
@@ -18,4 +18,4 @@ Detection rate, standard SADF (same DGP, rough cross-check): 1.000
 selected taus: 0.25, 0.3, 0.8, 0.35, 0.35, 0.45, 0.75, 0.75, 0.2, 0.8, 0.2, 0.35, 0.5, 0.45, 0.25, 0.2, 0.55, 0.75, 0.8, 0.4 
 all within [0.2, 0.8]: TRUE 
 
-[exit status 0, 341 s]
+[exit status 0, 7 s]

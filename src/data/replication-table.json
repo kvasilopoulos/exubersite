@@ -18,10 +18,10 @@
     "detail": ""
   },
   {
-    "item": "Kernel-purge heteroskedasticity test",
+    "item": "Kernel-purge heteroskedasticity test, with and without intercept, union",
     "family": "volatility-robustness",
     "fn": "radf_kp",
-    "check": "",
+    "check": "formula-exact no-intercept statistic vs. brute-force lm() + kernel weights vs. kernel_spot_vol() + Table I reproduced for all three statistics",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -30,7 +30,7 @@
     "item": "Root inference, Guo/Sun/Wang normal-t CI",
     "family": "dating-and-root-inference",
     "fn": "rootstamp",
-    "check": "",
+    "check": "intercept = TRUE vs. lm() and vs. the size in the paper's Table 1(a)",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -256,6 +256,15 @@
     "family": "monitoring",
     "fn": "monitor_cusum",
     "check": "table-lookup exact match + Monte Carlo false-alarm/detection rate vs. asymptotic default",
+    "kind": "clean",
+    "verdict": "clean",
+    "detail": ""
+  },
+  {
+    "item": "Real-time monitoring, HB (2012) CUSUM with a drift",
+    "family": "monitoring",
+    "fn": "monitor_cusum",
+    "check": "brute-force loop over the recursive residuals + Table 8(ii) lookups + trend invariance; radf_cusum_drift_validation.R, simulated constants against the table and false alarms under drifts of 0 to 0.3",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""

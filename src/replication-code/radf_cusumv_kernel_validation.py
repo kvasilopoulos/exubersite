@@ -18,30 +18,34 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "pyexuber" / "src"))
 
-from exuber.monitor_cusum import _one_sided_kernel_spot_vol, monitor_cusum  # noqa: E402
+from exuber.monitor_cusum import _cusumv_spot_vol, _one_sided_kernel_spot_vol, monitor_cusum  # noqa: E402
 
 from radf_monitor_kurozumi_boundary_validation import Y42  # noqa: E402
 
 
 def main() -> None:
-    print("=== 1. Kernel spot-variance: causal + starts-at-1 checks ===")
+    print("=== 1. Kernel spot-variance: K(0) = K(1) = 0 and causal ===")
     rng = np.random.default_rng(0)
     dy = rng.normal(size=50)
-    sigma2 = _one_sided_kernel_spot_vol(dy, h=20)
-    np.testing.assert_allclose(sigma2[:20], 1.0)
-    print("sigma2_j == 1 for j <= h: OK (AHLTZ's own convention)")
+    sigma2 = _one_sided_kernel_spot_vol(dy, 10)
+    k = np.exp(-((np.arange(1, 10) / 10) ** 2) / 2)
+    brute = [np.sum(k * dy[j - np.arange(1, 10)] ** 2) / k.sum() for j in range(10, 50)]
+    np.testing.assert_allclose(sigma2[10:], brute, rtol=1e-12)
+    print("matches a loop over lags 1..N-1 (the current difference has no weight): OK")
 
     dy2 = dy.copy()
     dy2[30] += 100.0
-    sigma2_2 = _one_sided_kernel_spot_vol(dy2, h=20)
-    np.testing.assert_allclose(sigma2[:30], sigma2_2[:30])
-    print("perturbing a future observation leaves earlier spot-variance estimates unchanged: OK "
-          "(one-sided/causal, matching real-time monitoring's information set)")
+    sigma2_2 = _one_sided_kernel_spot_vol(dy2, 10)
+    np.testing.assert_allclose(sigma2[:31], sigma2_2[:31])
+    print("perturbing dy[30] leaves the estimates up to and including j = 30 unchanged: OK")
+
+    _, bw = _cusumv_spot_vol(dy, 8, "gaussian")
+    print(f"cross-validated bandwidths (h = 8) from j = 15: {bw[15:25].astype(int)}")
 
     print("\n=== 2. Basic run, type='kernel' -- cross-check vs R ===")
     res = monitor_cusum(Y42, r_star=0.5, type="kernel", h=20, kernel="gaussian")
     expected_tail = np.array(
-        [4.2409795835, 5.0516103362, 5.5494862292, 4.607070108, 3.2258025215]
+        [3.6106940066, 4.5703399658, 5.1419655824, 4.0068639811, 2.5483222401]
     )
     np.testing.assert_allclose(res.stat[-5:, 0], expected_tail, atol=1e-8)
     print(f"S[-5:]={res.stat[-5:, 0]}")

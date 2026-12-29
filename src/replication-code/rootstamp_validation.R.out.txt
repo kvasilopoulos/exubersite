@@ -17,6 +17,7 @@ rootstamp(type='cauchy') half-width: 0.003004844
 eq. 27 formula half-width:           0.003004844 
 
 === 5. rootstamp.radf_obj() end-to-end vs calling rootstamp.default() directly ===
+Note: `datestamp()` departs from Phillips, Shi & Yu (2015). It dates a series only if the overall test rejects, and by default sets no minimum duration. In our simulations this has the same false-dating rate as their rule and finds more bubbles. Use `require_rejection = FALSE, min_duration = psy_ds(n)` for the published version, and see `?datestamp`.
 rootstamp(r, ds) episodes found: 1 
 
 ── rootstamp (sig_lvl = 95%, type = normal) ────────────────────────────────────
@@ -29,10 +30,25 @@ series1 :
 
 
 
+=== 6. intercept = TRUE against lm() ===
+rho: rootstamp 1.02983888901  lm 1.02983888901 
+mu:  rootstamp 0.686323140301194  lm 0.686323140301198 
+se:  rootstamp 0.000409961511501065  lm 0.000409961511501066 
+max abs difference: 4.884981e-15 
+
+=== 7. Size under a drift (Guo, Sun & Wang 2019, Table 1(a)) ===
+DGP (4.1): y_t = mu + rho y_{t-1} + u_t, rho = 1 + 1/sqrt(T), T = 100, y_0 = mu,
+u_t ~ N(0, 1), two-sided 5% test of the true rho, 5000 replications, seed = 2019
+mu:                              0     T^-1/4 T^-1/8 1
+Published, no intercept (t_PM):  0.050 0.277 0.641 0.969
+Published, intercept (t_MED):    0.056 0.055 0.055 0.055
+Own, intercept = FALSE:           0.055 0.273 0.652 0.971 
+Own, intercept = TRUE:            0.057 0.054 0.053 0.056 
+
 === Full test-rootstamp.R suite ===
 rootstamp: 
-rootstamp: ................
+rootstamp: .........................
 
 ══ DONE ════════════════════════════════════════════════════════════════════════
 
-[exit status 0, 85 s]
+[exit status 0, 18 s]

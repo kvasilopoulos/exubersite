@@ -10,6 +10,9 @@ cat("=== 1. lag_select()/adf_res(): deterministic (no RNG), bit-for-bit referenc
 set.seed(11)
 y <- cumsum(rnorm(40))
 
+tbl <- exuber:::lag_select_table(y, max_lag = 5)
+cat("lag_select_table(y, 5) aic:", sprintf("%.10f", tbl[, "aic"]), "\n")
+cat("lag_select_table(y, 5) bic:", sprintf("%.10f", tbl[, "bic"]), "\n")
 cat("lag_select(y, 'aic', max_lag=5):", exuber:::lag_select(y, criterion = "aic", max_lag = 5), "\n")
 cat("lag_select(y, 'bic', max_lag=5):", exuber:::lag_select(y, criterion = "bic", max_lag = 5), "\n")
 
@@ -45,8 +48,10 @@ cat(
 
 # Reference output (R 4.6.1, seed as above):
 #
-# lag_select(y, 'aic', max_lag=5): 5
-# lag_select(y, 'bic', max_lag=5): 4
+# lag_select_table(y, 5) aic: 80.7074371675 82.7073748110 83.1977400525 84.4525178662 84.0081563782 84.7563116553
+# lag_select_table(y, 5) bic: 85.2865187413 88.8128169095 90.8295426756 93.6106810139 94.6926800505 96.9671958522
+# lag_select(y, 'aic', max_lag=5): 0
+# lag_select(y, 'bic', max_lag=5): 0
 # adf_res(y, adflag=2, type='fixed')$beta: -0.2766891117 -0.0510771847 0.0954335649
 # adf_res(...)$res[1:5]: -1.1659634957 1.5303078394 -0.4672254328 1.4401135170 1.0583623423
 # adf_res(...)$res length: 37

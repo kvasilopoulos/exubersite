@@ -15,15 +15,23 @@ sign_based_finite_T_crosscheck.py (no RNG involved at the formula level):
     exuber:::kernel_spot_vol(y, kernel = "gaussian")
     exuber:::kernel_purge(y, kernel = "gaussian")
     radf_kp(y, minw = 10)
+    radf_kp(y, minw = 10, intercept = FALSE)
 
 radf_kp() itself needs exuber._core (it calls radf() internally), so the
-last check only runs where the compiled extension is available (CI).
+checks from check_radf_kp_matches_r() on only run where the compiled
+extension is available (CI).
+
+The last check reproduces Table I of the paper at T = 200 with
+radf_kp_union() (authors' settings: minw = 20, 2000 replications) for five
+seeds. On 2026-12-29 the 5% critical value of the union ranged from 3.739
+to 3.856 over the seeds, against 3.804 in Table I. exuber's radf_kp_union()
+gave 3.716 to 3.930 for seeds 1 to 3.
 """
 
 import numpy as np
 
 from exuber._kernel_vol import kernel_spot_vol
-from exuber.radf_kp import kernel_purge, radf_kp
+from exuber.radf_kp import kernel_purge, radf_kp, radf_kp_union
 
 MINW = 10
 
@@ -70,6 +78,8 @@ R_KP_ADF = -0.9285832329
 R_KP_SADF = 0.6113330426
 R_KP_GSADF = 0.8288627249
 
+R_KP0_STATS = [-0.6838533897, 0.2964011301, 1.5554527264]  # adf, sadf, gsadf
+
 
 def check_kernel_spot_vol_matches_r() -> None:
     sigma2, h = kernel_spot_vol(Y_VEC, kernel="gaussian")
@@ -92,8 +102,28 @@ def check_radf_kp_matches_r() -> None:
     print("radf_kp(): matches R's radf_kp() to 1e-6.")
 
 
+def check_radf_kp_no_intercept_matches_r() -> None:
+    res = radf_kp(Y_VEC, minw=MINW, intercept=False)
+    np.testing.assert_allclose([res.adf[0], res.sadf[0], res.gsadf[0]], R_KP0_STATS, atol=1e-8)
+    print("radf_kp(intercept=False): matches R's radf_kp(intercept = FALSE) to 1e-8.")
+
+
+def check_radf_kp_union_table_i() -> None:
+    table_i = {"psy": [1.608, 1.789, 2.140], "psy*": [3.226, 3.595, 4.330],
+               "upsy": [3.468, 3.804, 4.589]}
+    print(f"Table I, T = 200: {table_i}")
+    y = np.cumsum(np.ones(200))  # only the simulated null matters here
+    for seed in range(1, 6):
+        u = radf_kp_union(y, minw=20, nrep=2000, seed=seed)
+        print(f"  seed {seed}: psy {np.round(u.psy_cv, 3)}, psy* {np.round(u.psy_star_cv, 3)}, "
+              f"upsy {np.round(u.upsy_cv, 3)}")
+        np.testing.assert_allclose(u.upsy_cv[1], 3.804, atol=0.15)
+
+
 if __name__ == "__main__":
     check_kernel_spot_vol_matches_r()
     check_kernel_purge_matches_r()
     check_radf_kp_matches_r()
+    check_radf_kp_no_intercept_matches_r()
+    check_radf_kp_union_table_i()
     print("All checks passed.")

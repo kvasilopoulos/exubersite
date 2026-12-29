@@ -1,15 +1,21 @@
 === Empirical size under H0 (pure random walk, no bubble) ===
-Target: ~0.05 nominal for each of supDF/supBZ/U
-After-fix numbers reported in the doc: supDF=0.033, supBZ=0.060, U=0.053
+Target: about the nominal level for each of supDF, supBZ and U
 
-supDF empirical rejection rate: 0.033
-supBZ empirical rejection rate: 0.060
-U     empirical rejection rate: 0.053
+n = 150, 1000 random walks, nboot = 199, minw = 20
+Empirical rejection rate at each level:
+        10%    5%    1%
+supDF 0.085 0.042 0.004
+supBZ 0.098 0.033 0.008
+U     0.081 0.036 0.005
+
+Mean ratio qDF/qBZ at each level (the scaling of supBZ in U):
+  90%   95%   99% 
+0.512 0.575 0.671 
 
 === Full test-sbz.R suite ===
 sbz: 
-radf_sbz: ..........................
+radf_sbz: ..............................
 
 ══ DONE ════════════════════════════════════════════════════════════════════════
 
-[exit status 0, 387 s]
+[exit status 0, 312 s]

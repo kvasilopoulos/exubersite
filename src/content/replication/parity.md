@@ -12,7 +12,7 @@ the reason), and `n/a` means the method is out of scope for that layer by
 design, since exubercore ships the statistic only (see `exubercore/CLAUDE.md`
 § Scope).
 
-Last reconciled: 2026-12-28, for the function names in `exuber/NAMESPACE`
+Last reconciled: 2026-12-29, for the function names in `exuber/NAMESPACE`
 (2.0.0.9000, after the CRAN release of 2.0.0) and
 `pyexuber/src/exuber/__init__.py` (development version after 0.2.0). Both
 packages build against exubercore commit `49a0b07`, seven commits after
@@ -42,6 +42,7 @@ marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 |---|---|---|---|---|---|
 | STADF/GSTADF, time-transformed | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()`, `radf_gls_mc(transform = 0)` (v0.5.0) | `radf_tt()`, `radf_tt_cv()` | `radf_tt()`, `radf_tt_cv()` | |
 | Kernel-purge heteroskedasticity test | [volatility-robustness.md](/replication/volatility-robustness) | n/a | `radf_kp()` | `radf_kp()` | |
+| Kernel-purge test without intercept, union UPSY | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()` (v0.5.0) | `radf_kp(intercept = FALSE)`, `radf_kp_cv()`, `radf_kp_union()` | `radf_kp(intercept=False)`, `radf_kp_cv()`, `radf_kp_union()` | ported 2026-12-29. The statistics agree to 1e-8. The union simulates its random walks with numpy, so its critical values differ from R's by Monte Carlo noise. Both reproduce Table I of the paper at T = 200 |
 | SBZ (WLS + kernel volatility), union | [volatility-robustness.md](/replication/volatility-robustness) | `radf_wls()`, `radf_wb_wls()` (sim.hpp, v0.6.0) | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | `radf_sbz()`, `radf_sbz_cv()`, `radf_sbz_union()` | |
 | Hafner skew-corrected wild bootstrap | [volatility-robustness.md](/replication/volatility-robustness) | `radf_wb(dist = 2)` (sim.hpp, v0.4.0) | `radf_wb_cv(dist_skew = TRUE)` | `radf_wb_cv(dist_skew=True)` | |
 | Sign-based sGSADF, + demeaned/level-shift variant | [volatility-robustness.md](/replication/volatility-robustness) | `radf_gls()`, `radf_gls_mc(transform = 1, 2)` (v0.5.0) | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | `radf_sign()`, `radf_sign_cv()`, `radf_sign_dm()`, `radf_sign_dm_cv()` | |
@@ -66,6 +67,7 @@ marked `deferred` or `-` below. Each gap gives its reason in the Notes column.
 |---|---|---|---|---|---|
 | Training/monitoring split, Family A; PS bootstrap, Kurozumi + FLUC boundaries | [monitoring.md](/replication/monitoring) | n/a | `monitor()` (`boundary = "bootstrap"/"kurozumi"/"fluc"`) | `monitor()` (`boundary="bootstrap"/"kurozumi"/"fluc"`; default `"kurozumi"`, R defaults to `"bootstrap"`) | The FLUC boundary is the same in both since 2026-12-28 and follows the rule of Homm & Breitung (2012). exuber 2.0.0 and pyexuber 0.2.0 have an earlier rule that almost never raises an alarm. |
 | CUSUM / CUSUMV, finite-sample boundary | [monitoring.md](/replication/monitoring) | n/a | `monitor_cusum()` | `monitor_cusum()` | |
+| CUSUM with a drift (recursive residuals, Table 8 part ii) | [monitoring.md](/replication/monitoring#cusum-with-a-drift) | n/a | `monitor_cusum(drift = TRUE)` | `monitor_cusum(drift=True)` | added to exuber and ported on 2026-12-29. The statistics agree to 1e-10 |
 | LBI static test + sequential mCUSUM/wCUSUM | [monitoring.md](/replication/monitoring) | n/a | `lbi_test()`, `monitor_lbi()` | `lbi_test()`, `monitor_lbi()` | since 2026-12-28 the default of `monitor_lbi()` in both is the weighted detector, with `c_bar = 2.1` and `boundary = "weighted"`. Before that it was `c_bar = 0`, the flat weights |
 | Quantile global test + QPWY/QPSY monitoring | [alternative-paradigms.md](/replication/alternative-paradigms) | `quantile_stat_path()` and `quantile_boundary_boot()` (sim.hpp, v0.7.0) for the statistic and the bootstrap boundary, `quantile_boundary_mc()` (v0.6.0) for the asymptotic boundary, `radf_mc()` for the `Q` of `quantile_test()` | `quantile_test()`, `monitor_quantile(type = "qpwy"/"qpsy", boundary = "asymptotic"/"bootstrap")` | `quantile_test()`, `monitor_quantile(type=, boundary=)` | Both have the asymptotic boundary and the bootstrap boundary of the paper's Algorithm 1, and both compute everything in exubercore, so the statistic is the same to rounding. The asymptotic boundary is oversized away from the median (QPSY badly), and the bootstrap boundary removes most of that. |
 

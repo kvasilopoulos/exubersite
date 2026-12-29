@@ -10,7 +10,7 @@ Status labels are the ones used in [volatility-robustness.md](/replication/volat
 | Method | Paper | Notes |
 |---|---|---|
 | [Recursive monitoring, Family A: `monitor()`](#recursive-monitoring-monitor) | Phillips & Shi (2020) | |
-| [CUSUM and CUSUMV: `monitor_cusum()`](#cusum-monitor_cusum) | Homm & Breitung (2012); Astill et al. (2023) | includes the finite-sample boundary of Homm & Breitung |
+| [CUSUM and CUSUMV: `monitor_cusum()`](#cusum-monitor_cusum) | Homm & Breitung (2012); Astill et al. (2023) | includes the finite-sample boundary of Homm & Breitung and their version for a drift |
 | [FLUC statistic: `monitor(boundary = "fluc")`](#fluc-monitorboundary--fluc) | Homm & Breitung (2012) | |
 | [Closed-form SADF and GSADF boundaries](#kurozumi-2020-2021-sadf-and-gsadf-boundaries) | Kurozumi (2020) | `monitor(boundary = "kurozumi", s0 = 0/0.4/0.8)` |
 | [LBI test and sequential monitoring](#breitung--diegel-2025-lbi-test-and-sequential-extension) | Breitung & Diegel (2025) | `lbi_test()`, and `monitor_lbi()` with the `wCUSUM` and `mCUSUM` detectors |
@@ -81,7 +81,7 @@ Not implemented for Family A: a closed-form or simulated false-alarm-versus-hori
 
 ## CUSUM: `monitor_cusum()`
 
-Status: done, as `monitor_cusum(data, r_star, b_alpha, boundary, sig_lvl, type, h, kernel)`.
+Status: done, as `monitor_cusum(data, r_star, b_alpha, boundary, sig_lvl, type, h, kernel, drift)`.
 
 The CUSUM procedure of Homm & Breitung (Section 3, eq. 26–30) is a standardised running sum of first differences compared with a closed-form asymptotic boundary derived from an inequality of Chu, Stinchcombe & White (1996). It needs no bootstrap and no simulation. For a training window ending at $T^*$ and a monitoring point $t > T^*$,
 
@@ -103,11 +103,32 @@ Homm & Breitung propose two statistics. CUSUM is `monitor_cusum()`. FLUC is `mon
 
 `boundary = "finite"` replaces $b_\alpha = 4.6$ with the finite-sample constant of Homm & Breitung's Table 8 ("without drift estimation", which matches the raw-first-difference construction here). It is indexed by training length, significance level and the horizon ratio $k = N/T^*$. The values are transcribed from the table and no simulation is run. The option applies to both `type = "standard"` and `type = "kernel"`, because Corollary 1 of Astill et al. shows that the same boundary function serves both statistics.
 
+### CUSUM with a drift
+
+Status: done, as `monitor_cusum(..., drift = TRUE)` (2026-12-29).
+
+Under a random walk with drift the first differences have a nonzero mean, so $y_t - y_{T^*}$ grows linearly and the standard statistic raises false alarms. Homm & Breitung (p. 212) replace each forecast error $\Delta y_j$ with its recursive residual
+
+$$
+w_j = \sqrt{\frac{j-1}{j}}\,\bigl(\Delta y_j - \hat\mu_{j-1}\bigr), \qquad \hat\mu_{j-1} = \frac{1}{j-1}\sum_{l=1}^{j-1} \Delta y_l ,
+$$
+
+the one-step forecast error of a regression of $\Delta y_t$ on a constant, scaled to unit variance. The statistic is $S_t = \sum_{j=T^*+1}^{t} w_j / \hat\sigma_t$ with $\hat\sigma_t^2 = (t-1)^{-1}\sum_{j=1}^{t} (\Delta y_j - \hat\mu_t)^2$, the variance of Section 4.4. The asymptotic results do not change, so the boundary and the constant $b_\alpha = 4.6$ stay the same. For finite samples the paper simulates separate constants, part ii of Table 8, and `boundary = "finite"` reads them when `drift = TRUE`. Here $j$ counts differences, so the first monitored residual is that of $y_{T^*+1} - y_{T^*}$, and $\hat\sigma_t^2$ is the sample variance of the differences up to $y_t$. Adding a linear trend to the series leaves $S_t$ unchanged (to $6 \times 10^{-15}$).
+
+The option is available for `type = "standard"` only. Astill et al. (Remark 10) apply the same residuals to the numerator of CUSUMV and to its variance and cross-validation. This package does not implement that version.
+
+Validation (`replication/monitoring/radf_cusum_drift_validation.R`):
+
+1. A loop over the residuals reproduces the vectorized statistic to $10^{-10}$ (`test-cusum.R`), and three lookups match Table 8(ii) exactly.
+2. Simulating the 5% constant from the statistic with 5000 random walks gives 1.21, 2.38, 2.30 and 1.47 for $(n, k) = (20, 2), (20, 5), (50, 4), (100, 2)$, against 1.34, 2.47, 2.37 and 1.45 in the table. The gap is largest at $n = 20$. The paper's training sample $\{y_0, \dots, y_n\}$ has one observation more than ours, which matters most there.
+3. False alarms with $T^* = 50$ and $n = 200$ (1000 replications, nominal 5%). With `drift = TRUE` the rate is 5.3% with the finite constant and 1.0% with 4.6, whatever the drift, as Homm & Breitung report ("below 1%"). Without it the rate grows with the drift: 4.8%, 29.0% and 95.7% for drifts of 0, 0.1 and 0.3 with the finite constant.
+4. Power, with a drift of 0.1 and an explosive root of 1.03 from $t = 121$. The alarm rate is 77.0% with `drift = TRUE` and 79.4% without, but without it 10.4% of all series raise the alarm before the bubble starts, against 2.2%. The median delay after the start is 37 periods with `drift = TRUE` and 23 without. Removing the drift costs speed, because the residuals also absorb part of the explosive growth into $\hat\mu$.
+
 ### CUSUMV: the volatility-robust variant
 
 Status: done, as `monitor_cusum(..., type = "kernel")`.
 
-Astill et al. (2023) allow for time-varying volatility, which can "heavily inflate the false positive rate (FPR) of the CUSUM-based procedure". Their eq. 6–7 standardise each first difference individually by a one-sided Nadaraya–Watson estimate of the spot variance before cumulating. One-sided means that it uses only current and past lags, as real-time monitoring requires:
+Astill et al. (2023) allow for time-varying volatility, which can "heavily inflate the false positive rate (FPR) of the CUSUM-based procedure". Their eq. 6–7 standardise each first difference individually by a one-sided Nadaraya–Watson estimate of the spot variance before cumulating. One-sided means that it uses only past differences, as real-time monitoring requires:
 
 $$
 SV_t = \sum_{j=T^*+1}^{t} \frac{\Delta y_j}{\hat\sigma_{j,N}}, \qquad \hat\sigma^2_{j,N} = \sum_{s=0}^{N} w_s\, (\Delta y_{j-s})^2, \qquad w_s = \frac{K(s/N)}{\sum_{s=0}^{N} K(s/N)} .
@@ -115,30 +136,44 @@ $$
 
 Corollary 1 shows that the same boundary $c_t \sqrt t$ still controls the asymptotic false-alarm rate under time-varying volatility.
 
-`one_sided_kernel_spot_vol()` builds a fixed causal kernel weight vector with `stats::filter(..., sides = 1)`, with $\hat\sigma^2_{j,N} := 1$ for $j \le N$ as in the paper, and `cusum_stat_path_kernel()` forms the statistic. The default bandwidth is $N = 20$. AHLTZ do not fix $N$. They choose it at each date by local cross-validation (their eq. 8–9), and the value $H = 20$ that they recommend ("setting H = 20 delivered a procedure with the best trade-off" between FPR robustness and power) is the length of the window over which the cross-validation criterion is computed. This data-driven bandwidth is not implemented. Our weights also start at $s = 0$, so $\hat\sigma^2_{j,N}$ includes the current difference, whereas their conditions impose $K(0) = K(1) = 0$, "which implies that the current observation is left out when estimating the volatility" (Remark 4).
+Assumption 3 requires $K(0) = K(1) = 0$, "which implies that the current observation is left out when estimating the volatility" (Remark 4). The paper reports results for the truncated Gaussian kernel with its boundary values set to 0, so with bandwidth $N$ the weights fall on the lags $s = 1, \dots, N-1$. The bandwidth is chosen at each date $t$ by local cross-validation (eq. 9):
+
+$$
+N^{cv*}_t = rg\min_{N \in [1, H]}
+rac{1}{H} \sum_{j=t-H+1}^{t} \left(\hat\sigma^2_{j,N} - \Delta y_j^2
+ight)^2 .
+$$
+
+Because the kernel leaves $\Delta y_j$ out of $\hat\sigma^2_{j,N}$, this is a leave-one-out prediction error. The authors recommend $H = 20$, which "delivered a procedure with the best trade-off" between robustness of the false-alarm rate and power (Section 3).
+
+`one_sided_kernel_spot_vol()` computes $\hat\sigma^2_{j,N}$ for one bandwidth with `stats::filter(..., sides = 1)`. `cusumv_spot_vol()` computes it for $N = 2, \dots, H$, takes the rolling mean of the squared prediction errors and keeps the estimate with the smallest criterion at each date (the smaller $N$ on a tie). $N = 1$ is left out because the kernel then gives no lag any weight. `cusum_stat_path_kernel()` divides each monitored $\Delta y_j$ by the estimate with the bandwidth chosen at $j$, so the statistic at $t$ uses only data up to $t$. The paper does not say whether the sum at $t$ should instead use $N^{cv*}_t$ for every term. We take the reading that keeps the statistic a running sum. The criterion needs $H$ estimates for every $N \le H$, so it is defined from $j = 2H$, and `monitor_cusum()` stops with an error unless the training window has at least $2H$ observations. The argument `h` is $H$.
+
+Before 2026-12-29 the bandwidth was fixed at $N = 20$ and the weights started at $s = 0$, so the estimate included the current difference. On the design of the paper this version raised too few false alarms: 6.4% by the 22nd monitoring period without heteroskedasticity, where the paper reports 10%, and 2.1% after a fall in volatility. The cross-validated estimator gives 9.2% and 9.2% (see Validation below). Before the same date the variance was also set to 1 for the first $N$ differences, as in the paper, and these values entered the statistic when $T^* \le N$. The statistic then depended on the units of the data: of 300 random walks with $n = 40$ and standard deviation 50, 42% raised a false alarm, against 0% for the same series divided by 50.
 
 ### Settings: paper and exuber
 
 | Setting | Authors | exuber default | To get the authors' version |
 |---|---|---|---|
 | Boundary constant at 5% | asymptotic $b_\alpha = 4.6$ (Homm & Breitung, Section 3). Their simulations use the finite-sample constants of Table 8 | `b_alpha = 4.6` | `boundary = "finite"` for the simulations |
-| Drift under the null | none, or removed with recursive residuals, with the constants of Table 8, part ii | none | not available for the version with a drift |
+| Drift under the null | none, or removed with recursive residuals, with the constants of Table 8, part ii | none | `drift = TRUE` |
 | Variance | all first differences up to $t$ (eq. 26) | the same | default |
 | Training length | 40 and 80 of 200 and 400 observations (Table 9) | half of the sample | `r_star = 0.2` |
 | Level | 5% | 5% | default |
-| CUSUMV: kernel | truncated Gaussian with $K(0) = K(1) = 0$ (AHLTZ, Remark 4) | Gaussian, with a positive weight on the current observation | not available |
-| CUSUMV: bandwidth $N$ | local cross-validation at each date, with $H = 20$ (eq. 9) | `h = 20`, fixed | not available |
-| CUSUMV: boundary | $b_\alpha = 4.6$ in theory, and $0.177$ (CUSUMV) or $0.147$ (CUSUM) in their simulations, calibrated to a false-alarm rate of 10% with 219 training and 36 monitoring periods | `b_alpha = 4.6` | `type = "kernel", b_alpha = 0.177`, for that design only |
+| CUSUMV: kernel | truncated Gaussian with $K(0) = K(1) = 0$ (AHLTZ, Remark 4) | the same | default |
+| CUSUMV: bandwidth $N$ | local cross-validation at each date, with $H = 20$ (eq. 9) | the same, `h = 20` | default |
+| CUSUMV: boundary | $b_\alpha = 4.6$ in theory, and $0.177$ (CUSUMV) or $0.147$ (CUSUM) in their simulations, calibrated to a false-alarm rate of 10% by the 22nd of 36 monitoring periods ($e = 241$) after 219 training periods | `b_alpha = 4.6` | `type = "kernel", b_alpha = 0.177`, for that design only |
 
-We keep the asymptotic constant as the default because it holds for any training length and horizon, but it is a conservative bound. In the simulation below its false-alarm rate is 0%, against 9.0% for the finite-sample constant at a nominal 5%, and it detects 30.0% of the bubbles against 36.7%. Homm & Breitung warn that with an estimated drift the constant $4.6$ "can lead to an empirical size below 1%" (Section 4.4). A series with a drift needs their recursive residuals, which `monitor_cusum()` does not compute, so an upward trend in the data can raise a false alarm. We fix the bandwidth of the kernel at 20 because one number is easier to report and to repeat than a value that changes at every date. We have not measured what this costs.
+We keep the asymptotic constant as the default because it holds for any training length and horizon, but it is a conservative bound. In the simulation below its false-alarm rate is 0%, against 9.0% for the finite-sample constant at a nominal 5%, and it detects 30.0% of the bubbles against 36.7%. Homm & Breitung warn that with an estimated drift the constant $4.6$ "can lead to an empirical size below 1%" (Section 4.4). A series with a drift needs their recursive residuals, `drift = TRUE`. Without them an upward trend in the data raises false alarms.
 
 ### Validation
 
-1. **Formulas.** `cusum_stat_path()`, `one_sided_kernel_spot_vol()` and `cusum_stat_path_kernel()` match brute-force loop recomputations to floating-point precision.
+1. **Formulas.** `cusum_stat_path()`, `one_sided_kernel_spot_vol()`, `cusumv_spot_vol()` and `cusum_stat_path_kernel()` match brute-force loop recomputations to floating-point precision, and the cross-validation picks the same bandwidth as the loop at every date.
 2. **False alarms under a homoskedastic $H_0$** (pure random walk, 100 replications, 75-observation horizon). The asymptotic CUSUM rate is 0%, as expected of a conservative bound (eq. 28, via Chu et al.). `standard` and `kernel` agree, as in Remark 8 of AHLTZ.
-3. **False alarms under a heteroskedastic $H_0$** (volatility jumping from 1 to 8 during the monitoring region, 60 replications). `standard` CUSUM rises to 8.3%, and `kernel` CUSUMV stays at 0%, which is the failure mode that AHLTZ describe.
-4. **Power** under the post-training bubble DGP used for `monitor()` (30 replications): 30.0% for `standard` and 36.7% for `kernel`, with a median alarm delay of 27 observations for `standard`. This is well below the 86.7% detection rate and 19-observation median delay of `monitor()` on the same DGP. The DGP starts the bubble about 65% of the way into the sample, the middle-to-late regime in which Kurozumi (2020, 2021) finds CUSUM-type detectors lag ADF-type ones. It illustrates why a union of both families is recommended.
+3. **False alarms under a heteroskedastic $H_0$** (volatility jumping from 1 to 8 during the monitoring region, 60 replications). `standard` CUSUM rises to 8.3%, and `kernel` CUSUMV stays at 5.0%, which is the failure mode that AHLTZ describe.
+4. **Power** under the post-training bubble DGP used for `monitor()` (30 replications): 30.0% for `standard` and 40.0% for `kernel`, with a median alarm delay of 27 observations for `standard`. This is well below the 86.7% detection rate and 19-observation median delay of `monitor()` on the same DGP. The DGP starts the bubble about 65% of the way into the sample, the middle-to-late regime in which Kurozumi (2020, 2021) finds CUSUM-type detectors lag ADF-type ones. It illustrates why a union of both families is recommended.
 5. **Finite-sample boundary** at $T^* = 75$, $n = 150$ ($k = 2$, with $T^*$ snapped to the tabulated $n = 50$): the false-alarm rate is 9.0% under $H_0$, closer to the nominal 5% than the 0% of the asymptotic bound, and detection is 36.7% against 30.0%.
+6. **The design of AHLTZ** (Section 3): $y_0 = 100$, 219 training and 36 monitoring periods, $b_lpha = 0.147$ for CUSUM and $0.177$ for CUSUMV, 2000 replications. The authors calibrated these constants to a 10% false-alarm rate by $e = 241$ without heteroskedasticity. Here the rates by $e = 241$ are 8.6% for CUSUM and 9.2% for CUSUMV. When the volatility rises smoothly from 1 to 2 around the start of monitoring (eq. 11, $a = 1$, $	heta = 0.25$), CUSUM rises to 32.2% and CUSUMV to 13.2%. The paper reports more than 33% and about 13%. When the volatility falls from 2 to 1 ($	heta = -0.25$), CUSUM drops to 0.4% and CUSUMV stays at 9.2%. The estimator used before 2026-12-29 (fixed $N = 20$, current difference included) gives 6.4%, 12.6% and 2.1% in the same three cases.
+7. **Power on that design**, with $u_t = (1+\delta)u_{t-1} + e_t$ from $t = 220$ (1000 replications, alarm by $e = 255$): for $\delta = 0.002$ CUSUM detects 53.8%, CUSUMV 53.0% and the old estimator 49.0%. For $\delta = 0.004$ the rates are 87.0%, 85.7% and 84.3%. The cross-validated estimator detects bubbles about as often as the standard statistic and slightly more often than the old one.
 
 Tests are in `test-cusum.R`. Replication scripts: [replication/monitoring/radf_cusum_validation.R](#script-radf_cusum_validation), [radf_cusum_finite_boundary_validation.R](#script-radf_cusum_finite_boundary_validation), [radf_cusumv_kernel_validation.R](#script-radf_cusumv_kernel_validation).
 

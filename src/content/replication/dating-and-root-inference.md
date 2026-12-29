@@ -276,16 +276,17 @@ Status: done. `rootstamp()` in `exuber/R/rootstamp.R` is one S3 generic. The `de
    $$
 
    where $q_{\alpha/2}$ is a standard Cauchy quantile (`qcauchy()`, or equivalently `qt(., df = 1)`). The interval of eq. 26 needs an estimate of $\alpha$, and is not implemented.
-2. **Guo, Sun & Wang (2019), normal limit.** In a regression with an intercept, the $t$-statistic for $\rho_T$ is asymptotically standard normal under i.i.d. errors, with or without a drift in the data. Under weak dependence they use an orthonormal-series long-run variance and Student's $t$ critical values. The $t$-statistic from a regression without an intercept is also asymptotically normal, but "only in the absence of a drift term" (Section 2). This second statistic is the one that `rootstamp()` computes. It does not require $c$, $k_T$ or the rate, so it is the simpler interval and the default.
+2. **Guo, Sun & Wang (2019), normal limit.** In a regression with an intercept, the $t$-statistic for $\rho_T$ is asymptotically standard normal under i.i.d. errors, with or without a drift in the data. Under weak dependence they use an orthonormal-series long-run variance and Student's $t$ critical values. The $t$-statistic from a regression without an intercept is also asymptotically normal, but "only in the absence of a drift term" (Section 2). `rootstamp()` computes this second statistic by default and the first, their $t_{MED}$, with `intercept = TRUE`. Neither requires $c$, $k_T$ or the rate.
 
 ### Interface
 
-`rootstamp()` fits the no-intercept AR(1) regression of the Phillips–Magdalinos model on a sub-sample, for example an episode already identified by `datestamp()`. It reports
+`rootstamp()` fits an AR(1) regression on a sub-sample, for example an episode already identified by `datestamp()`. By default the regression has no intercept, as in the Phillips–Magdalinos model. With `intercept = TRUE` it is $y_t = \mu + \rho y_{t-1} + u_t$ with $s^2$ over $T - 2$, the regression of the $t_{MED}$ test of Guo, Sun & Wang. It reports
 
-- `rho` and `rho_ci`, the point estimate and the Wald interval ($\hat\rho \pm z\,\mathrm{se}$, with the standard error from the no-intercept OLS fit), or the Cauchy interval with `type = "cauchy"`;
-- `doubling_time` and `doubling_time_ci`, $\log 2 / \log\hat\rho$, the number of periods for the series to double at the estimated rate. The interval comes from transforming the endpoints of the $\rho$ interval, and the bounds flip because the doubling time decreases in $\rho$.
+- `rho` and `rho_ci`, the point estimate and the Wald interval ($\hat\rho \pm z\,\mathrm{se}$, with the standard error from the OLS fit), or the Cauchy interval with `type = "cauchy"`;
+- `mu`, the fitted intercept, which is 0 without one;
+- `doubling_time` and `doubling_time_ci`, $\log 2 / \log\hat\rho$, the number of periods for the series to double at the estimated rate. With an intercept it is the doubling time of the distance from the fixed point $\mu/(1-\rho)$. The interval comes from transforming the endpoints of the $\rho$ interval, and the bounds flip because the doubling time decreases in $\rho$.
 
-The Cauchy interval assumes a fixed explosive root, while the normal-$t$ interval allows a root that approaches one. Both assume that the episode has no drift, because the regression has no intercept. The normal-$t$ interval also assumes that the errors are not serially correlated. Root inference on very short episodes (duration 1 or 2) is as unreliable as fitting a regression to two or three points. Use the `min_duration` argument of `datestamp()` to filter them.
+The Cauchy interval assumes a fixed explosive root, while the normal-$t$ interval allows a root that approaches one. Without an intercept both assume that the episode has no drift. The Cauchy interval has no version with an intercept, because the limit of Wang & Yu (2015) for that case is not pivotal, and `type = "cauchy"` with `intercept = TRUE` is an error. The normal-$t$ interval also assumes that the errors are not serially correlated. Root inference on very short episodes (duration 1 or 2) is as unreliable as fitting a regression to two or three points. Use the `min_duration` argument of `datestamp()` to filter them.
 
 Also relevant background: Phillips, Magdalinos & Giraitis (2010), *J. Econometrics* 158(2), 274–279, show that moderate-deviation theory joins the local-to-unity case smoothly as $\alpha \to 0$. It would be the reference for roots close to the local-to-unity boundary.
 
@@ -293,13 +294,13 @@ Also relevant background: Phillips, Magdalinos & Giraitis (2010), *J. Econometri
 
 | Setting | Authors | exuber default | To get the authors' version |
 |---|---|---|---|
-| Regression | with an intercept (Guo, Sun & Wang, their $t_{MED}$), without one (Phillips & Magdalinos) | without an intercept | not available for $t_{MED}$ |
+| Regression | with an intercept (Guo, Sun & Wang, their $t_{MED}$), without one (Phillips & Magdalinos) | without an intercept | `intercept = TRUE` for $t_{MED}$ |
 | Interval | normal, 95% (Guo, Sun & Wang), or Cauchy (Phillips & Magdalinos, eq. 27) | `type = "normal"`, 95% | `type = "cauchy"` for eq. 27 |
 | Standard error under serial correlation | orthonormal-series long-run variance, with Student's $t$ quantiles | OLS, for i.i.d. errors | not available |
 | Sample | from the start of the episode to its highest point (Guo, Sun & Wang, Section 5) | `Start` to `End` of the episode in exuber, `Start` to the date before `End` in pyexuber | `rootstamp(y[start:peak])` |
 | Lower limit | cut at 1.001 (Guo, Sun & Wang, Section 5) | no cut | not available |
 
-We omit the intercept because the model then says that the series grows by a constant factor, which is what the doubling time measures. The cost is a wrong size when the episode has a drift. In Table 1 of Guo, Sun & Wang ($T = 100$, nominal 5%) the test without an intercept rejects a true root in 5.0% of samples with no drift, and in 27.7%, 64.1% and 96.9% as the drift rises to one. Their test with an intercept stays between 4.8% and 5.6%. Remove a drift before you use the interval, or read it as a description of the growth rate.
+We omit the intercept because the model then says that the series grows by a constant factor, which is what the doubling time measures. The cost is a wrong size when the episode has a drift. In Table 1 of Guo, Sun & Wang ($T = 100$, nominal 5%) the test without an intercept rejects a true root in 5.0% of samples with no drift, and in 27.7%, 64.1% and 96.9% as the drift rises to one. Their test with an intercept stays between 4.8% and 5.6%. Use `intercept = TRUE` when the episode may have a drift.
 
 The `End` date of `datestamp()` is the first date at which the statistic is back below its critical value. After an abrupt crash this is the crash itself, and including it lowers $\hat\rho$. For such an episode pass the observations up to `Peak` to `rootstamp()`.
 
@@ -309,6 +310,8 @@ The `End` date of `datestamp()` is the first date at which the statistic is back
 - **Cauchy interval.** It brackets the point estimate and matches the closed-form eq. 27 formula exactly.
 - **Point estimate.** On an explosive AR(1) with $\rho = 1.05$ and $n = 200$, `rootstamp()` recovers $\hat\rho = 1.0500$. The confidence interval is indistinguishable from the point estimate at that precision. This is the super-consistency of explosive-root estimation: the regressor $y_{t-1}$ grows geometrically, so $\sum y_{t-1}^2$ grows at rate $\rho^{2n}$ and the standard error collapses much faster than in the unit-root or stationary case.
 - **Coverage.** For $\rho = 1.03$ and an episode of 149 observations, 500 replications give about 90% coverage for a nominal 95% interval. For $\rho = 1.05$ and $n = 200$, 800 replications give 94.6%. Undercoverage is a finite-sample effect of a $T \to \infty$ result for an estimator that converges slowly, and it shrinks as $n$ or $\rho - 1$ grows. The package test asserts a loose bound (above 80%) and not the nominal rate.
+- **Regression with an intercept.** `rootstamp(y, intercept = TRUE)` returns the slope, intercept and standard error of `lm(y[-1] ~ y[-n])` to within 5e-15. pyexuber returns the same numbers as exuber on a fixed series, to about 2e-16 (checked in both test suites).
+- **Size under a drift (2026-12-29).** We reran Table 1(a) of Guo, Sun & Wang: their DGP (4.1) with $\rho = 1 + 1/\sqrt{T}$, $T = 100$, $y_0 = \mu_T$, Gaussian errors, a two-sided 5% test of the true root and 5,000 replications. For $\mu_T = 0$, $T^{-1/4}$, $T^{-1/8}$ and 1, the test without an intercept rejects in 5.5%, 27.3%, 65.2% and 97.1% of samples (paper: 5.0%, 27.7%, 64.1%, 96.9%), and the test with `intercept = TRUE` in 5.7%, 5.4%, 5.3% and 5.6% (paper: 5.6%, 5.5%, 5.5%, 5.5%).
 
 Replication script: [replication/dating-and-root-inference/rootstamp_validation.R](#script-rootstamp_validation).
 

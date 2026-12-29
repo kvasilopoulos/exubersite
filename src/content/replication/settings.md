@@ -21,7 +21,7 @@ The first five recommendations are the defaults, so you get them without setting
 | `require_rejection` in `datestamp()` | `FALSE` with a minimum duration of $\log n$, Phillips, Shi & Yu (2015) | `TRUE` with no minimum duration (default) | 89.8% of bubbles are dated, against 86.5%, because short episodes are kept. Random walks are dated equally often, 5.0% against 4.8% ([script](/replication/dating-and-root-inference#script-datestamp_gate_validation)) |
 | Rejection of the reverse test in `radf_recovery()` | not required, Phillips & Shi (2014) | required (always) | 4.5% of random walks are dated, against 26.5% ([script](/replication/dating-and-root-inference#script-radf_recovery_validation)) |
 | `min_duration` in `radf_recovery()` | $\delta \log n$, and not needed for abrupt crises, Phillips & Shi (2014) | `psy_ds(n)` when the collapse lasts several periods. The default is 0, which suits a sudden crash | For a collapse over 20 of 200 periods the start of the crisis is off by 7.4 periods on average, against 13.8. After a sudden crash `psy_ds(n)` dates only 5% of the series, against 88% ([script](/replication/dating-and-root-inference#script-radf_recovery_min_duration)) |
-| Critical values of `radf_kp()` | simulated for the purged statistic, Harvey, Leybourne, Taylor & Zu (2024) | those of the paper. The default uses the ordinary ones | At $n = 300$ the 5% critical value is 1.90, against 2.13 by default, so the default rejects too rarely. Compare `gsadf` with Table I of the paper and use `minw = floor(0.1 * n)` ([script](/replication/volatility-robustness#script-radf_kp_validation)) |
+| Critical values of `radf_kp()` | simulated for the purged statistic, Harvey, Leybourne, Taylor & Zu (2024) | those of the paper. The default uses the ordinary ones | At $n = 300$ the 5% critical value is 1.90, against 2.13 by default, so the default rejects too rarely. Use `radf_kp_union()`, which simulates the purged statistics, or compare `gsadf` with Table I of the paper and use `minw = floor(0.1 * n)` ([script](/replication/volatility-robustness#script-radf_kp_validation)) |
 
 The three rows on the sieve bootstrap change one setting and keep the others at our default. The version of each paper as a whole is in the next table.
 
@@ -57,9 +57,9 @@ The table of each method does not repeat these three:
 | `radf_wb_ps_cv()` | Phillips & Shi (2020) | the lag order is fixed at `adflag = 0`, and the bootstrap series has the length of the sample | `tb = minw + 24 - 1` for 24 months. BIC in each subsample is not available |
 | `radf_sb_cv()` | Pavlidis et al. (2016); Pedersen & Montes Schütte (2020) | one more lag in the sieve, and each resample is centred | `extra_lag = 0, center = FALSE` for Pavlidis et al. For the second paper add `drift = FALSE, type = "bic", max_lag = floor(8 * (n / 100)^0.25)` |
 | `radf_tt()` | Kurozumi, Skrobotov & Tsarev (2024) | critical values at the sample size, and the residual variance of each window | compare with the asymptotic values. The full-sample variance is not available |
-| `radf_kp()` | Harvey, Leybourne, Taylor & Zu (2024/2025) | critical values of the ordinary test, where the paper simulates them for the purged statistic. Only the version with an intercept | compare `gsadf` with Table I of the paper, using `minw = floor(0.1 * n)`. The union is not available |
+| `radf_kp()` | Harvey, Leybourne, Taylor & Zu (2024/2025) | critical values of the ordinary test, where the paper simulates them for the purged statistic. The union scales at the 5% level only | `radf_kp_union(y, minw = floor(0.1 * n))` for the union and its critical values; `radf_kp(intercept = FALSE)` for the version without an intercept |
 | `radf_wb_cv(dist_skew = TRUE)` | Hafner (2020) | the bootstrap series come from first differences, where the paper fits an autoregression chosen by BIC | not available |
-| `radf_sbz()` | Harvey, Leybourne & Zu (2019) | nothing in the test. The union scales at the 5% level only | default at 5% |
+| `radf_sbz()` | Harvey, Leybourne & Zu (2019) | nothing | default |
 | `radf_sign()` | Harvey, Leybourne & Zu (2020) | no union with the ordinary test, and the sign of a zero change is 0 | not available |
 | `ssu_test()` | Kurozumi & Nishi (2025) | no union with the DF test, which the authors recommend | `union = TRUE` |
 | `quantile_test()` | Wu, Shi & Wu (2025) | Gaussian kernel for Epanechnikov, 1,000 replications for 2,000 | `nrep = 2000`. The kernel is not available |
@@ -75,7 +75,7 @@ The table of each method does not repeat these three:
 | `datestamp()` | Phillips, Shi & Yu (2015) | dates a series only if the overall test rejects, and has no minimum duration | `require_rejection = FALSE, min_duration = psy_ds(n)` |
 | `datestamp(option = "svadf")` | Sarkar & Wells (2026) | a minimum duration of `log(n)` periods, where the paper has two months for the start and one for the end | not available. `min_duration` is one length for both |
 | `radf_recovery()` | Phillips & Shi (2014/2019) | dates a series only if the reverse test rejects | not available |
-| `rootstamp()` | Guo, Sun & Wang (2019) | no intercept, i.i.d. errors, and the whole episode for the part up to the peak | `rootstamp(y[start:peak])`. The rest is not available |
+| `rootstamp()` | Guo, Sun & Wang (2019) | no intercept, i.i.d. errors, and the whole episode for the part up to the peak | `rootstamp(y[start:peak], intercept = TRUE)`. The long-run variance is not available |
 | `dating_hls()` | Harvey, Leybourne & Sollis (2017) | dates every series, where the authors first ask that the GSADF test rejects | run `radf(y, lag = 1)` with `radf_mc_cv(n, nrep = 10000, lag = 1)` first |
 | `dating_hlw()` | Harvey, Leybourne & Whitehouse (2020) | no lag in the first step where the authors use one, wild bootstrap critical values, and the same minimum length for every regime | `cv` for other critical values. The rest is not available |
 | `dating_knp()` | Kejriwal, Nguyen & Perron (2025) | trimming of 0.05, where the paper reports 0.10 and calls 0.05 very similar | `trim = 0.1` |
@@ -88,8 +88,7 @@ The table of each method does not repeat these three:
 | `monitor()` | Phillips & Shi (2020) | the training window is half of the sample, and the null model comes from it | `radf_wb_ps_cv()` on the full series, with `datestamp()` |
 | `monitor(boundary = "kurozumi")` | Kurozumi (2020) | training length | `r_star = 50`, 100 or 200 |
 | `monitor(boundary = "fluc")` | Homm & Breitung (2012) | training length | `r_star = 0.2` |
-| `monitor_cusum()` | Homm & Breitung (2012) | asymptotic constant 4.6, where their simulations use finite-sample ones | `boundary = "finite"` |
-| `monitor_cusum(type = "kernel")` | Astill, Harvey, Leybourne, Taylor & Zu (2023) | fixed bandwidth, and a kernel that is positive at zero | not available |
+| `monitor_cusum()` | Homm & Breitung (2012) | asymptotic constant 4.6, where their simulations use finite-sample ones, and no drift | `boundary = "finite"`, and `drift = TRUE` for a series with a drift |
 | `monitor_lbi()` | Breitung & Diegel (2025) | training length | `r_star = 50` |
 | `monitor_quantile()` | Wu, Shi & Wu (2025) | the median, and one asymptotic boundary for all dates | closest: `tau = quantile_test(y)$tau, boundary = "bootstrap", nrep = 199` |
 

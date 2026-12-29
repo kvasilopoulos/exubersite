@@ -155,12 +155,14 @@ Scripts: [hafner_dist_skew_moments_and_regression.R](#script-hafner_dist_skew_mo
 
 | Innovations | Mean BIC lag | Size at 5% | Paper |
 |---|---|---|---|
-| White noise | 1.92 | 0.050 | 0.05 |
-| MA(1), 0.5 | 3.36 | 0.063 | 0.04 |
-| MA(1), 0.8 | 5.48 | 0.047 | 0.05 |
-| MA(3), 0.8, 0.5, 0.3 | 3.84 | 0.057 | 0.03 |
-| AR(1), 0.5 | 2.82 | 0.020 | 0.05 |
-| AR(1), 0.8 | 2.96 | 0.050 | 0.06 |
+| White noise | 0.08 | 0.060 | 0.05 |
+| MA(1), 0.5 | 1.45 | 0.047 | 0.04 |
+| MA(1), 0.8 | 2.96 | 0.063 | 0.05 |
+| MA(3), 0.8, 0.5, 0.3 | 1.40 | 0.053 | 0.03 |
+| AR(1), 0.5 | 1.04 | 0.030 | 0.05 |
+| AR(1), 0.8 | 1.10 | 0.043 | 0.06 |
+
+Every candidate lag is fitted on the same observations, so the choice does not depend on the units of the series. Until 2026-12-29 each lag was fitted on its own, shorter sample. BIC then chose 1.92 lags on average for white noise, and the size at 5% ranged from 0.020 to 0.063.
 
 **Panel size and power.** With five series, $T = 100$ and 199 draws, the size at 5% is 0.060 for independent random walks, 0.037 with a cross-correlation of 0.8, 0.073 with a drift of 0.2 and 0.040 for AR(1) differences with one lag. When two of the five series contain a bubble, the test rejects 92.7% of the time.
 

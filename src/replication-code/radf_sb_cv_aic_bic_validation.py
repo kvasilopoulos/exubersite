@@ -7,23 +7,23 @@ exuber._lagselect (the same subsystem radf_wb_ps_validation.py checks).
 Run standalone: uv run --project pyexuber python
 docs/replication/volatility-robustness/radf_sb_cv_aic_bic_validation.py
 
-lag_select() is deterministic and checked bit-for-bit against R (two
-independent series below, reusing radf_wb_ps_validation.R's own
-seed-11 series for the nonzero-lag case so the reference numbers aren't
-duplicated). The bootstrap-DGP part of radf_sb_cv() itself uses numpy's
-Generator, not R's RNG, so it's checked structurally, as in
+lag_select() is deterministic and checked bit-for-bit against R on two
+independent series below. The first is radf_wb_ps_validation.R's seed-11
+series, whose AIC and BIC tables that script prints. The bootstrap-DGP
+part of radf_sb_cv() itself uses numpy's Generator, not R's RNG, so it's
+checked structurally, as in
 radf_wb_ps_validation.py.
 """
 
 import numpy as np
 
-from exuber._lagselect import lag_select
+from exuber._lagselect import lag_select, lag_select_table
 from exuber.cv import radf_sb_cv
 from exuber.radf import psy_minw
 
 # y <- cumsum(rnorm(40)) after set.seed(11) -- same series as
-# radf_wb_ps_validation.R/.py; lag_select(y, 'bic', max_lag=5) == 4 there.
-Y_NONZERO_LAG = np.array(
+# radf_wb_ps_validation.R/.py; lag_select(y, 'bic', max_lag=5) == 0 there.
+Y_SEED11 = np.array(
     [
         -0.5910311026, -0.5644367336, -2.0809898307, -3.4436431799, -2.2651540239,
         -3.1993053436, -1.8756996974, -1.2507819074, -1.2965048631, -2.3006254388,
@@ -71,18 +71,27 @@ Y_ZERO_LAG = np.array(
 
 
 def check_lag_select_bit_for_bit() -> None:
-    assert lag_select(Y_NONZERO_LAG, "bic", max_lag=5) == 4
-    assert lag_select(Y_NONZERO_LAG, "aic", max_lag=5) == 5
+    aic, bic = lag_select_table(Y_SEED11, max_lag=5)
+    np.testing.assert_allclose(
+        aic,
+        [80.7074371675, 82.7073748110, 83.1977400525, 84.4525178662, 84.0081563782, 84.7563116553],
+        atol=1e-8,
+    )
+    np.testing.assert_allclose(
+        bic,
+        [85.2865187413, 88.8128169095, 90.8295426756, 93.6106810139, 94.6926800505, 96.9671958522],
+        atol=1e-8,
+    )
     assert lag_select(Y_ZERO_LAG, "bic", max_lag=6) == 0
-    print("lag_select(): matches R bit-for-bit (nonzero-lag bic=4/aic=5; zero-lag bic=0).")
+    print("lag_select(): matches R bit-for-bit (seed-11 AIC and BIC tables; zero-lag bic=0).")
 
 
 def check_radf_sb_cv_fixed_vs_default() -> None:
     """type='fixed' (the default) is unaffected by the new type/max_lag
     arguments -- mirrors the R script's check 1."""
-    minw = psy_minw(len(Y_NONZERO_LAG))
-    a = radf_sb_cv(Y_NONZERO_LAG, minw=minw, lag=2, nboot=40, seed=22)
-    b = radf_sb_cv(Y_NONZERO_LAG, minw=minw, lag=2, type="fixed", nboot=40, seed=22)
+    minw = psy_minw(len(Y_SEED11))
+    a = radf_sb_cv(Y_SEED11, minw=minw, lag=2, nboot=40, seed=22)
+    b = radf_sb_cv(Y_SEED11, minw=minw, lag=2, type="fixed", nboot=40, seed=22)
     np.testing.assert_array_equal(a.gsadf_panel_cv, b.gsadf_panel_cv)
     np.testing.assert_array_equal(a.bsadf_panel_cv, b.bsadf_panel_cv)
     print("radf_sb_cv(): default type='fixed' identical to explicit type='fixed'.")
@@ -90,10 +99,10 @@ def check_radf_sb_cv_fixed_vs_default() -> None:
 
 def check_radf_sb_cv_shapes_lag_gt_0() -> None:
     """For lag > 0, bsadf_panel_cv has `nr - minw - lag` rows."""
-    minw = psy_minw(len(Y_NONZERO_LAG))
+    minw = psy_minw(len(Y_SEED11))
     lag = 2
-    sb = radf_sb_cv(Y_NONZERO_LAG, minw=minw, lag=lag, nboot=30, seed=1)
-    expected_pointer = len(Y_NONZERO_LAG) - minw - lag
+    sb = radf_sb_cv(Y_SEED11, minw=minw, lag=lag, nboot=30, seed=1)
+    expected_pointer = len(Y_SEED11) - minw - lag
     assert sb.bsadf_panel_cv.shape == (expected_pointer, 3), (
         f"got {sb.bsadf_panel_cv.shape}, expected ({expected_pointer}, 3)"
     )

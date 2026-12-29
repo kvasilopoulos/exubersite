@@ -71,6 +71,13 @@
   },
   {
     "family": "multivariate",
+    "name": "radf_common_bsadf_cv",
+    "file": "radf_common_bsadf_cv.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "multivariate",
     "name": "radf_common_validation",
     "file": "radf_common_validation.R",
     "lang": "r",
@@ -96,6 +103,13 @@
     "file": "radf_contagion_validation.py",
     "lang": "python",
     "output": false
+  },
+  {
+    "family": "monitoring",
+    "name": "radf_cusum_drift_validation",
+    "file": "radf_cusum_drift_validation.R",
+    "lang": "r",
+    "output": true
   },
   {
     "family": "monitoring",

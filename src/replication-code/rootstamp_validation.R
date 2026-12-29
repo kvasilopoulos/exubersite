@@ -1,7 +1,9 @@
 # Replication script for rootstamp() (root inference: the Guo, Sun & Wang (2019)
 # normal-t interval and the Phillips-Magdalinos (2007) Cauchy interval).
 # See docs/dating-and-root-inference.md, "Root inference". The script checks
-# the Cauchy percentiles, the point estimate and the empirical coverage.
+# the Cauchy percentiles, the point estimate, the empirical coverage, the
+# regression with an intercept against lm(), and the size under a drift
+# (Table 1(a) of Guo, Sun & Wang).
 Sys.setenv(NOT_CRAN = "true")
 options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
 devtools::load_all("exuber", quiet = TRUE)
@@ -58,6 +60,82 @@ ds <- datestamp(r, cv = cv)
 rc <- rootstamp(r, ds)
 cat("rootstamp(r, ds) episodes found:", nrow(rc[[1]]), "\n")
 print(rc)
+
+cat("\n=== 6. intercept = TRUE against lm() ===\n")
+set.seed(7)
+y6 <- numeric(120)
+for (t in 2:120) {
+  y6[t] <- 0.5 + 1.03 * y6[t - 1] + rnorm(1)
+}
+fit6 <- rootstamp(y6, intercept = TRUE)
+ols6 <- summary(lm(y6[-1] ~ y6[-120]))$coefficients
+cat(
+  "rho: rootstamp",
+  format(fit6$rho, digits = 15),
+  " lm",
+  format(ols6[2, 1], digits = 15),
+  "\n"
+)
+cat(
+  "mu:  rootstamp",
+  format(fit6$mu, digits = 15),
+  " lm",
+  format(ols6[1, 1], digits = 15),
+  "\n"
+)
+cat(
+  "se:  rootstamp",
+  format(fit6$se, digits = 15),
+  " lm",
+  format(ols6[2, 2], digits = 15),
+  "\n"
+)
+cat(
+  "max abs difference:",
+  max(abs(
+    c(fit6$rho, fit6$mu, fit6$se) - c(ols6[2, 1], ols6[1, 1], ols6[2, 2])
+  )),
+  "\n\n"
+)
+
+cat("=== 7. Size under a drift (Guo, Sun & Wang 2019, Table 1(a)) ===\n")
+cat(
+  "DGP (4.1): y_t = mu + rho y_{t-1} + u_t, rho = 1 + 1/sqrt(T), T = 100, y_0 = mu,\n"
+)
+cat(
+  "u_t ~ N(0, 1), two-sided 5% test of the true rho, 5000 replications, seed = 2019\n"
+)
+cat("mu:                              0     T^-1/4 T^-1/8 1\n")
+cat("Published, no intercept (t_PM):  0.050 0.277 0.641 0.969\n")
+cat("Published, intercept (t_MED):    0.056 0.055 0.055 0.055\n")
+size_n <- 100
+rho0 <- 1 + 1 / sqrt(size_n)
+drifts <- c(0, size_n^-0.25, size_n^-0.125, 1)
+set.seed(2019)
+size <- sapply(drifts, function(mu) {
+  rej <- replicate(5000, {
+    y <- numeric(size_n + 1)
+    y[1] <- mu
+    u <- rnorm(size_n)
+    for (t in 2:(size_n + 1)) {
+      y[t] <- mu + rho0 * y[t - 1] + u[t - 1]
+    }
+    pm <- rootstamp(y)
+    med <- rootstamp(y, intercept = TRUE)
+    abs(c(pm$rho - rho0, med$rho - rho0) / c(pm$se, med$se)) > qnorm(0.975)
+  })
+  rowMeans(rej)
+})
+cat(
+  "Own, intercept = FALSE:          ",
+  formatC(size[1, ], format = "f", digits = 3),
+  "\n"
+)
+cat(
+  "Own, intercept = TRUE:           ",
+  formatC(size[2, ], format = "f", digits = 3),
+  "\n"
+)
 
 cat("\n=== Full test-rootstamp.R suite ===\n")
 testthat::test_file(

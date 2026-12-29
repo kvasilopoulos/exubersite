@@ -18,7 +18,7 @@ tests.
 
 import numpy as np
 
-from exuber._lagselect import adf_res, lag_select
+from exuber._lagselect import adf_res, lag_select, lag_select_table
 from exuber.cv import radf_wb_ps_cv
 from exuber.radf import psy_minw
 
@@ -38,8 +38,19 @@ Y = np.array(
 
 
 def check_lag_select_and_adf_res() -> None:
-    assert lag_select(Y, "aic", max_lag=5) == 5
-    assert lag_select(Y, "bic", max_lag=5) == 4
+    aic, bic = lag_select_table(Y, max_lag=5)
+    np.testing.assert_allclose(
+        aic,
+        [80.7074371675, 82.7073748110, 83.1977400525, 84.4525178662, 84.0081563782, 84.7563116553],
+        atol=1e-8,
+    )
+    np.testing.assert_allclose(
+        bic,
+        [85.2865187413, 88.8128169095, 90.8295426756, 93.6106810139, 94.6926800505, 96.9671958522],
+        atol=1e-8,
+    )
+    assert lag_select(Y, "aic", max_lag=5) == 0
+    assert lag_select(Y, "bic", max_lag=5) == 0
 
     fit = adf_res(Y, adflag=2, type="fixed")
     np.testing.assert_allclose(

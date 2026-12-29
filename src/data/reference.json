@@ -461,6 +461,21 @@
               "name": "radf_kp",
               "topic": "radf_kp",
               "title": "Kernel-Purged Heteroskedasticity-Robust PSY Test"
+            },
+            {
+              "name": "radf_kp_cv",
+              "topic": "radf_kp_cv",
+              "title": "Critical Values for the Kernel-Purged PSY Test"
+            },
+            {
+              "name": "radf_kp_union",
+              "topic": "radf_kp_union",
+              "title": "Union-of-Rejections Kernel-Purged PSY Test"
+            },
+            {
+              "name": "autoplot.radf_kp_union_obj",
+              "topic": "autoplot.radf_kp_union_obj",
+              "title": "Plot method for radf_kp_union() output"
             }
           ]
         }
@@ -530,6 +545,21 @@
           "name": "radf_kp",
           "topic": "radf_kp",
           "title": "Kernel-Purged Heteroskedasticity-Robust PSY Test"
+        },
+        {
+          "name": "radf_kp_cv",
+          "topic": "radf_kp_cv",
+          "title": "Critical Values for the Kernel-Purged PSY Test"
+        },
+        {
+          "name": "radf_kp_union",
+          "topic": "radf_kp_union",
+          "title": "Union-of-Rejections Kernel-Purged PSY Test"
+        },
+        {
+          "name": "autoplot.radf_kp_union_obj",
+          "topic": "autoplot.radf_kp_union_obj",
+          "title": "Plot method for radf_kp_union() output"
         }
       ]
     },
@@ -4090,6 +4120,172 @@
       "author": null,
       "sections": []
     },
+    "autoplot.radf_kp_union_obj": {
+      "topic": "autoplot.radf_kp_union_obj",
+      "aliases": [
+        "autoplot.radf_kp_union_obj"
+      ],
+      "title": "Plot method for radf_kp_union() output",
+      "usage": "autoplot(object, sig_lvl = 95, ...)",
+      "description": [
+        [
+          {
+            "t": "text",
+            "v": "Plots the "
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY^*_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " and union statistics of each series against their Monte Carlo critical values at the chosen significance level."
+          }
+        ]
+      ],
+      "details": null,
+      "arguments": [
+        {
+          "name": "object",
+          "desc": [
+            {
+              "t": "text",
+              "v": "A "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "radf_kp_union_obj"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " object."
+            }
+          ]
+        },
+        {
+          "name": "sig_lvl",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Significance level at which to plot the critical value, one of\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "90"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "95"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (default) or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "99"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        },
+        {
+          "name": "...",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Further arguments passed to methods. Not used."
+            }
+          ]
+        }
+      ],
+      "value": {
+        "kind": "prose",
+        "paragraphs": [
+          [
+            {
+              "t": "text",
+              "v": "A "
+            },
+            {
+              "t": "link",
+              "topic": null,
+              "external": true,
+              "href": null,
+              "c": [
+                {
+                  "t": "text",
+                  "v": "ggplot"
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      "format": null,
+      "examples": null,
+      "references": null,
+      "seealso": [
+        [
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ],
+      "source": null,
+      "author": null,
+      "sections": []
+    },
     "autoplot.radf_obj": {
       "topic": "autoplot.radf_obj",
       "aliases": [
@@ -5726,7 +5922,41 @@
             },
             {
               "t": "text",
-              "v": " object."
+              "v": " object. The default is a Monte Carlo distribution\nfrom "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "radf_mc_cv",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "radf_mc_distr()"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " with the sample size, minimum window and lag of "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "x"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
             }
           ]
         }
@@ -7553,6 +7783,48 @@
                   {
                     "t": "text",
                     "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
                   }
                 ]
               }
@@ -12676,7 +12948,20 @@
                     "body": [
                       {
                         "t": "text",
-                        "v": " When set, the seed feeds automatically into all functions that generate random\nnumbers. Default: NA\n"
+                        "v": " When set, the seed feeds automatically into all functions that generate random\nnumbers. A function that calls other simulations, such as\n"
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "sim_coexplosive()"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": ", sets the seed once when it starts. Default: NA\n"
                       }
                     ]
                   }
@@ -15269,7 +15554,7 @@
         "monitor_cusum"
       ],
       "title": "CUSUM Real-Time Monitoring for Explosive Bubbles",
-      "usage": "monitor_cusum(\n  data,\n  r_star = 0.5,\n  b_alpha = 4.6,\n  boundary = c(\"asymptotic\", \"finite\"),\n  sig_lvl = 95,\n  type = c(\"standard\", \"kernel\"),\n  h = 20,\n  kernel = c(\"gaussian\", \"uniform\")\n)",
+      "usage": "monitor_cusum(\n  data,\n  r_star = 0.5,\n  b_alpha = 4.6,\n  boundary = c(\"asymptotic\", \"finite\"),\n  sig_lvl = 95,\n  type = c(\"standard\", \"kernel\"),\n  h = 20,\n  kernel = c(\"gaussian\", \"uniform\"),\n  drift = FALSE\n)",
       "description": [
         [
           {
@@ -15769,20 +16054,20 @@
           "desc": [
             {
               "t": "text",
-              "v": "Bandwidth (window length, "
+              "v": "Length of the cross-validation window ("
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "N"
+                  "v": "H"
                 }
               ]
             },
             {
               "t": "text",
-              "v": " in the paper of Astill et al.) of the\none-sided kernel spot-variance estimator when "
+              "v": " in the paper of Astill et\nal.) when "
             },
             {
               "t": "code",
@@ -15795,7 +16080,7 @@
             },
             {
               "t": "text",
-              "v": " (default\n"
+              "v": " (default "
             },
             {
               "t": "code",
@@ -15808,7 +16093,46 @@
             },
             {
               "t": "text",
-              "v": "). The authors do not recommend a fixed bandwidth. See the section on\ntheir settings. It is ignored when "
+              "v": ", their recommendation). At\neach date the bandwidth of the kernel spot-variance estimator is the value from 2\nto "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "h"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " that best predicts the squared differences of the last "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "h"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " dates.\nThe training window must have at least "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "2 * h"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " observations. It is ignored\nwhen "
             },
             {
               "t": "code",
@@ -15883,6 +16207,67 @@
             {
               "t": "text",
               "v": "."
+            }
+          ]
+        },
+        {
+          "name": "drift",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Whether the null hypothesis allows a drift, that is a random walk\nwhose expected change is not zero (default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "FALSE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "). With "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " the\nstatistic cumulates the recursive residuals of the first differences, each\ndifference minus the mean of all earlier ones and scaled to unit variance, and\ndivides by the standard deviation of the differences around their mean (Homm &\nBreitung 2012, p. 212 and Section 4.4). "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "boundary = \"finite\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " then reads part\nii of their Table 8. The asymptotic constant is the same in both cases. Only\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "type = \"standard\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " has this option."
             }
           ]
         }
@@ -16165,7 +16550,20 @@
                     "body": [
                       {
                         "t": "text",
-                        "v": " The function assumes no drift under the null hypothesis. For a series with\na drift Homm & Breitung cumulate recursive residuals and use other constants\n(Table 8, part ii). This version is not available, and an upward trend can raise\na false alarm.\n"
+                        "v": " By default the function assumes a random walk without drift under the null\nhypothesis, and an upward trend can then raise a false alarm. For a series with\na drift Homm & Breitung cumulate recursive residuals and use the constants of\npart ii of Table 8. Use "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "drift = TRUE"
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " for this version.\n"
                       }
                     ]
                   },
@@ -16174,7 +16572,20 @@
                     "body": [
                       {
                         "t": "text",
-                        "v": " Astill et al. (2023) choose the bandwidth of the kernel at each date by\ncross-validation over the last 20 observations, and they leave the current\nobservation out of the variance. Here the bandwidth is fixed ("
+                        "v": " Astill et al. (2023) choose the bandwidth of the kernel at each date by\ncross-validation over the last 20 observations and leave the current observation\nout of the variance. "
+                      },
+                      {
+                        "t": "code",
+                        "c": [
+                          {
+                            "t": "text",
+                            "v": "type = \"kernel\""
+                          }
+                        ]
+                      },
+                      {
+                        "t": "text",
+                        "v": " does the same, with "
                       },
                       {
                         "t": "code",
@@ -16187,7 +16598,7 @@
                       },
                       {
                         "t": "text",
-                        "v": ") and\nthe current observation is included. Their version is not available.\n"
+                        "v": ".\n"
                       }
                     ]
                   },
@@ -16196,7 +16607,7 @@
                     "body": [
                       {
                         "t": "text",
-                        "v": " In their simulations Astill et al. replace 4.6, which they call very\nconservative in practice, with 0.147 for the standard statistic and 0.177 for the\nkernel one. These values give a false-alarm rate of 10% with 219 training and 36\nmonitoring periods, so pass them as "
+                        "v": " In their simulations Astill et al. replace 4.6, which they call very\nconservative in practice, with 0.147 for the standard statistic and 0.177 for the\nkernel one. These values give a false-alarm rate of 10% by the 22nd of 36\nmonitoring periods after 219 training periods (their Figure 1), so pass them as\n"
                       },
                       {
                         "t": "code",
@@ -21875,7 +22286,20 @@
               },
               {
                 "t": "text",
-                "v": ")."
+                "v": "). As in Phillips, Shi & Yu (2015), the critical value of the "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "bsadf"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " sequence at each date is that of the SADF statistic for the observations up to that date."
               }
             ]
           ]
@@ -21904,7 +22328,7 @@
         "radf_kp"
       ],
       "title": "Kernel-Purged Heteroskedasticity-Robust PSY Test",
-      "usage": "radf_kp(data, minw = NULL, kernel = c(\"gaussian\", \"uniform\"), h = NULL)",
+      "usage": "radf_kp(\n  data,\n  minw = NULL,\n  kernel = c(\"gaussian\", \"uniform\"),\n  h = NULL,\n  intercept = TRUE\n)",
       "description": [
         [
           {
@@ -21918,28 +22342,25 @@
           },
           {
             "t": "text",
-            "v": " implements the heteroskedasticity-robust PSY test of Harvey, Leybourne, Taylor & Zu (2024), which needs no bootstrap. It \"purges\" unconditional heteroskedasticity by dividing each first difference of the series by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It then runs the ordinary "
+            "v": " implements the heteroskedasticity-robust PSY test of Harvey, Leybourne, Taylor & Zu (2024), which needs no bootstrap. It \"purges\" unconditional heteroskedasticity by dividing each first difference of the series by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It then runs the recursive Dickey-Fuller test on the purged series, with an intercept ("
           },
           {
-            "t": "code",
-            "c": [
-              {
-                "t": "link",
-                "topic": "radf",
-                "external": false,
-                "href": null,
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "radf"
-                  }
-                ]
-              }
-            ]
+            "t": "eqn",
+            "tex": "PSY_\\sigma",
+            "display": false
           },
           {
             "t": "text",
-            "v": ", with an intercept, on the purged series."
+            "v": " in the paper, the default) or without one ("
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY^*_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ")."
           }
         ]
       ],
@@ -21947,7 +22368,7 @@
         [
           {
             "t": "text",
-            "v": "The paper proves (Theorem 2 and Remark 3.2) that the null limiting distribution of the purged statistic is identical to the standard homoskedastic GSADF null. "
+            "v": "The paper proves (Theorem 2 and Remark 3.2) that the null limiting distribution of each purged statistic is the one the same statistic has for a random walk with constant volatility. With an intercept that is the standard GSADF null, so "
           },
           {
             "t": "code",
@@ -21968,20 +22389,20 @@
           },
           {
             "t": "text",
-            "v": ", the existing and already fast Monte Carlo critical values of exuber, therefore apply directly to the result. Unlike "
+            "v": " applies directly to the result. Without an intercept it is the null of the no-intercept regression, and "
           },
           {
             "t": "code",
             "c": [
               {
                 "t": "link",
-                "topic": "radf_wb_cv",
+                "topic": "radf_kp_cv",
                 "external": false,
                 "href": null,
                 "c": [
                   {
                     "t": "text",
-                    "v": "radf_wb_cv"
+                    "v": "radf_kp_cv"
                   }
                 ]
               }
@@ -21989,43 +22410,34 @@
           },
           {
             "t": "text",
-            "v": " and "
-          },
-          {
-            "t": "code",
-            "c": [
-              {
-                "t": "link",
-                "topic": "radf_sbz_cv",
-                "external": false,
-                "href": null,
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "radf_sbz_cv"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "t": "text",
-            "v": ", no new bootstrap or simulation code is needed."
+            "v": " simulates it."
           }
         ],
         [
           {
             "t": "text",
-            "v": "Only the with-intercept variant ("
+            "v": "The purge makes a constant in the data irrelevant, so the intercept is not needed for the test to be valid. Neither version dominates the other in power, which depends on the bubble and on the volatility path. The authors therefore recommend the union of the two, which "
           },
           {
-            "t": "eqn",
-            "tex": "PSY_\\sigma",
-            "display": false
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union"
+                  }
+                ]
+              }
+            ]
           },
           {
             "t": "text",
-            "v": " in the paper) is implemented. The paper also proposes a variant without an intercept and a union-of-rejections test that combines both. They are not implemented here (see the package's enhancement notes for the cost and benefit considerations)."
+            "v": " computes."
           }
         ]
       ],
@@ -22256,6 +22668,59 @@
               "v": ", the setting of the paper (Table I, Section 6)."
             }
           ]
+        },
+        {
+          "name": "intercept",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Logical. If "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (default), each window regression\nhas an intercept and the statistic is "
+            },
+            {
+              "t": "eqn",
+              "tex": "PSY_\\sigma",
+              "display": false
+            },
+            {
+              "t": "text",
+              "v": ". If "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "FALSE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", it\nhas none and the statistic is "
+            },
+            {
+              "t": "eqn",
+              "tex": "PSY^*_\\sigma",
+              "display": false
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
         }
       ],
       "value": {
@@ -22298,22 +22763,14 @@
             },
             {
               "t": "text",
-              "v": ", computed on the volatility-purged series, so "
+              "v": ", so "
             },
             {
               "t": "code",
               "c": [
                 {
-                  "t": "link",
-                  "topic": "radf_mc_cv",
-                  "external": false,
-                  "href": null,
-                  "c": [
-                    {
-                      "t": "text",
-                      "v": "radf_mc_cv"
-                    }
-                  ]
+                  "t": "text",
+                  "v": "summary()"
                 }
               ]
             },
@@ -22332,13 +22789,26 @@
             },
             {
               "t": "text",
-              "v": " and the other methods apply directly."
+              "v": " and the other methods apply directly. With an intercept it is the output of "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "radf()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " on the purged series, which has one observation fewer than the data. Without an intercept the purged series starts at zero and has the length and index of the data."
             }
           ]
         ]
       },
       "format": null,
-      "examples": "# Volatility triples half-way through the sample. This is the case of\n# non-stationary volatility that this test is built for, and plain radf()\n# over-rejects here\ny <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))\nres <- radf_kp(y, minw = 20)\nprint(res)\n\n# radf_mc_cv() applies unmodified (see Details)\ncv <- radf_mc_cv(n = attr(res, \"n\"), minw = 20)\nsummary(res, cv = cv)\nautoplot(res, cv = cv)",
+      "examples": "# Volatility triples half-way through the sample. This is the case of\n# non-stationary volatility that this test is built for, and plain radf()\n# over-rejects here\ny <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))\nres <- radf_kp(y, minw = 20)\nprint(res)\n\n# radf_mc_cv() applies unmodified (see Details)\ncv <- radf_mc_cv(n = attr(res, \"n\"), minw = 20)\nsummary(res, cv = cv)\nautoplot(res, cv = cv)\n\n# The version without an intercept and its critical values\nres0 <- radf_kp(y, minw = 20, intercept = FALSE)\ncv0 <- radf_kp_cv(n = attr(res0, \"n\"), minw = 20, intercept = FALSE)\nsummary(res0, cv = cv0)",
       "references": [
         [
           {
@@ -22380,7 +22850,49 @@
           },
           {
             "t": "text",
-            "v": " for the critical values of this test, which are unmodified, "
+            "v": " and "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " for the critical values of this test, "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " for the union of the two versions, "
           },
           {
             "t": "code",
@@ -22442,6 +22954,48 @@
                   {
                     "t": "text",
                     "v": "cusum_test()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
                   }
                 ]
               }
@@ -22644,7 +23198,7 @@
               },
               {
                 "t": "text",
-                "v": " at the 0.05 level they are 1.828 for 100 observations, 1.789 for 200 and 1.935 for 400 (Table I, with intercept). The values of "
+                "v": " at the 0.05 level they are 1.828 for 100 observations, 1.789 for 200 and 1.935 for 400 with an intercept, and 4.158, 3.595 and 3.446 without one (Table I). The values of "
               },
               {
                 "t": "code",
@@ -22665,7 +23219,1562 @@
               },
               {
                 "t": "text",
-                "v": " are the same in the limit and higher in samples of this size, so the test is conservative with them. For 300 observations and the default window we simulated 1.897 for the purged statistic and 2.121 for the ordinary one."
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf_kp_cv",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf_kp_cv"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " come from random walks that are not purged. They are the same in the limit and higher in samples of this size, so the test is conservative with them. For 300 observations and the default window we simulated 1.897 for the purged statistic with an intercept and 2.169 for the ordinary one. Without an intercept, at 200 observations and a window of 20, we simulated 3.537 for the purged statistic and 3.748 for the one on random walks. "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "radf_kp_union",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "radf_kp_union"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " simulates purged random walks and reproduces the values of Table I."
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Status",
+          "body": [
+            [
+              {
+                "t": "strong",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "[Experimental]"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "radf_kp_cv": {
+      "topic": "radf_kp_cv",
+      "aliases": [
+        "radf_kp_cv"
+      ],
+      "title": "Critical Values for the Kernel-Purged PSY Test",
+      "usage": "radf_kp_cv(n, minw = NULL, nrep = 2000L, intercept = TRUE, seed = NULL)",
+      "description": [
+        [
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "radf_kp_cv"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " returns Monte Carlo critical values for "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ". With an intercept they are those of "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_mc_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ". Without one they are the quantiles of the no-intercept recursive Dickey-Fuller statistic on a Gaussian random walk that starts at zero, which by Theorem 2 of Harvey, Leybourne, Taylor & Zu (2024) is the null limit of "
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY^*_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": "."
+          }
+        ]
+      ],
+      "details": [
+        [
+          {
+            "t": "text",
+            "v": "The random walks are not purged, so in samples of a few hundred observations the values are higher than those of the purged statistic and the test is conservative (see "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "). "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " simulates purged random walks."
+          }
+        ]
+      ],
+      "arguments": [
+        {
+          "name": "n",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Number of observations, "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "attr(x, \"n\")"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " of the result of\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "radf_kp",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "radf_kp"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " called with the same "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "intercept"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        },
+        {
+          "name": "minw",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Minimum window. The default is "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "psy_minw",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "psy_minw"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        },
+        {
+          "name": "nrep",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Number of Monte Carlo replications."
+            }
+          ]
+        },
+        {
+          "name": "intercept",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Logical, as in "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "radf_kp",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "radf_kp"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        },
+        {
+          "name": "seed",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Seed for the random number generator."
+            }
+          ]
+        }
+      ],
+      "value": {
+        "kind": "prose",
+        "paragraphs": [
+          [
+            {
+              "t": "text",
+              "v": "A "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "radf_cv"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " object that "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "summary()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "datestamp()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "autoplot()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " accept."
+            }
+          ]
+        ]
+      },
+      "format": null,
+      "examples": "cv <- radf_kp_cv(100, nrep = 200, intercept = FALSE, seed = 1)\ntidy(cv)",
+      "references": [
+        [
+          {
+            "t": "text",
+            "v": "Harvey, D. I., Leybourne, S. J., Taylor, A. M. R., & Zu, Y. (2024). A new heteroskedasticity-robust test for explosive bubbles. Journal of Time Series Analysis. "
+          },
+          {
+            "t": "link",
+            "topic": null,
+            "external": true,
+            "href": "https://doi.org/10.1111/jtsa.12784",
+            "c": [
+              {
+                "t": "text",
+                "v": "10.1111/jtsa.12784"
+              }
+            ]
+          }
+        ]
+      ],
+      "seealso": [
+        [
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Other volatility-robust tests: "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "cusum_test",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "cusum_test()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sbz",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sbz_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz_union()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sign",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sign_dm",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_dm()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_tt",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_tt()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "ssu_test",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "ssu_test()"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ],
+      "source": null,
+      "author": null,
+      "sections": [
+        {
+          "title": "Status",
+          "body": [
+            [
+              {
+                "t": "strong",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "[Experimental]"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "radf_kp_union": {
+      "topic": "radf_kp_union",
+      "aliases": [
+        "radf_kp_union"
+      ],
+      "title": "Union-of-Rejections Kernel-Purged PSY Test",
+      "usage": "radf_kp_union(\n  data,\n  minw = NULL,\n  kernel = c(\"gaussian\", \"uniform\"),\n  h = NULL,\n  nrep = 2000L,\n  seed = NULL\n)",
+      "description": [
+        [
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "radf_kp_union"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " computes the union-of-rejections test "
+          },
+          {
+            "t": "eqn",
+            "tex": "UPSY_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " of Harvey, Leybourne, Taylor & Zu (2024, Section 5), which the authors recommend. It rejects the null hypothesis of a unit root when either the kernel-purged statistic with an intercept ("
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ") or the one without ("
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY^*_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ") is large, with a common scaling that keeps the size of the combined test at the chosen level. In the simulations of the paper its power is within 0.04 of the better of the two statistics in every setting."
+          }
+        ]
+      ],
+      "details": [
+        [
+          {
+            "t": "text",
+            "v": "The union statistic is "
+          },
+          {
+            "t": "eqn",
+            "tex": "UPSY_\\sigma = \\max\\left(\\frac{cv^*}{cv} PSY_\\sigma, PSY^*_\\sigma\\right),",
+            "display": true
+          },
+          {
+            "t": "text",
+            "v": " where "
+          },
+          {
+            "t": "eqn",
+            "tex": "cv",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " and "
+          },
+          {
+            "t": "eqn",
+            "tex": "cv^*",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " are the 0.05-level critical values of the two statistics. The function simulates all three null distributions from the same Gaussian random walks, each purged as the data are, and returns the statistics with their critical values and p-values."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "The paper writes the scaling as the inverse ratio applied to "
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY^*_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ", which puts the union on the scale of "
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ". Both give the same decision. We use the scale of "
+          },
+          {
+            "t": "eqn",
+            "tex": "PSY^*_\\sigma",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " because Table I of the paper reports the critical values of the union on that scale."
+          }
+        ]
+      ],
+      "arguments": [
+        {
+          "name": "data",
+          "desc": [
+            {
+              "t": "text",
+              "v": "A univariate or multivariate numeric time series object, a numeric\nvector or matrix, or a data.frame. A column may have leading or trailing\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NA"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " values, which describes an unbalanced panel in which series enter or\nexit the sample at different times. Those periods are filled with "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NA"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " in\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "badf"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "bsadf"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and excluded from the "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "adf"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "sadf"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "gsadf"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " of that series. Interior "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NA"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " values (a gap in the middle of\na series) are not supported. When any series is padded in this way, the panel\nstatistics ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "bsadf_panel"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "gsadf_panel"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ") are not available, and\nthe function returns "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NA"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " for them with a warning."
+            }
+          ]
+        },
+        {
+          "name": "minw",
+          "desc": [
+            {
+              "t": "text",
+              "v": "A positive integer. The minimum window size (default =\n"
+            },
+            {
+              "t": "eqn",
+              "tex": "(0.01 + 1.8/\\sqrt{T})T",
+              "display": false
+            },
+            {
+              "t": "text",
+              "v": ", where T denotes the sample size)."
+            }
+          ]
+        },
+        {
+          "name": "kernel",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Kernel for the spot-volatility estimator, "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"gaussian\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "\n(default, as in the paper) or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"uniform\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        },
+        {
+          "name": "h",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Bandwidth for the spot-volatility estimator. The default is\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "0.1 * T^(-0.25)"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", the setting of the paper (Table I, Section 6)."
+            }
+          ]
+        },
+        {
+          "name": "nrep",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Number of Monte Carlo replications."
+            }
+          ]
+        },
+        {
+          "name": "seed",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Seed for the random number generator."
+            }
+          ]
+        }
+      ],
+      "value": {
+        "kind": "prose",
+        "paragraphs": [
+          [
+            {
+              "t": "text",
+              "v": "A list of class "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "radf_kp_union_obj"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " with the statistics of each series ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "psy"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "psy_star"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "upsy"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), their critical values at the 0.10, 0.05 and 0.01 levels ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "psy_cv"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "psy_star_cv"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "upsy_cv"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), which are the same for every series of the same length, and their Monte Carlo p-values ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "p_psy"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "p_psy_star"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "p_upsy"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ")."
+            }
+          ]
+        ]
+      },
+      "format": null,
+      "examples": "y <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))\nres <- radf_kp_union(y, minw = 20, nrep = 500, seed = 1)\nprint(res)\nautoplot(res)",
+      "references": [
+        [
+          {
+            "t": "text",
+            "v": "Harvey, D. I., Leybourne, S. J., Taylor, A. M. R., & Zu, Y. (2024). A new heteroskedasticity-robust test for explosive bubbles. Journal of Time Series Analysis. "
+          },
+          {
+            "t": "link",
+            "topic": null,
+            "external": true,
+            "href": "https://doi.org/10.1111/jtsa.12784",
+            "c": [
+              {
+                "t": "text",
+                "v": "10.1111/jtsa.12784"
+              }
+            ]
+          }
+        ]
+      ],
+      "seealso": [
+        [
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " and "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " for each statistic on its own, with the "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "summary()"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " and "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "datestamp()"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " pipeline."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Other volatility-robust tests: "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "cusum_test",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "cusum_test()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sbz",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sbz_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sbz_union()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sign",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_sign_dm",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_sign_dm()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_tt",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_tt()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "ssu_test",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "ssu_test()"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ],
+      "source": null,
+      "author": null,
+      "sections": [
+        {
+          "title": "Settings of the authors",
+          "body": [
+            [
+              {
+                "t": "text",
+                "v": "Harvey, Leybourne, Taylor & Zu (2024) use a minimum window of 10 percent of the sample, a Gaussian kernel with "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "h = 0.1 * T^(-0.25)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", no lags and 2000 replications. The call is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union(y, minw = floor(0.1 * n))"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ". The default minimum window of exuber is "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "link",
+                    "topic": "psy_minw",
+                    "external": false,
+                    "href": null,
+                    "c": [
+                      {
+                        "t": "text",
+                        "v": "psy_minw"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": ", as for all its tests. The paper scales with the ratio of critical values at the level of the test. The function always uses the ratio at the 0.05 level. In the limit the ratio is 1.588, 1.574 and 1.552 at the 0.10, 0.05 and 0.01 levels (Table I), so the choice matters little. The paper writes the scaling with asymptotic critical values, while its finite-sample critical values of the union match the ratio of the finite-sample ones, and the function uses those. With 2000 replications and the settings of the authors it gives 3.801 and 3.616 at the 0.05 level for 200 and 400 observations, against 3.804 and 3.598 in Table I."
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "We checked the size at the 0.05 level on 1000 random walks of 200 observations for each of the eight volatility paths of the paper, logistic shifts by a factor of 1/6, 1/3, 3 or 6 at 40 or 80 percent of the sample. The union rejected between 5.4 and 6.2 percent of them, "
+              },
+              {
+                "t": "eqn",
+                "tex": "PSY_\\sigma",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " between 5.0 and 6.3 percent and "
+              },
+              {
+                "t": "eqn",
+                "tex": "PSY^*_\\sigma",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " between 4.8 and 5.2 percent. With an abrupt tripling of the volatility at mid-sample the union and "
+              },
+              {
+                "t": "eqn",
+                "tex": "PSY_\\sigma",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " rejected 7.2 percent and "
+              },
+              {
+                "t": "eqn",
+                "tex": "PSY^*_\\sigma",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": " 4.8 percent."
               }
             ]
           ]
@@ -26655,6 +28764,48 @@
             "c": [
               {
                 "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
                 "topic": "radf_sbz_union",
                 "external": false,
                 "href": null,
@@ -27933,7 +30084,7 @@
           },
           {
             "t": "text",
-            "v": ", and not only its significance, is defined with a bootstrap-calibrated scaling ratio between the 95% critical values of "
+            "v": ", and not only its significance, is defined with a bootstrap-calibrated scaling ratio between the critical values of "
           },
           {
             "t": "code",
@@ -27959,7 +30110,20 @@
           },
           {
             "t": "text",
-            "v": " (Section 2.3 of the paper). The union also keeps its size guarantee (Theorem 3 of the paper) only if the joint bootstrap computes "
+            "v": " at the level of the test (Section 2.3 of the paper), so "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "U"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " has one value for each level. The union also keeps its size guarantee (Theorem 3 of the paper) only if the joint bootstrap computes "
           },
           {
             "t": "code",
@@ -28383,7 +30547,46 @@
           [
             {
               "t": "text",
-              "v": "A list with bootstrap p-values ("
+              "v": "A list with the statistics ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "supDF"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "supBZ"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "U"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), their bootstrap p-values ("
             },
             {
               "t": "code",
@@ -28461,7 +30664,85 @@
             },
             {
               "t": "text",
-              "v": ") for each series."
+              "v": ") for each series. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "U"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "p_U"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and the critical values are matrices with one column for each level ("
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"90%\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"95%\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"99%\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "), because the scaling ratio of "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "U"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " changes with the level."
             }
           ]
         ]
@@ -28627,6 +30908,48 @@
                   {
                     "t": "text",
                     "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
                   }
                 ]
               }
@@ -28808,7 +31131,7 @@
               },
               {
                 "t": "text",
-                "v": ", as for all its tests. The paper scales "
+                "v": ", as for all its tests. As in the paper, "
               },
               {
                 "t": "code",
@@ -28821,7 +31144,7 @@
               },
               {
                 "t": "text",
-                "v": " with the ratio of critical values at the level of the test. The function always uses the ratio at the 0.05 level, so "
+                "v": " is scaled with the ratio of critical values at the level of the test. Read the column of "
               },
               {
                 "t": "code",
@@ -28834,7 +31157,33 @@
               },
               {
                 "t": "text",
-                "v": " is the statistic of the paper for a test at that level. The versions for the 0.10 and 0.01 levels are not available."
+                "v": ", "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "U_cv"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "p_U"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " for that level."
               }
             ]
           ]
@@ -29470,6 +31819,48 @@
                   {
                     "t": "text",
                     "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
                   }
                 ]
               }
@@ -30907,6 +33298,48 @@
             "c": [
               {
                 "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
                 "topic": "radf_sbz",
                 "external": false,
                 "href": null,
@@ -32197,6 +34630,48 @@
                   {
                     "t": "text",
                     "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
                   }
                 ]
               }
@@ -34890,12 +37365,12 @@
         "rootstamp.radf_obj"
       ],
       "title": "Confidence Interval and Doubling Time for an Explosive Root",
-      "usage": "rootstamp(object, ...)\n\nrootstamp(object, sig_lvl = 95, type = c(\"normal\", \"cauchy\"), ...)\n\nrootstamp(object, ds, sig_lvl = 95, type = c(\"normal\", \"cauchy\"), ...)",
+      "usage": "rootstamp(object, ...)\n\nrootstamp(\n  object,\n  sig_lvl = 95,\n  type = c(\"normal\", \"cauchy\"),\n  intercept = FALSE,\n  ...\n)\n\nrootstamp(\n  object,\n  ds,\n  sig_lvl = 95,\n  type = c(\"normal\", \"cauchy\"),\n  intercept = FALSE,\n  ...\n)",
       "description": [
         [
           {
             "t": "text",
-            "v": "Fits a no-intercept AR(1) regression "
+            "v": "Fits the AR(1) regression "
           },
           {
             "t": "eqn",
@@ -34904,7 +37379,29 @@
           },
           {
             "t": "text",
-            "v": " (the model of Phillips & Magdalinos 2007) and reports "
+            "v": " (the model of Phillips & Magdalinos 2007), or with "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "intercept = TRUE"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " the regression "
+          },
+          {
+            "t": "eqn",
+            "tex": "y_t = \\mu + \\rho y_{t-1} + \\epsilon_t",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " of Guo, Sun & Wang (2019), and reports "
           },
           {
             "t": "eqn",
@@ -35379,6 +37876,54 @@
           ]
         },
         {
+          "name": "intercept",
+          "desc": [
+            {
+              "t": "text",
+              "v": "logical. Whether the regression has an intercept (default\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "FALSE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "). Use "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " when the episode may have a drift, as Guo, Sun &\nWang (2019) recommend. It works with "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "type = \"normal\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " only."
+            }
+          ]
+        },
+        {
           "name": "ds",
           "desc": [
             {
@@ -35502,6 +38047,19 @@
             {
               "t": "text",
               "v": ", "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "mu"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the intercept, 0 without one), "
             },
             {
               "t": "code",
@@ -35932,7 +38490,38 @@
               },
               {
                 "t": "text",
-                "v": " an intercept, which is normal with or without a drift. This version is not available. We omit the intercept because the series then grows by a constant factor, which is what the doubling time measures. The cost is a wrong size when the episode has a drift. In their simulations (100 observations, 5% level) the test without an intercept rejects the true root in 5% of samples with no drift and in 28% to 97% of samples with one. For serially correlated errors they use a long-run variance and Student's t quantiles, and this is not available either."
+                "v": " an intercept, "
+              },
+              {
+                "t": "eqn",
+                "tex": "y_t = \\mu + \\rho y_{t-1} + \\epsilon_t",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": ", which is normal with or without a drift. Set "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "intercept = TRUE"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " for it. The default omits the intercept because the series then grows by a constant factor, which is what the doubling time measures. The cost is a wrong size when the episode has a drift. In their simulations (100 observations, 5% level) the test without an intercept rejects the true root in 5% of samples with no drift and in 28% to 97% of samples with one. The test with an intercept rejects it in 5% to 6% of them. With an intercept the doubling time is that of the distance of the series from its fixed point "
+              },
+              {
+                "t": "eqn",
+                "tex": "\\mu/(1-\\rho)",
+                "display": false
+              },
+              {
+                "t": "text",
+                "v": ". For serially correlated errors the authors use a long-run variance and Student's t quantiles, and this is not available."
               }
             ],
             [
@@ -36592,7 +39181,7 @@
           "desc": [
             {
               "t": "text",
-              "v": "The initial value of the bubble."
+              "v": "A positive scalar, the initial value of the bubble."
             }
           ]
         },
@@ -44834,6 +47423,48 @@
                   {
                     "t": "text",
                     "v": "radf_kp()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_cv()"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_kp_union",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_kp_union()"
                   }
                 ]
               }

@@ -78,17 +78,17 @@ ds
 #> ── Summary (minw = 20, lag = 0) ──────────────────── Monte Carlo (nrep = 300) ──
 #>
 #> series1 :
-#>     stat    tstat      90      95      99
-#> 1    adf  35.6362 -0.3517  0.0346  0.4739
-#> 2   sadf  35.6362  1.1436  1.3652  2.6052
-#> 3  gsadf  35.6362  1.7422  2.0882  2.9238
+#>    stat  tstat       90       95      99
+#>     adf  35.64  -0.3517  0.03462  0.4739
+#>    sadf  35.64   1.1436  1.36516  2.6052
+#>   gsadf  35.64   1.7422  2.08817  2.9238
 #>
 #> ── Datestamp (min_duration = 3) ───────────────────────────────── Monte Carlo ──
 #>
 #> series1 :
-#>    Start  Peak   End  Duration  Ongoing
-#> 1     50    51    56         6    False
-#> 2     59    99  <NA>        41     True
+#>   Start  Peak  End  Duration  Ongoing
+#>      50    51   56         6    FALSE
+#>      59    99   NA        41     TRUE
 ```
 
 </div>
@@ -124,13 +124,13 @@ rootstamp(y[ep$Start[1]:ep$End[1]], type = "cauchy") # fixed-root Cauchy interva
 ```
 
 ``` python
-ep = ds["series1"][0]  # start and end are 0-based positions
-span = y[ep.start : ep.end + 1]
+ep = max(ds["series1"], key=lambda e: e.duration)  # the long episode, not the chance crossing
+span = y[ep.start :]  # start is a 0-based position; the episode is ongoing, so it runs to the end
 for kind in ["normal", "cauchy"]:  # normal-t interval, fixed-root Cauchy interval
     est = exuber.rootstamp(span, type=kind)
     print(f"{kind:<7} rho = {est.rho:.4f}, 95% CI [{est.rho_ci[0]:.4f}, {est.rho_ci[1]:.4f}]")
-#> normal  rho = 1.0034, 95% CI [0.9970, 1.0098]
-#> cauchy  rho = 1.0034, 95% CI [0.9194, 1.0874]
+#> normal  rho = 1.0394, 95% CI [1.0383, 1.0404]
+#> cauchy  rho = 1.0394, 95% CI [0.8216, 1.2571]
 ```
 
 </div>

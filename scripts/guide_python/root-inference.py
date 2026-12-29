@@ -13,8 +13,8 @@ print(exuber.summary(r, cv))
 ds
 
 # %% root
-ep = ds["series1"][0]  # start and end are 0-based positions
-span = y[ep.start : ep.end + 1]
+ep = max(ds["series1"], key=lambda e: e.duration)  # the long episode, not the chance crossing
+span = y[ep.start :]  # start is a 0-based position; the episode is ongoing, so it runs to the end
 for kind in ["normal", "cauchy"]:  # normal-t interval, fixed-root Cauchy interval
     est = exuber.rootstamp(span, type=kind)
     print(f"{kind:<7} rho = {est.rho:.4f}, 95% CI [{est.rho_ci[0]:.4f}, {est.rho_ci[1]:.4f}]")

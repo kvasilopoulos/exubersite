@@ -6,10 +6,11 @@ interface Props {
   tabs: { label: string; lang: string; code: string }[];
 }
 const { tabs } = Astro.props;
+const id = `code-${Math.random().toString(36).slice(2, 8)}`; // a page can hold several sets
 ---
 
 <div data-tabs class="overflow-hidden rounded-md border border-border">
-  <div role="tablist" class="flex border-b border-border bg-panel-hi">
+  <div role="tablist" aria-label="Language" class="flex border-b border-border bg-panel-hi">
     {
       tabs.map((t, i) => (
         <button
@@ -17,7 +18,10 @@ const { tabs } = Astro.props;
           role="tab"
           data-tab={i}
           data-lang={t.lang}
-          aria-selected={i === 0}
+          id={`${id}-tab-${i}`}
+          aria-controls={`${id}-panel-${i}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
           class="border-r border-border px-4 py-2 text-sm text-muted transition-colors hover:text-ink aria-selected:bg-void aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--color-explosive)]"
         >
           {t.label}
@@ -27,7 +31,7 @@ const { tabs } = Astro.props;
   </div>
   {
     tabs.map((t, i) => (
-      <div data-panel={i} hidden={i !== 0} class="code-block">
+      <div data-panel={i} role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} class="code-block">
         <Code theme={panelTheme} code={t.code} lang={t.lang as any} />
       </div>
     ))
@@ -47,13 +51,12 @@ const { tabs } = Astro.props;
   // The tabs follow the site-wide language (src/lang.ts): picking R, Python or
   // C++ here also switches the guide pages, and the reverse.
   import { getLang, onLang, setLang } from "../lang";
+  import { arrowKeys, selectTab } from "../tablist";
 
   const roots = [...document.querySelectorAll<HTMLElement>("[data-tabs]")];
 
   const show = (root: HTMLElement, btn: HTMLElement) => {
-    root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => {
-      b.setAttribute("aria-selected", String(b === btn));
-    });
+    selectTab([...root.querySelectorAll<HTMLElement>("[data-tab]")], btn);
     root.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => {
       p.hidden = p.dataset.panel !== btn.dataset.tab;
     });
@@ -68,6 +71,7 @@ const { tabs } = Astro.props;
   };
 
   for (const root of roots) {
+    arrowKeys(root.querySelector<HTMLElement>("[role=tablist]")!);
     root.addEventListener("click", (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]");
       if (btn) setLang(btn.dataset.lang!);

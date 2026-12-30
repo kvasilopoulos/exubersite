@@ -347,6 +347,13 @@ pre.astro-code code {
   opacity: 1;
 }
 
+/* A touch screen has no hover, so there the button always shows. */
+@media (hover: none) {
+  .code-block > button {
+    opacity: 1;
+  }
+}
+
 /* Math from remark-math/rehype-katex in markdown pages: scroll a wide display
    equation inside its own box and use the ink colour, not the muted body text. */
 .prose .katex { color: var(--color-ink); overflow-wrap: normal; }

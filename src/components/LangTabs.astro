@@ -26,6 +26,7 @@
 
 <script>
   import { getLang, onLang, setLang } from "../lang";
+  import { arrowKeys, selectTab } from "../tablist";
 
   const LABEL: Record<string, string> = { r: "R", python: "Python" };
   const groups = [...document.querySelectorAll<HTMLElement>(".lang-tabs")];
@@ -35,14 +36,14 @@
     const shown = lang === "python" ? "python" : "r";
     for (const g of groups) {
       g.dataset.active = shown;
-      g.querySelectorAll<HTMLElement>("[data-lang-tab]").forEach((b) => {
-        b.setAttribute("aria-selected", String(b.dataset.langTab === shown));
-      });
+      const tabs = [...g.querySelectorAll<HTMLElement>("[data-lang-tab]")];
+      selectTab(tabs, tabs.find((b) => b.dataset.langTab === shown) ?? tabs[0]);
     }
   };
 
-  for (const g of groups) {
-    const langs = [...g.querySelectorAll<HTMLElement>("pre[data-language]")].map((p) => p.dataset.language!);
+  groups.forEach((g, n) => {
+    const pres = [...g.querySelectorAll<HTMLElement>("pre[data-language]")];
+    const langs = pres.map((p) => p.dataset.language!);
     const bar = document.createElement("div");
     bar.setAttribute("role", "tablist");
     bar.setAttribute("aria-label", "Language");
@@ -52,14 +53,21 @@
       b.type = "button";
       b.setAttribute("role", "tab");
       b.dataset.langTab = lang;
+      b.id = `lang-${n}-tab-${lang}`;
+      const pre = pres.find((p) => p.dataset.language === lang)!;
+      pre.id = `lang-${n}-${lang}`;
+      pre.setAttribute("role", "tabpanel");
+      pre.setAttribute("aria-labelledby", b.id);
+      b.setAttribute("aria-controls", pre.id);
       b.textContent = LABEL[lang] ?? lang;
       b.className =
         "border-r border-border px-4 py-2 text-sm text-muted transition-colors hover:text-ink aria-selected:bg-void aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--color-explosive)]";
       b.addEventListener("click", () => setLang(lang));
       bar.appendChild(b);
     }
+    arrowKeys(bar);
     g.prepend(bar);
-  }
+  });
 
   select(getLang() ?? "r");
   onLang(select);

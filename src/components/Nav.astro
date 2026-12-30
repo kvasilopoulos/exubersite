@@ -8,7 +8,6 @@ interface Props {
 }
 const path = Astro.props.path ?? Astro.url.pathname;
 const inMenu = (m: (typeof menus)[number]) => m.groups.some((g) => g.families.some((f) => isActive(path, `/${f.slug}`)));
-const current = menus.flatMap((m) => m.groups.flatMap((g) => g.families)).find((f) => isActive(path, `/${f.slug}`));
 const link = "flex items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-explosive)]";
 ---
 
@@ -89,7 +88,10 @@ const link = "flex items-center text-muted transition-colors hover:text-ink aria
       <Search />
       <details data-menu class="relative lg:hidden">
         <summary class="flex h-[34px] cursor-pointer list-none items-center rounded-md border border-border px-3 text-sm text-ink hover:bg-panel [&::-webkit-details-marker]:hidden">
-          {current ? current.label : "Menu"}
+          Menu
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" class="ml-1.5">
+            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
         </summary>
         <div class="absolute right-0 mt-2 max-h-[calc(100vh-5rem)] w-72 overflow-y-auto rounded-md border border-border bg-void py-2 text-[15px] shadow-lg">
           <a href={primary[0].href} class="block px-4 py-2 text-ink hover:bg-panel">{primary[0].label}</a>

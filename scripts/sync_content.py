@@ -946,17 +946,27 @@ def sync_versions() -> None:
 CHANGELOGS = [("exuber", "NEWS.md", 1), ("pyexuber", "CHANGELOG.md", 2), ("exubercore", "CHANGELOG.md", 2)]
 
 
-def tag_date(repo: Path, version: str) -> str:
-    """The commit date of a version's tag. The oldest exuber tags are v0.3 (for 0.3.0) and 0.2.1."""
+def commit_date(repo: Path, *args: str) -> tuple[int, str] | None:
+    """When the last commit of `git log <args>` was made: seconds for sorting, and "18 December 2026"."""
+    out = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%ct %cs", *args], capture_output=True, text=True)
+    if out.returncode != 0 or not out.stdout.strip():
+        return None
+    seconds, day = out.stdout.split()
+    y, m, d = day.split("-")
+    return int(seconds), f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+
+
+def release_date(repo: Path, version: str) -> tuple[int, str]:
+    """The date of the commit a version's tag points at, which is the day it was released. The
+    tag's own date can be years later. The oldest exuber tags are v0.3 (for 0.3.0) and 0.2.1."""
     for tag in (f"v{version}", version, "v" + version.removesuffix(".0")):
-        out = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%cs", f"refs/tags/{tag}"], capture_output=True, text=True)
-        if out.returncode == 0:
-            return out.stdout.strip()
+        if date := commit_date(repo, f"refs/tags/{tag}"):
+            return date
     raise SystemExit(f"{repo.name}: no tag for version {version} of its changelog")
 
 
 def sync_changelog() -> None:
-    entries: list[tuple[str, str, str]] = []  # (date, heading, body)
+    entries: list[tuple[int, str, str]] = []  # (seconds, heading, body)
     for pkg, file, level in CHANGELOGS:
         text = (ROOT / pkg / file).read_text(encoding="utf-8")
         parts = re.split(rf"(?m)^{'#' * level} (.+)$", text)[1:]
@@ -965,15 +975,15 @@ def sync_changelog() -> None:
             body = re.sub(r"(?m)^#{2,4} ", "### ", rewrite_links(strip_local_paths(body))).strip()
             if re.search(r"(?i)development version|unreleased", head):
                 if body:
-                    entries.append(("9999", f"{pkg} (development version)", body))
+                    date = commit_date(ROOT / pkg, "--", file)
+                    assert date, f"{pkg}/{file} is not committed"
+                    entries.append((date[0], f"{pkg} (development version)", f"*Last changed on {date[1]}*\n\n{body}"))
                 continue
             version = re.search(r"\d+(?:\.\d+)+", head).group(0)
             if version.count(".") > 2:
                 continue  # 0.2.1.9000, a development version with no change to the package
-            date = tag_date(ROOT / pkg, version)
-            y, m, d = date.split("-")
-            entries.append((date, f"{pkg} {version}", f"*{int(d)} {MONTHS[int(m) - 1]} {y}*\n\n{body}"))
-    # The sort is stable: versions of one day keep the order of their own file.
+            seconds, day = release_date(ROOT / pkg, version)
+            entries.append((seconds, f"{pkg} {version}", f"*{day}*\n\n{body}"))
     entries.sort(key=lambda e: e[0], reverse=True)
 
     blurb = "What changed in each version of exuber (R), pyexuber (Python) and exubercore, the C++ library both are built on. The newest version comes first."

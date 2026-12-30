@@ -157,8 +157,10 @@ the Cloudflare build (Workers Builds only checks out this repo, `website/`):
   not link out to pkgdown.
 - `exuber/NEWS.md` and the `CHANGELOG.md` of pyexuber and exubercore go to
   `src/content/changelog/changelog.md`, the page `/changelog` (linked from the
-  footer). The development versions come first, then every version by the date
-  of its git tag, so a new version heading needs its tag before the sync runs.
+  footer), newest first. A version has the date of the commit its git tag
+  points at (the tag itself can be younger), so a new version heading needs its
+  tag before the sync runs. A development version has the date of the last
+  commit to its changelog.
   The release content of exuber 2.0.0 has no changelog, so the page exists on
   `/dev` only until the next `release/exuber-*` tag.
 

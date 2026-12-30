@@ -18,7 +18,7 @@ const bilingual = page.body?.includes('<div class="lang-tabs">');
 <FamilyLayout family={slug} tab="guide" pageTitle={page.data.title} description={page.data.blurb} headings={headings}>
   {
     bilingual && (
-      <p class="mb-8 max-w-[60ch] text-[15px] leading-relaxed text-muted">
+      <p class="mb-8 max-w-[50rem] text-[15px] leading-relaxed text-muted">
         Most examples have an R and a Python tab, each with its real output, and the Python tab runs on the released
         pyexuber. The Python simulators and bootstraps draw from numpy's random number generator, so the same seed
         gives a different series from R and the numbers in the two tabs differ. Given the same data, the two agree.

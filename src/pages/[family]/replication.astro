@@ -24,6 +24,6 @@ const scripts = manifest.some((s) => s.family === note);
   description={page.data.blurb}
   headings={[...headings, ...(scripts ? [{ depth: 2, slug: "replication-scripts", text: "Replication scripts" }] : [])]}
 >
-  <p class="mb-10 max-w-[70ch] text-lg leading-relaxed text-muted">{page.data.blurb}</p>
+  <p class="mb-10 max-w-[50rem] text-lg leading-relaxed text-muted">{page.data.blurb}</p>
   <ReplicationNote page={page} />
 </FamilyLayout>

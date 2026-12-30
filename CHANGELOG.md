@@ -19,6 +19,7 @@
 ### Changed
 
 - The site has a new design and a home page built around a real `radf()` result.
+- Text runs over the full width of its column on every page, as code and tables do.
 - The header groups the pages into a Methods menu and a Workflow menu.
 - The install instructions use CRAN for exuber 2.0.0 and PyPI for pyexuber 0.2.0.
 - Old addresses redirect permanently to the new pages.

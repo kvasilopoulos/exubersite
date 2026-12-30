@@ -122,25 +122,14 @@ body {
   font-size: 1.0625rem;
   line-height: 1.7;
   color: var(--color-ink);
-  max-width: 70ch;
+  /* the width of the column beside the right rail (max-w-6xl less rail and gaps):
+     text runs as wide as code, tables and figures, and no wider without a rail */
+  max-width: 50rem;
   /* long `code` spans and URLs in the notes would otherwise push phones sideways */
   overflow-wrap: anywhere;
 }
 
-/* 70ch of Schibsted Grotesk holds about 92 characters. Running text is held
-   to 60ch (about 78) for an easier return to the next line; code blocks and
-   tables keep the full width. */
-.prose > :is(p, ul, ol, dl, blockquote),
-:is(p, ul, ol, dl).prose {
-  max-width: 60ch;
-}
-
-/* Markdown wraps each knitr figure in a <p>. Let that paragraph take the full
-   column, as code blocks do, and scale the figure to it. */
-.prose > p:has(> img:only-child) {
-  max-width: none;
-}
-
+/* Markdown wraps each knitr figure in a <p>. Scale the figure to the column. */
 .prose > p > img:only-child {
   display: block;
   width: 100%;

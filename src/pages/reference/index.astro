@@ -86,7 +86,7 @@ const topicPages: Record<string, unknown> = reference.topics;
             <h2 id={slugify(group.title)} class="scroll-mt-24 font-display text-xl text-ink">
               {group.title}
             </h2>
-            {group.desc && <p class="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-muted">{group.desc}</p>}
+            {group.desc && <p class="mt-1.5 max-w-[50rem] text-sm leading-relaxed text-muted">{group.desc}</p>}
             {group.replication && (
               <a
                 href={noteHref(group.replication)}
@@ -106,7 +106,7 @@ const topicPages: Record<string, unknown> = reference.topics;
                   {sec.subtitle}
                 </h3>
               )}
-              {sec.desc && <p class="mt-1 max-w-[60ch] text-sm leading-relaxed text-muted">{sec.desc}</p>}
+              {sec.desc && <p class="mt-1 max-w-[50rem] text-sm leading-relaxed text-muted">{sec.desc}</p>}
               <ul class="mt-1 divide-y divide-border">
                 {sec.entries.map((e) => (
                   <li>
@@ -143,7 +143,7 @@ const topicPages: Record<string, unknown> = reference.topics;
             <h2 id={id} class="scroll-mt-24 font-display text-xl text-ink">
               {label}: {data.package}
             </h2>
-            <p class="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-muted">{data.note}</p>
+            <p class="mt-1.5 max-w-[50rem] text-[15px] leading-relaxed text-muted">{data.note}</p>
             <a
               href={data.repo}
               class="mt-2 inline-block text-sm text-muted underline decoration-muted/70 underline-offset-4 hover:text-ink"
@@ -171,7 +171,7 @@ const topicPages: Record<string, unknown> = reference.topics;
 
   {
     reference.ungrouped.length > 0 && (
-      <p class="mt-14 max-w-[60ch] border-t border-border pt-6 text-xs leading-relaxed text-muted">
+      <p class="mt-14 max-w-[50rem] border-t border-border pt-6 text-xs leading-relaxed text-muted">
         <span class="font-mono">Not indexed.</span> {reference.ungrouped.length}{" "}
         exports are documented under an aliased topic and so have no row of their own:{" "}
         {reference.ungrouped.map((n) => (

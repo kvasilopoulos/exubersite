@@ -1,7 +1,7 @@
 ---
-// The changelogs of the three packages in one list, at /changelog. Content:
-// src/content/changelog/changelog.md. A rest route, so that the release state
-// builds no page while its content has no changelog.
+// The changelogs of the three packages in one list, at /changelog, with a
+// filter by package. Content: src/content/changelog/changelog.md. A rest route,
+// so that the release state builds no page while its content has no changelog.
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 import DocsLayout from "../../layouts/DocsLayout.astro";
@@ -12,9 +12,22 @@ export const getStaticPaths = (async () =>
 
 const { page } = Astro.props;
 const { Content, headings } = await render(page);
+const packages = [["", "All"], ["exuber", "exuber"], ["pyexuber", "pyexuber"], ["exubercore", "exubercore"]];
 ---
 
 <DocsLayout title={page.data.title} description={page.data.blurb} headings={headings} sidebar={[]}>
+  {/* Shown by the script below: without JavaScript the page lists every package. */}
+  <fieldset data-packages hidden class="mb-8">
+    <legend class="mb-2 text-[15px] font-medium text-ink">Show changes in</legend>
+    <div class="inline-flex overflow-hidden rounded-md border border-border text-sm">
+      {packages.map(([value, label]) => (
+        <label class="cursor-pointer border-r border-border px-3 py-2 text-muted transition-colors last:border-r-0 hover:text-ink has-checked:bg-panel-hi has-checked:font-medium has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-explosive sm:px-4">
+          <input type="radio" name="package" value={value} checked={value === ""} class="sr-only" />
+          {label}
+        </label>
+      ))}
+    </div>
+  </fieldset>
   <details class="mb-10 rounded-md border border-border lg:hidden">
     <summary class="cursor-pointer px-4 py-2.5 text-[15px] font-medium text-ink">Versions</summary>
     <ul class="border-t border-border px-4 py-2 text-[15px]">
@@ -25,7 +38,52 @@ const { Content, headings } = await render(page);
       ))}
     </ul>
   </details>
-  <article class="prose">
+  <article class="prose" data-changelog>
     <Content />
   </article>
 </DocsLayout>
+
+<script>
+  // The choice is kept in the address (?package=pyexuber), so it can be linked to.
+  const box = document.querySelector<HTMLFieldSetElement>("[data-packages]")!;
+  const radios = [...box.querySelectorAll<HTMLInputElement>("input")];
+
+  // Each version is an h2 ("exuber 2.0.0") and everything up to the next h2.
+  // Its links in the two lists of versions show and hide with it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("li > a[href^='#']")];
+  const parts: { pkg: string; els: HTMLElement[] }[] = [];
+  for (const el of document.querySelector("[data-changelog]")!.children as HTMLCollectionOf<HTMLElement>) {
+    if (el.tagName === "H2") {
+      parts.push({ pkg: el.textContent!.split(" ")[0], els: links.filter((a) => a.hash === `#${el.id}`).map((a) => a.parentElement!) });
+    }
+    parts.at(-1)?.els.push(el);
+  }
+
+  const show = (pkg: string) => {
+    for (const r of radios) r.checked = r.value === pkg;
+    for (const p of parts) for (const el of p.els) el.hidden = pkg !== "" && p.pkg !== pkg;
+    const url = new URL(location.href);
+    if (pkg) url.searchParams.set("package", pkg);
+    else url.searchParams.delete("package");
+    history.replaceState(history.state, "", url);
+  };
+
+  // A link to a version of a hidden package (from the search) shows every package.
+  const reveal = () => {
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (!target || !target.hidden) return;
+    show("");
+    target.scrollIntoView();
+  };
+
+  const asked = new URLSearchParams(location.search).get("package") ?? "";
+  show(radios.some((r) => r.value === asked) ? asked : "");
+  reveal();
+  box.addEventListener("change", (e) => {
+    // The old #version may belong to a package that is now hidden.
+    history.replaceState(history.state, "", location.pathname + location.search);
+    show((e.target as HTMLInputElement).value);
+  });
+  window.addEventListener("hashchange", reveal);
+  box.hidden = false;
+</script>

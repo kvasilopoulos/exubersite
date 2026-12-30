@@ -9,7 +9,7 @@
 - Guide examples show R and Python side by side with real output, and the site remembers the language you choose.
 - The Date guide starts with `datestamp()`. Other estimators, root inference and experimental methods have their own pages.
 - A page compares the default settings with those of each paper, with the measured gain of every setting we recommend and a link to its script. It is in the development version of the site for now.
-- A changelog lists the versions of exuber, pyexuber and exubercore on one page, by date. It is in the development version of the site for now.
+- A changelog lists the versions of exuber, pyexuber and exubercore on one page, by date, and can show one package at a time. It is in the development version of the site for now.
 - Search covers the full text of the site, works from the keyboard and jumps to the match.
 - The parity table shows which methods each package has, and every replication script is published with its output.
 - The speed comparison has its own page, which explains how the timings were made.

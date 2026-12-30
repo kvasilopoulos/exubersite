@@ -3,7 +3,7 @@ title: website
 type: project
 status: active
 created: 2026-12-03
-updated: 2026-12-27
+updated: 2026-12-30
 sources: []
 tags: [project, tool]
 verified_commit: 74e5e0f14220c49db4886535a2b0fc77119a08fb
@@ -22,6 +22,8 @@ Astro with Tailwind, built to static files and served by a Cloudflare Worker.
 ## Layout
 - `src/families.ts` decides which guide, functions and replication note belong to each family page
 - `src/content/`, `src/replication-code/`, `public/guide-figs/`, `public/reference-figs/` mostly generated files. The sources are the vignettes and help pages of `exuber` and the `docs/` folder of the umbrella repo, so edit those and sync again
+- `public/data/` the house price series that the Detect page tests, with its source and scripts described in `CLAUDE.md`
+- `src/figure-alt.mjs` the alternative text of the guide figures. A figure without one fails the build
 - `scripts/` the syncs, the build and the link check
 
 ## Deploy

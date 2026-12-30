@@ -1,0 +1,6 @@
+# Astro puts a content hash in these file names, so a changed file has a new URL.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/dev/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

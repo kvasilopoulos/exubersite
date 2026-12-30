@@ -3,16 +3,23 @@
 // build time from src/data/home-chart.json (scripts/home_chart.R). The
 // shaded span is the episode datestamp() returns. `W` sets the drawing width
 // in viewBox units: a narrower one keeps the labels legible on phones.
-import d from "../data/home-chart.json";
+import home from "../data/home-chart.json";
 
-interface Props { W?: number; H?: number; class?: string }
-const { W = 1100, H = 300, class: cls = "" } = Astro.props;
+interface Data {
+  y: number[];
+  bsadf: number[];
+  cv95: number[];
+  /** Positions, 1-based. A label replaces "bubble, start to end" and sits left of its episode. */
+  episodes: { start: number; end: number; label?: string }[];
+  ticks?: { at: number; label: string }[];
+}
+interface Props { W?: number; H?: number; class?: string; data?: Data; label?: string }
+const { W = 1100, H = 300, class: cls = "", data: d = home as Data, label } = Astro.props;
 
 const GAP = 30;
 const L = 14, R = 12, T = 10, B = 26;
 const n = d.y.length;
 const first = n - d.bsadf.length + 1; // bsadf starts after the minimum window
-const ep = d.episodes[0];
 
 const ph = (H - T - B - GAP) * 0.58;
 const bh = H - T - B - GAP - ph;
@@ -25,23 +32,26 @@ const bhi = Math.max(...d.bsadf, ...d.cv95);
 const by = (v: number) => b0 + bh - ((v - blo) / (bhi - blo)) * bh;
 const path = (vals: number[], start: number, f: (v: number) => number) =>
   "M" + vals.map((v, k) => `${x(start + k).toFixed(1)},${f(v).toFixed(1)}`).join(" L");
-const ticks = (W < 700 ? [1, 40, 80, 120] : [1, 20, 40, 60, 80, 100, 120]).filter((t) => t <= n);
+const ticks = d.ticks ?? (W < 700 ? [1, 40, 80, 120] : [1, 20, 40, 60, 80, 100, 120]).filter((t) => t <= n).map((t) => ({ at: t, label: String(t) }));
+const alt = label ?? `A simulated series with one bubble, dated from observation ${d.episodes[0].start} to ${d.episodes[0].end}`;
 ---
 
-<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A simulated series with one bubble, dated from observation ${ep.start} to ${ep.end}`} class={`block h-auto w-full ${cls}`}>
-  {ep && [T, b0].map((top, i) => (
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt} class={`block h-auto w-full ${cls}`}>
+  {d.episodes.flatMap((ep) => [T, b0].map((top, i) => (
     <rect x={x(ep.start)} y={top} width={x(ep.end) - x(ep.start)} height={i ? bh : ph} class="fill-explosive/10" />
-  ))}
+  )))}
   <line x1={L} x2={W - R} y1={T + ph} y2={T + ph} class="stroke-border" />
   <line x1={L} x2={W - R} y1={b0 + bh} y2={b0 + bh} class="stroke-border" />
   <path d={path(d.y, 1, py)} fill="none" stroke-width="1.8" stroke-linejoin="round" class="stroke-ink" />
   <path d={path(d.cv95, first, by)} fill="none" stroke-width="1.2" stroke-dasharray="4 3" class="stroke-threshold" />
   <path d={path(d.bsadf, first, by)} fill="none" stroke-width="2" stroke-linejoin="round" class="stroke-explosive" />
   <g class="fill-muted font-mono text-[13px]">
-    {ticks.map((t) => <text x={x(t)} y={H - 6} text-anchor="middle">{t}</text>)}
+    {ticks.map((t) => <text x={x(t.at)} y={H - 6} text-anchor="middle">{t.label}</text>)}
     <text x={L + 4} y={T + 13}>series</text>
     <text x={L + 4} y={b0 + 13}>bubble test</text>
-    <text x={W - R} y={by(d.cv95[d.cv95.length - 1]) - 7} text-anchor="end">threshold</text>
-    {ep && <text x={x(ep.end) + 6} y={T + 13} class="fill-explosive">bubble, {ep.start} to {ep.end}</text>}
+    <text x={x(first)} y={by(d.cv95[d.cv95.length - 1]) - 7}>threshold</text>
+    {d.episodes.map((ep) => ep.label
+      ? <text x={x(ep.start) - 6} y={T + 13} text-anchor="end" class="fill-explosive">{ep.label}</text>
+      : <text x={x(ep.end) + 6} y={T + 13} class="fill-explosive">bubble, {ep.start} to {ep.end}</text>)}
   </g>
 </svg>

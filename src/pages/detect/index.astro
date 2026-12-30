@@ -3,6 +3,7 @@ import CodeTabs from "../../components/CodeTabs.astro";
 import HomeChart from "../../components/HomeChart.astro";
 import chart from "../../data/home-chart.json";
 import { examples } from "../../data/suite";
+import own from "../../own-data.json";
 import FamilyLayout from "../../layouts/FamilyLayout.astro";
 
 // The example is the one scripts/home_chart.R runs, so every number below is
@@ -10,9 +11,45 @@ import FamilyLayout from "../../layouts/FamilyLayout.astro";
 const gsadf = chart.summary.find((s) => s.stat === "gsadf")!;
 const ep = chart.episodes[0];
 
+// "Your own series": real US house prices, run by scripts/own_data.R and .py.
+const [boom, recent] = own.episodes;
+const ownCode = [
+  {
+    label: "R",
+    lang: "r",
+    code: `library(exuber)
+
+prices <- read.csv("https://exuber.kvasilopoulos.com/data/us-house-prices.csv")
+prices$date <- as.Date(prices$date)
+
+rsim <- radf(prices, lag = 1)  # the date column becomes the index
+summary(rsim)                  # critical values for this n and lag are fetched
+autoplot(rsim)
+datestamp(rsim, min_duration = 4)`,
+  },
+  {
+    label: "Python",
+    lang: "python",
+    code: `import exuber
+import pandas as pd
+
+prices = pd.read_csv("https://exuber.kvasilopoulos.com/data/us-house-prices.csv", parse_dates=["date"])
+
+rsim = exuber.radf(prices["price"], lag=1)
+cv = exuber.radf_crit(len(prices), lag=1)
+exuber.summary(rsim, cv)
+exuber.autoplot(rsim, cv)
+
+# Python dates an episode by position, so look the dates up
+for e in exuber.datestamp(rsim, cv, min_duration=4)["series1"]:
+    print(f"{prices['date'][e.start]:%Y-%m-%d} {prices['date'][e.end]:%Y-%m-%d}")`,
+  },
+];
+
 const headings = [
   { depth: 2, slug: "first-run", text: "A first run" },
   { depth: 2, slug: "reading-the-output", text: "Reading the output" },
+  { depth: 2, slug: "your-series", text: "Your own series" },
   { depth: 2, slug: "next", text: "Where to go next" },
 ];
 
@@ -40,6 +77,13 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
         value builds on the last by a factor above one. That is the statistical signature of a
         bubble. The example below simulates 120 observations with one bubble, tests them, and
         dates the episode it finds.
+      </p>
+      <p>
+        <code>radf()</code> computes three test statistics. ADF, the augmented Dickey-Fuller
+        statistic, tests the whole sample at once. SADF repeats it over windows that all start at the
+        first observation and keeps the largest value, which suits a sample with one bubble. GSADF
+        also lets the start of the window move, so it can find several bubbles. It is the one to
+        read first.
       </p>
       <p>
         The R and Python versions differ only in spelling. In Python the data can be a numpy
@@ -77,7 +121,7 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
     <figure class="mt-4">
       <HomeChart W={720} H={360} class="hidden sm:block" />
       <HomeChart W={480} H={300} class="sm:hidden" />
-      <figcaption class="mt-3 max-w-[50rem] text-[15px] leading-relaxed text-muted">
+      <figcaption class="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-muted">
         The series (top) and its BSADF sequence (bottom, <span class="text-explosive">vermilion</span>)
         against the 95% critical value (<span class="text-threshold">dashed slate</span>). The shaded span is
         the episode. In R, <code class="text-ink">autoplot()</code> draws the bottom panel as a ggplot.
@@ -107,6 +151,61 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
         <code>min_duration = {chart.call.min_duration}</code> drops crossings shorter than
         {chart.call.min_duration} observations, which are more often noise than bubbles.
       </p>
+    </div>
+  </section>
+
+  <section id="your-series" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+    <h2 class="font-display text-2xl text-ink">Your own series</h2>
+    <div class="prose mt-4 mb-6">
+      <p>
+        Your data need one row per period and a column of values. This example reads a CSV file of US
+        house prices, quarterly since 1975 and adjusted for inflation, and gets calendar dates back.
+        To test your own file, change the address and the column names.
+      </p>
+    </div>
+    <CodeTabs tabs={ownCode} />
+    <p class="prose mt-6">
+      GSADF is {own.gsadf.tstat.toFixed(2)} against a 99% critical value of {own.gsadf.cv99.toFixed(2)}, so
+      the test rejects. This is what <code>datestamp()</code> prints in R, and the Python loop prints the same dates:
+    </p>
+    <pre class="output mt-4">{own.printed.datestamp.trim()}</pre>
+    <figure class="mt-8">
+      {[{ W: 720, H: 360, cls: "hidden sm:block" }, { W: 480, H: 300, cls: "sm:hidden" }].map(({ W, H, cls }) => (
+        <HomeChart W={W} H={H} class={cls} data={own} label={`US real house prices from 1975, with explosive episodes from ${boom.from} to ${boom.to} and from ${recent.from} to ${recent.to}`} />
+      ))}
+      <figcaption class="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-muted">
+        US real house prices (top) and the BSADF sequence against its 95% critical value (bottom).
+        Data: the house price index of the Federal Housing Finance Agency, divided by the consumer price
+        index, both from FRED. <a href="/data/us-house-prices.csv" download class={link}>Download the file</a>.
+      </figcaption>
+    </figure>
+    <div class="prose mt-6">
+      <p>
+        The first episode is the housing boom that ended in {boom.to}, before the financial crisis. The
+        second runs from {recent.from} to {recent.to}. A rejection says that prices grew explosively. To call that
+        a bubble you also have to rule out that rents or incomes grew the same way, which is why many
+        studies test a ratio, such as price to rent.
+      </p>
+      <p>Before you test your own data, settle four things.</p>
+      <ul>
+        <li>
+          <strong>Real or nominal, levels or logs.</strong> Growth at a steady rate is already explosive in
+          levels. Remove general inflation first, and use logs or a ratio when the series also has a
+          long-run growth trend.
+        </li>
+        <li>
+          <strong>The lag.</strong> <code>lag = 1</code> allows for growth that carries over from one quarter to the
+          next, as it does in house prices. The choice can change the answer: with <code>lag = 0</code> the same
+          data give a second episode that starts in 2017 and has not ended.
+        </li>
+        <li>
+          <strong>The length.</strong> The test needs a first window of data before it can date anything. Here
+          nothing before {own.first} can be dated. <a href="/critical-values">Critical values</a> explains how it is set.
+        </li>
+        <li>
+          <strong>Gaps.</strong> Fill missing periods first, or test a stretch without any. <code>radf()</code> in R stops when a value is missing inside the series.
+        </li>
+      </ul>
     </div>
   </section>
 

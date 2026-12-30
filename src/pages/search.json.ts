@@ -6,7 +6,7 @@
 import { getCollection, render } from "astro:content";
 import { families, familyOfReplication } from "../families";
 import { hasChangelog } from "../nav";
-import reference from "../data/reference.json";
+import reference from "../reference";
 
 type Entry = { t: string; d: string; x: string; e: string; s: string; u: string; q?: string };
 
@@ -46,6 +46,7 @@ async function markdownEntries(page: any, base: string, label: string): Promise<
   const { headings } = await render(page);
   const hs = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
   const secs = sections(page.body ?? "");
+  if (page.id === "parity") secs[0].x = ""; // for maintainers, and not on the page (parity.ts)
   const aligned = secs.length === hs.length + 1;
   const { x, e } = secs[0];
   const out: Entry[] = [{ t: page.data.title, d: page.data.blurb ?? "", x, e, s: label, u: base }];
@@ -56,9 +57,34 @@ async function markdownEntries(page: any, base: string, label: string): Promise<
   return out;
 }
 
+// The hand-written pages, read from their source: one entry per <section id>
+// (or h2/h3 with an id), with the markup and the {expressions} taken out. The
+// code samples sit in the frontmatter and go with the page's first section.
+const sources = import.meta.glob<string>(["./start.astro", "./detect/*.astro", "./date/index.astro", "./critical-values/index.astro"], { query: "?raw", import: "default", eager: true });
+
+function astroEntries(file: string, base: string, label: string): Entry[] {
+  const [, front, body] = sources[file].replace(/\r/g, "").split(/^---$/m);
+  const code = squash([...front.matchAll(/code: `([^`]*)`/g)].map((m) => m[1]).join(" "));
+  const text = (s: string) =>
+    squash(s.replace(/<(style|script)[\s\S]*?<\/\1>/g, " ").replace(/\{[^{}]*\}/g, " ").replace(/\{[^{}]*\}/g, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/[{}]/g, " ")).replace(/ ([.,;:)])/g, "$1");
+  return body
+    .split(/(?=<section[^>]* id="|<h[23][^>]* id=")/)
+    .slice(1)
+    .map((part, i) => {
+      const heading = /<h[23][^>]*>([\s\S]*?)<\/h[23]>/.exec(part);
+      return { t: heading ? text(heading[1]) : "", d: "", x: text(part.replace(heading?.[0] ?? "", "")), e: i ? "" : code, s: label, u: `${base}#${/ id="([^"]+)"/.exec(part)![1]}` };
+    })
+    .filter((e) => e.t);
+}
+
 export async function GET() {
   const index: Entry[] = [
     { t: "Get started", d: "Install exuber in R, Python or C++, run your first test, and find the page that answers your question.", x: "", e: "", s: "Guide", u: "/start" },
+    ...astroEntries("./start.astro", "/start", "Get started"),
+    ...astroEntries("./detect/index.astro", "/detect", "Detect guide"),
+    ...astroEntries("./detect/methodology.astro", "/detect/methodology", "Detect methodology"),
+    ...astroEntries("./date/index.astro", "/date", "Date guide"),
+    ...astroEntries("./critical-values/index.astro", "/critical-values", "Critical values guide"),
     ...families.map((f) => ({ t: f.label, q: f.question, d: f.blurb, x: "", e: "", s: f.section === "workflow" ? "Workflow" : "Method", u: `/${f.slug}` })),
   ];
 

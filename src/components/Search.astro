@@ -60,7 +60,9 @@ const start = families.map((f) => ({ t: f.question, s: f.label, u: `/${f.slug}` 
     "a an and are at be by can could did do does for from has have how i if in is it its me my of on or should that the there this to was we what when where which who why will with".split(" "),
   );
   // Trailing punctuation goes, so "bubble?" finds "bubble".
-  const words = (q) => q.trim().toLowerCase().split(/\s+/).map((w) => w.replace(/[?!.,;:]+$/, "")).filter(Boolean);
+  // What readers type for something the pages call by another name.
+  const SYNONYMS = { citation: "cite", citing: "cite", bibtex: "cite", excel: "csv", download: "install", pvalue: "p-value", nan: "missing", na: "missing" };
+  const words = (q) => q.trim().toLowerCase().split(/\s+/).map((w) => w.replace(/[?!.,;:]+$/, "")).filter(Boolean).map((w) => SYNONYMS[w] ?? w);
   const split = (q) => {
     const all = words(q);
     const kept = all.filter((w) => w.length > 1 && !STOP.has(w));
@@ -136,6 +138,21 @@ const start = families.map((f) => ({ t: f.question, s: f.label, u: `/${f.slug}` 
     input.removeAttribute("aria-activedescendant");
   };
 
+  // The title closest to a query without a match, by shared letter pairs
+  // (Dice), for a mistyped name such as "datestmp".
+  const pairs = (s) => new Set([...s].slice(1).map((c, i) => s[i] + c));
+  const nearest = (phrase) => {
+    const a = pairs(phrase);
+    let best = null;
+    let top = 0.6;
+    for (const e of index) {
+      const b = pairs(e.lc.t);
+      const s = (2 * [...a].filter((p) => b.has(p)).length) / (a.size + b.size);
+      if (s > top) [best, top] = [e, s];
+    }
+    return best;
+  };
+
   const render = (q) => {
     const phrase = q.trim().toLowerCase();
     const terms = split(q);
@@ -154,10 +171,15 @@ const start = families.map((f) => ({ t: f.question, s: f.label, u: `/${f.slug}` 
       .sort((a, b) => b.total - a.total || a.e.t.length - b.e.t.length)
       .slice(0, 30);
     const rx = pattern(terms);
+    const near = hits.length ? null : nearest(phrase);
+    if (near) {
+      show(`<li class="px-3 py-2 text-muted">No matches for “${esc(q.trim())}”. Did you mean this?</li>` + item(near, 0, null, ""), `No matches. Did you mean ${near.t}?`);
+      return;
+    }
     if (!hits.length) {
       show(
         `<li class="px-3 py-2 leading-relaxed text-muted">No matches for “${esc(q.trim())}”. Try a function name, ` +
-          `such as radf or datestamp, or <a href="/reference" class="text-ink underline decoration-muted/70 underline-offset-4">browse the reference</a>.</li>`,
+          `such as radf or datestamp, <a href="/reference" class="text-ink underline decoration-muted/70 underline-offset-4">browse the reference</a>, or go to <a href="/start" class="text-ink underline decoration-muted/70 underline-offset-4">Get started</a>.</li>`,
         "No matches",
       );
       return;

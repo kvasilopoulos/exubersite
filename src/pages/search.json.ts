@@ -5,6 +5,7 @@
 // and x above e, and a typed question that shares most words with q goes first.
 import { getCollection, render } from "astro:content";
 import { families, familyOfReplication } from "../families";
+import { hasChangelog } from "../nav";
 import reference from "../data/reference.json";
 
 type Entry = { t: string; d: string; x: string; e: string; s: string; u: string; q?: string };
@@ -85,6 +86,7 @@ export async function GET() {
   }
 
   for (const page of await getCollection("speed")) index.push(...(await markdownEntries(page, "/speed", "Speed")));
+  if (hasChangelog) for (const page of await getCollection("changelog")) index.push(...(await markdownEntries(page, "/changelog", "Changelog")));
 
   // Only the topics the reference index lists. The rest are internal helpers
   // (parse_crit_bin, crit_cache_dir, ...) and deprecated aliases.

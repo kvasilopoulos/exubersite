@@ -22,6 +22,9 @@ export const links = families.map((f) => ({ href: `/${f.slug}`, label: f.label }
 
 export const utility = [{ href: "/reference", label: "Reference" }];
 
+/** The changelog is content, and the release content may not have it yet. */
+export const hasChangelog = Object.keys(import.meta.glob("./content/changelog/*.md")).length > 0;
+
 export const repo = "https://github.com/kvasilopoulos/exuber";
 
 export const isActive = (pathname: string, href: string) => {

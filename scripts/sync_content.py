@@ -8,7 +8,7 @@ output is committed. No submodule, no CI step, no build change.
 
     python website/scripts/sync_content.py
 
-Three jobs:
+Five jobs:
   1. curated docs/*.md  -> src/content/replication/*.md (speed.md -> src/speed/)
   2. docs/replication/**/*.{R,py} -> src/replication-code/ (R validation +
      pyexuber's Python cross-checks)
@@ -19,6 +19,8 @@ Three jobs:
   4. the versions of exuber, pyexuber and the exubercore they build on
      -> src/data/versions.json (the home page's table on /dev; the release
      build writes the released ones, see scripts/build.mjs)
+  5. exuber/NEWS.md and the CHANGELOG.md of pyexuber and exubercore
+     -> src/content/changelog/changelog.md, one list of versions by date
 
 Requires PyYAML (``pip install pyyaml``); everything else is stdlib.
 """
@@ -40,6 +42,7 @@ ROOT = WEB.parent
 ENH = ROOT / "docs"
 EXUBER = ROOT / "exuber"
 PYEXUBER = ROOT / "pyexuber"
+MONTHS = "January February March April May June July August September October November December".split()
 
 assert ENH.is_dir(), ENH
 assert (EXUBER / "man").is_dir(), EXUBER / "man"
@@ -939,8 +942,51 @@ def sync_versions() -> None:
     print(f"versions: {versions} -> src/data/versions.json")
 
 
+# The changelogs behind /changelog, with the level of their version headings.
+CHANGELOGS = [("exuber", "NEWS.md", 1), ("pyexuber", "CHANGELOG.md", 2), ("exubercore", "CHANGELOG.md", 2)]
+
+
+def tag_date(repo: Path, version: str) -> str:
+    """The commit date of a version's tag. The oldest exuber tags are v0.3 (for 0.3.0) and 0.2.1."""
+    for tag in (f"v{version}", version, "v" + version.removesuffix(".0")):
+        out = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%cs", f"refs/tags/{tag}"], capture_output=True, text=True)
+        if out.returncode == 0:
+            return out.stdout.strip()
+    raise SystemExit(f"{repo.name}: no tag for version {version} of its changelog")
+
+
+def sync_changelog() -> None:
+    entries: list[tuple[str, str, str]] = []  # (date, heading, body)
+    for pkg, file, level in CHANGELOGS:
+        text = (ROOT / pkg / file).read_text(encoding="utf-8")
+        parts = re.split(rf"(?m)^{'#' * level} (.+)$", text)[1:]
+        for head, body in zip(parts[::2], parts[1::2]):
+            # The groups inside a version ("## Bug Fixes", "### Bug fixes") all become level 3.
+            body = re.sub(r"(?m)^#{2,4} ", "### ", rewrite_links(strip_local_paths(body))).strip()
+            if re.search(r"(?i)development version|unreleased", head):
+                if body:
+                    entries.append(("9999", f"{pkg} (development version)", body))
+                continue
+            version = re.search(r"\d+(?:\.\d+)+", head).group(0)
+            if version.count(".") > 2:
+                continue  # 0.2.1.9000, a development version with no change to the package
+            date = tag_date(ROOT / pkg, version)
+            y, m, d = date.split("-")
+            entries.append((date, f"{pkg} {version}", f"*{int(d)} {MONTHS[int(m) - 1]} {y}*\n\n{body}"))
+    # The sort is stable: versions of one day keep the order of their own file.
+    entries.sort(key=lambda e: e[0], reverse=True)
+
+    blurb = "What changed in each version of exuber (R), pyexuber (Python) and exubercore, the C++ library both are built on. The newest version comes first."
+    out = WEB / "src" / "content" / "changelog" / "changelog.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    body = "\n\n".join(f"## {head}\n\n{text}" for _, head, text in entries)
+    out.write_text(f"---\ntitle: \"Changelog\"\nblurb: {yaml_str(blurb)}\n---\n\n{body}\n", encoding="utf-8")
+    print(f"changes : {len(entries)} versions -> src/content/changelog/changelog.md")
+
+
 def main() -> None:
     sync_versions()
+    sync_changelog()
     sync_figures()
     sync_markdown()
     sync_replication_scripts()

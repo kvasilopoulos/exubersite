@@ -1,6 +1,7 @@
 // llms.txt: a plain-text map of the site for language-model crawlers, built
 // from src/families.ts so it follows the site without a second list to edit.
 import { menuGroups } from "../families";
+import { hasChangelog } from "../nav";
 import { suite, examples } from "../data/suite";
 import { SITE as site, paper } from "../seo";
 
@@ -30,6 +31,7 @@ export function GET() {
     `- [Get started](${site}/start): install exuber in R, Python or C++, and find the page that answers your question.`,
     `- [Function reference](${site}/reference): every exported function with usage, arguments and examples.`,
     `- [Speed](${site}/speed): how long radf() takes next to other software and in R and Python, and how the timings were made.`,
+    ...(hasChangelog ? [`- [Changelog](${site}/changelog): what changed in each version of exuber, pyexuber and exubercore.`] : []),
     `- [Replication record](${site}/replication): the source paper's numbers, ours, and the script behind each.`,
     `- [Full text](${site}/llms-full.txt): the guides as one markdown file.`,
     "",

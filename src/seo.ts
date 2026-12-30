@@ -83,6 +83,7 @@ export const seo: Record<string, { title: string; description?: string }> = {
   },
   "/simulate/replication": { title: "Simulated bubble processes: replication record" },
   "/speed": { title: "How fast is the GSADF test? R, Python, MATLAB and Stata" },
+  "/changelog": { title: "Changelog of exuber, pyexuber and exubercore" },
   "/reference": {
     title: "Function reference for R, Python and C++",
     description: "Every documented function of exuber (R), pyexuber (Python) and exubercore (C++), grouped by task, with usage, arguments and examples.",

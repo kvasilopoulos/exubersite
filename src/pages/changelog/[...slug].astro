@@ -1,0 +1,31 @@
+---
+// The changelogs of the three packages in one list, at /changelog. Content:
+// src/content/changelog/changelog.md. A rest route, so that the release state
+// builds no page while its content has no changelog.
+import type { GetStaticPaths } from "astro";
+import { getCollection, render } from "astro:content";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { hasChangelog } from "../../nav";
+
+export const getStaticPaths = (async () =>
+  hasChangelog ? (await getCollection("changelog")).map((page) => ({ params: { slug: undefined }, props: { page } })) : []) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page);
+---
+
+<DocsLayout title={page.data.title} description={page.data.blurb} headings={headings} sidebar={[]}>
+  <details class="mb-10 rounded-md border border-border lg:hidden">
+    <summary class="cursor-pointer px-4 py-2.5 text-[15px] font-medium text-ink">Versions</summary>
+    <ul class="border-t border-border px-4 py-2 text-[15px]">
+      {headings.filter((h) => h.depth === 2).map((h) => (
+        <li>
+          <a href={`#${h.slug}`} class="block py-1.5 text-muted hover:text-ink">{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </details>
+  <article class="prose">
+    <Content />
+  </article>
+</DocsLayout>

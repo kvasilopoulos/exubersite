@@ -1,5 +1,5 @@
 ---
-import { repo } from "../nav";
+import { hasChangelog, repo } from "../nav";
 import { menuGroups } from "../families";
 
 const groups = [
@@ -21,6 +21,7 @@ const groups = [
   {
     title: "Software",
     items: [
+      ...(hasChangelog ? [{ href: "/changelog", label: "Changelog" }] : []),
       { href: "https://cran.r-project.org/package=exuber", label: "exuber on CRAN" },
       { href: "https://pypi.org/project/pyexuber/", label: "pyexuber on PyPI" },
     ],

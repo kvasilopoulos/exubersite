@@ -134,7 +134,7 @@ see the Bash `Rscript` wrapper, so pass
 
 ## Content sync: generated files, do not hand-edit
 
-Two sections of the site have no source content in this repo. Their content is
+Some sections of the site have no source content in this repo. Their content is
 vendored from the project root, which sits outside this git repo and outside
 the Cloudflare build (Workers Builds only checks out this repo, `website/`):
 
@@ -155,6 +155,12 @@ the Cloudflare build (Workers Builds only checks out this repo, `website/`):
   `tools::parse_Rd()`). The file holds the full usage, arguments, value,
   examples and seealso, so `/reference/<topic>` renders on this site and does
   not link out to pkgdown.
+- `exuber/NEWS.md` and the `CHANGELOG.md` of pyexuber and exubercore go to
+  `src/content/changelog/changelog.md`, the page `/changelog` (linked from the
+  footer). The development versions come first, then every version by the date
+  of its git tag, so a new version heading needs its tag before the sync runs.
+  The release content of exuber 2.0.0 has no changelog, so the page exists on
+  `/dev` only until the next `release/exuber-*` tag.
 
 The sync drops anything in `docs/*.md` marked `<!-- site:omit -->`: a block
 between `<!-- site:omit -->` and `<!-- /site:omit -->` lines, or a single line

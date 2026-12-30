@@ -1,7 +1,8 @@
 ---
 import { noteHref } from "../../families";
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import reference from "../../data/reference.json";
+import reference from "../../reference";
+import signatures from "../../python-signatures.json";
 import extra from "../../data/reference-extra.json";
 import { referenceSection, slugify } from "../../sidebars";
 
@@ -9,6 +10,13 @@ import { referenceSection, slugify } from "../../sidebars";
 const total = reference.r.reduce((n, g) => n + g.entries.length, 0);
 const sidebar = [referenceSection()];
 const topicPages: Record<string, unknown> = reference.topics;
+
+const args: Record<string, string> = signatures;
+// The R page that documents a Python function: the same name, one of its
+// aliases, or the method for radf() results.
+const aliasOf = new Map(Object.entries(reference.topics as Record<string, any>).flatMap(([t, d]) => d.aliases.map((a: string) => [a, t])));
+const renamed: Record<string, string> = { autoplot_datestamp: "autoplot.ds_radf", rootstamp_episodes: "rootstamp" };
+const rTopic = (n: string) => [renamed[n], n, aliasOf.get(n), `${n}.radf_obj`].find((t) => t && t in topicPages);
 ---
 
 <DocsLayout
@@ -66,14 +74,8 @@ const topicPages: Record<string, unknown> = reference.topics;
       Only results of class <code>radf_obj</code> can be passed to the shared Analysis, Tidying
       and Plotting generics below (<code>summary()</code>, <code>datestamp()</code>,
       <code>tidy()</code>, <code>autoplot()</code>). Other results print in their own format,
-      which those generics do not fit. <code>radf_common()</code> and <code>radf_kp()</code>
-      return the output of <code>radf()</code> unchanged, so all four generics work on them.
-      <code>radf_sign()</code>, <code>radf_sign_dm()</code> and <code>radf_tt()</code> also carry
-      the class, but only <code>summary()</code> and <code>tidy()</code> work on them at present.
-      Their <code>_cv()</code> functions compute only the three scalar critical values that
-      <code>summary()</code> needs, not the time-varying boundary that <code>datestamp()</code>
-      and <code>autoplot()</code> require. This is a known gap. For the full picture with worked
-      examples, see <code>vignette("naming-and-analysis", package = "exuber")</code>.
+      which those generics do not fit. The <a href="/results">Results page</a> has a table of which
+      functions work with which generics.
     </p>
     </details>
   </section>
@@ -86,7 +88,7 @@ const topicPages: Record<string, unknown> = reference.topics;
             <h2 id={slugify(group.title)} class="scroll-mt-24 font-display text-xl text-ink">
               {group.title}
             </h2>
-            {group.desc && <p class="mt-1.5 max-w-[50rem] text-sm leading-relaxed text-muted">{group.desc}</p>}
+            {group.desc && <p class="mt-1.5 max-w-[38rem] text-sm leading-relaxed text-muted">{group.desc}</p>}
             {group.replication && (
               <a
                 href={noteHref(group.replication)}
@@ -106,7 +108,7 @@ const topicPages: Record<string, unknown> = reference.topics;
                   {sec.subtitle}
                 </h3>
               )}
-              {sec.desc && <p class="mt-1 max-w-[50rem] text-sm leading-relaxed text-muted">{sec.desc}</p>}
+              {sec.desc && <p class="mt-1 max-w-[38rem] text-sm leading-relaxed text-muted">{sec.desc}</p>}
               <ul class="mt-1 divide-y divide-border">
                 {sec.entries.map((e) => (
                   <li>
@@ -143,7 +145,15 @@ const topicPages: Record<string, unknown> = reference.topics;
             <h2 id={id} class="scroll-mt-24 font-display text-xl text-ink">
               {label}: {data.package}
             </h2>
-            <p class="mt-1.5 max-w-[50rem] text-[15px] leading-relaxed text-muted">{data.note}</p>
+            <p class="mt-1.5 max-w-[38rem] text-[15px] leading-relaxed text-muted">{data.note}</p>
+            {id === "python" && (
+              <p class="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-muted">
+                Each name links to the page of its R counterpart, which explains the arguments. Python writes{" "}
+                <code>True</code>, <code>False</code> and <code>None</code> for R's <code>TRUE</code>, <code>FALSE</code> and{" "}
+                <code>NULL</code>, and counts positions from 0. The arguments listed here are those of pyexuber 0.2.0. Where
+                they differ from R's, follow the list here.
+              </p>
+            )}
             <a
               href={data.repo}
               class="mt-2 inline-block text-sm text-muted underline decoration-muted/70 underline-offset-4 hover:text-ink"
@@ -157,8 +167,17 @@ const topicPages: Record<string, unknown> = reference.topics;
               <ul class="mt-1 divide-y divide-border">
                 {group.entries.map((e) => (
                   <li class="grid gap-1 py-2.5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-4">
-                    <code class="font-mono text-[13px] break-words text-ink">{e.name}</code>
-                    <span class="text-sm leading-snug text-muted">{e.title}</span>
+                    <span class="font-mono text-[13px] break-words text-ink">
+                      {e.name.split(", ").map((n, i) => (
+                        <>{i > 0 && ", "}{id === "python" && rTopic(n) ? <a href={`/reference/${rTopic(n)}`} class="underline decoration-muted/70 underline-offset-4 hover:decoration-explosive">{n}</a> : <code>{n}</code>}</>
+                      ))}
+                    </span>
+                    <span class="text-sm leading-snug text-muted">
+                      {e.title}
+                      {id === "python" && e.name.split(", ").filter((n) => n in args).map((n) => (
+                        <code class="mt-1 block font-mono text-xs leading-relaxed [overflow-wrap:anywhere]">{n}{args[n]}</code>
+                      ))}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -171,7 +190,7 @@ const topicPages: Record<string, unknown> = reference.topics;
 
   {
     reference.ungrouped.length > 0 && (
-      <p class="mt-14 max-w-[50rem] border-t border-border pt-6 text-xs leading-relaxed text-muted">
+      <p class="mt-14 max-w-[38rem] border-t border-border pt-6 text-xs leading-relaxed text-muted">
         <span class="font-mono">Not indexed.</span> {reference.ungrouped.length}{" "}
         exports are documented under an aliased topic and so have no row of their own:{" "}
         {reference.ungrouped.map((n) => (

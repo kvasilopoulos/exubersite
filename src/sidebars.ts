@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import type { SidebarSection } from "./layouts/DocsLayout.astro";
-import reference from "./data/reference.json";
+import reference from "./reference";
 import { familyOfReplication } from "./families";
 
 export async function replicationSection(): Promise<SidebarSection> {

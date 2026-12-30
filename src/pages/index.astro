@@ -9,6 +9,7 @@ import { suite } from "../data/suite";
 import { loadParity, status } from "../parity";
 
 const ep = chart.episodes[0];
+const gsadf = chart.summary.find((s) => s.stat === "gsadf")!;
 const pad = (v: string | number, w: number) => String(v).padStart(w);
 const summaryOut = [
   "stat   tstat    90    95    99",
@@ -42,7 +43,7 @@ const parity = (await loadParity()).sections.map((sec) => ({
 
 <Base
   title="exuber: testing for explosive dynamics"
-  description="Recursive right-tailed unit root tests for time series in R, Python and C++. Detect bubbles, date them, monitor in real time, and allow for changing volatility or several markets. Each method is replicated against its source paper."
+  description="Recursive right-tailed unit root tests for time series in R, Python and C++. Detect bubbles, date them, monitor in real time, and allow for changing volatility or several markets. The methods are checked against their source papers."
 >
   <Nav />
   <main id="main" class="mx-auto max-w-6xl px-6">
@@ -57,7 +58,7 @@ const parity = (await loadParity()).sections.map((sec) => ({
         </p>
         <dl class="mt-8 divide-y divide-border border-y border-border font-mono text-[15px]">
           <div class="flex gap-4 py-2.5"><dt class="w-16 shrink-0 font-sans text-sm leading-6 text-muted">R</dt><dd class="min-w-0">install.packages("exuber")</dd></div>
-          <div class="flex gap-4 py-2.5"><dt class="w-16 shrink-0 font-sans text-sm leading-6 text-muted">Python</dt><dd class="min-w-0">pip install pyexuber</dd></div>
+          <div class="flex gap-4 py-2.5"><dt class="w-16 shrink-0 font-sans text-sm leading-6 text-muted">Python</dt><dd class="min-w-0">pip install "pyexuber[plot]"</dd></div>
         </dl>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="/start" class="rounded-md border border-ink bg-ink px-5 py-2.5 font-medium text-void transition-colors hover:border-explosive hover:bg-explosive">Get started</a>
@@ -78,18 +79,20 @@ const parity = (await loadParity()).sections.map((sec) => ({
           <p class="font-medium text-ink"><span class="mr-2 font-mono text-sm text-explosive">1</span>Compute the statistics</p>
           <pre class="mt-4 overflow-x-auto rounded-md bg-panel px-4 py-3.5 font-mono text-sm leading-relaxed">y &lt;- {chart.call.sim}
 rsim &lt;- radf(y)</pre>
-          <p class="mt-3 text-[15px] leading-relaxed text-muted">ADF, SADF, GSADF and the BSADF sequence from one recursive least-squares pass.</p>
+          <p class="mt-3 text-[15px] leading-relaxed text-muted">One call tests the whole series and every date in it. Here the series is simulated and has one bubble.</p>
         </li>
         <li class="border-t-2 border-ink pt-4">
           <p class="font-medium text-ink"><span class="mr-2 font-mono text-sm text-explosive">2</span>Simulate the thresholds</p>
           <pre class="mt-4 overflow-x-auto rounded-md bg-panel px-4 py-3.5 font-mono text-sm leading-relaxed">cv &lt;- {chart.call.cv}
 summary(rsim, cv)</pre>
           <pre class="mt-2.5 overflow-x-auto rounded-md border border-border px-4 py-3.5 font-mono text-sm leading-relaxed text-muted">{summaryOut}</pre>
+          <p class="mt-3 text-[15px] leading-relaxed text-muted">The main test is <code class="font-mono text-sm text-ink">gsadf</code>. Its value, {gsadf.tstat.toFixed(2)}, is above the 99% threshold of {gsadf.cv99.toFixed(2)}, so the series had a bubble.</p>
         </li>
         <li class="border-t-2 border-ink pt-4">
           <p class="font-medium text-ink"><span class="mr-2 font-mono text-sm text-explosive">3</span>Date the episodes</p>
           <pre class="mt-4 overflow-x-auto rounded-md bg-panel px-4 py-3.5 font-mono text-sm leading-relaxed">datestamp(rsim, cv, min_duration = {chart.call.min_duration})</pre>
           <pre class="mt-2.5 overflow-x-auto rounded-md border border-border px-4 py-3.5 font-mono text-sm leading-relaxed text-muted">{dsOut}</pre>
+          <p class="mt-3 text-[15px] leading-relaxed text-muted">The bubble started at observation {ep.start}, peaked at {ep.peak} and was over by {ep.end}.</p>
         </li>
       </ol>
     </section>
@@ -118,7 +121,7 @@ summary(rsim, cv)</pre>
       <div>
         <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">One core, three languages.</h2>
         <p class="mt-5 max-w-[46ch] leading-relaxed text-muted">
-          The costly part of a GSADF run is a recursive least-squares fit repeated over O(T²) windows.
+          The costly part of the test is a least-squares fit repeated over every window of the sample.
           It is written once, in C++, and both packages call it.
         </p>
       </div>
@@ -174,7 +177,7 @@ summary(rsim, cv)</pre>
       <div>
         <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">A long series in under a second.</h2>
         <p class="mt-5 max-w-[46ch] leading-relaxed text-muted">
-          On 1,000 observations the GSADF test fits about 470,000 regressions. exuber updates each one from
+          On 1,000 observations the test fits about 470,000 regressions. exuber updates each one from
           the last, where the other software we timed solves every window from scratch.
         </p>
         <a href="/speed" class="mt-7 inline-block rounded-md border border-ink px-5 py-2.5 font-medium text-ink transition-colors hover:bg-panel">See the timings and the method</a>
@@ -201,10 +204,10 @@ summary(rsim, cv)</pre>
     </section>
 
     <section class="border-t border-border py-18">
-      <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">Every method is checked against its paper.</h2>
+      <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">The methods are checked against their papers.</h2>
       <p class="mt-5 max-w-[52ch] leading-relaxed text-muted">
-        Each method family has a replication note with the source paper's numbers, ours, and the script that
-        produced them.
+        The methods added to the original test have replication notes. A note sets the source paper's results
+        beside ours, says where they differ, and includes the script that produced them.
       </p>
       <a href="/replication" class="mt-7 inline-block rounded-md border border-ink px-5 py-2.5 font-medium text-ink transition-colors hover:bg-panel">Read the replication record</a>
     </section>

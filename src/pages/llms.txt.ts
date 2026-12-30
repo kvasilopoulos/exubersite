@@ -9,7 +9,7 @@ export function GET() {
   const lines = [
     "# exuber",
     "",
-    "> Recursive right-tailed unit root tests (ADF, SADF, GSADF, BSADF; Phillips, Shi and Yu 2015) for detecting explosive dynamics and bubbles in time series, in R, Python and C++. Each method is replicated against its source paper.",
+    "> Recursive right-tailed unit root tests (ADF, SADF, GSADF, BSADF; Phillips, Shi and Yu 2015) for detecting explosive dynamics and bubbles in time series, in R, Python and C++. The methods are checked against their source papers.",
     "",
     "A series is explosive when it grows faster than a random walk would allow, which is the signature of a bubble. SADF takes the largest right-tailed ADF statistic over windows that start at the first observation, GSADF lets the start of the window vary too, and BSADF gives one statistic per date, which dates the episodes.",
     "",

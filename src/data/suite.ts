@@ -28,7 +28,7 @@ export const suite = [
     status: "early" as const,
     version: versions.pyexuber,
     description: "Bindings to the same core, imported as exuber. The R functions are ported method by method (tests, bootstraps, dating, monitoring, multivariate methods, simulation and plotting) and cross-checked against R.",
-    install: "pip install pyexuber",
+    install: 'pip install "pyexuber[plot]"',
     href: "https://github.com/kvasilopoulos/pyexuber",
   },
 ];
@@ -55,14 +55,15 @@ datestamp(rsim, cv, min_duration = 5)  # start and end of each explosive episode
     code: `import exuber
 from exuber.sim import sim_psy1
 
-# numpy draws the shocks, so the series differs from R's with the same seed
-y = sim_psy1(n=120, seed=7)
+# A simulated series of 120 observations with one bubble. numpy draws the
+# shocks, so it is not the series of the R tab.
+y = sim_psy1(n=120, seed=6)
 
 rsim = exuber.radf(y)                  # RadfResult: .adf .sadf .gsadf .bsadf
 cv = exuber.radf_mc_cv(n=120, seed=1)  # simulated 90, 95 and 99% critical values
 
-exuber.summary(rsim, cv)                    # one DataFrame per series
-exuber.autoplot(rsim, cv)                   # needs pyexuber[plot]
+exuber.summary(rsim, cv)                    # one table per series
+exuber.autoplot(rsim, cv)                   # BSADF against its critical value
 exuber.datestamp(rsim, cv, min_duration=5)  # episodes, as 0-based positions`,
   },
   {

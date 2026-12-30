@@ -531,6 +531,13 @@ First PyPI release.
 * Fixed \link{} targets not in the package itself nor in the base packages to
 use package anchors, i.e., use \link[PKG]{FOO}
 
+## exuber 1.0.2
+
+*22 March 2023*
+
+* `radf_wb_cv2()` and `radf_wb_distr2()` with `type = "aic"` or `type = "bic"` took the value of the information criterion as the lag length, and stopped with the error "wrong embedding dimension". They now use the lag that minimises the criterion (#25). When `adflag` is 0 there is no lag to choose from, so the functions use no lags and print a message that asks for a larger value.
+* `tidy_join()` and `augment_join()` declare their many-to-many joins with the `relationship` argument that dplyr 1.1.1 introduced.
+
 ## exuber 1.0.1
 
 *12 February 2023*

@@ -83,7 +83,7 @@ const copy = (from, to) => {
     const a = path.join(from, e.name);
     const b = path.join(to, e.name);
     if (e.isDirectory()) copy(a, b);
-    else if (/^sitemap.*\.xml$|^robots\.txt$/.test(e.name)) continue;
+    else if (/^sitemap.*\.xml$|^robots\.txt$|^_headers$/.test(e.name)) continue;
     else if (text.test(e.name)) fs.writeFileSync(b, rewrite(fs.readFileSync(a, "utf8")));
     else fs.copyFileSync(a, b);
   }
@@ -107,6 +107,12 @@ const toggle = (which, rel) => {
   };
   return `<span role="group" aria-label="Documentation version" style="display:inline-flex;height:34px;border:1px solid #d9d6cd;border-radius:6px;overflow:hidden;font-size:14px;line-height:20px">${seg("release")}${seg("dev")}</span>`;
 };
+// Under the header of every development page: what a reader who followed a link
+// here needs before copying code from it.
+const banner = (rel) => {
+  const release = fs.existsSync(path.join(dist, rel)) && rel !== "404.html" ? `/${rel.replace(/(^|\/)index\.html$/, "")}`.replace(/(.)\/$/, "$1") : "/";
+  return `<div role="note" style="border-bottom:1px solid #d9d6cd;background:#efede7;color:#16181b;font-size:15px;line-height:1.5"><p class="mx-auto max-w-6xl px-6" style="padding-top:10px;padding-bottom:10px">Development version. Some of this code is not on CRAN or PyPI yet. Install it from GitHub with <code class="font-mono" style="font-size:13px;overflow-wrap:anywhere">remotes::install_github("kvasilopoulos/exuber")</code> or <code class="font-mono" style="font-size:13px;overflow-wrap:anywhere">pip install git+https://github.com/kvasilopoulos/pyexuber</code>, or <a href="${release}" style="text-decoration:underline">read the page for the released version</a>.</p></div>`;
+};
 const github = '<a href="https://github.com/kvasilopoulos/exuber"';
 const inject = (which) => {
   const { dir } = states[which];
@@ -125,6 +131,7 @@ const inject = (which) => {
       .replace(new RegExp(`${github} class="block[^>]*>GitHub</a>`), "")
       .replace('<details data-menu class="relative lg:hidden">', (m) => `<span class="hidden sm:block">${t}</span> ${m}`)
       .replace(/<a href="(?:\/dev)?\/reference" class="block[^>]*>Reference<\/a>/, (m) => `${m}<div class="px-4 py-1.5">${t}</div>`);
+    if (which === "dev") html = html.replace("</header>", (m) => m + banner(rel));
     if (html.split('aria-label="Documentation version"').length !== 3) throw new Error(`toggle not placed twice: ${p}`);
     fs.writeFileSync(p, html);
   }

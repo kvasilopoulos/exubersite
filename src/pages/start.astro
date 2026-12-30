@@ -4,6 +4,8 @@
 import { Code } from "astro:components";
 import { panelTheme } from "../shiki-theme.mjs";
 import DocsLayout from "../layouts/DocsLayout.astro";
+import CodeTabs from "../components/CodeTabs.astro";
+import { examples } from "../data/suite";
 import { menuGroups } from "../families";
 import { paper } from "../seo";
 
@@ -13,20 +15,20 @@ const install = [
     label: "R (exuber)",
     lang: "r",
     code: `install.packages("exuber")`,
-    note: "Every method on this site is in the CRAN release from exuber 2.0.0 on, including the dating estimators, the volatility-robust tests, monitoring and the multivariate methods. The default critical values are fetched over the network the first time a sample size and lag are used, and then cached on disk.",
+    note: "You need exuber 2.0.0 or later for the dating estimators, the volatility-robust tests, monitoring and the multivariate methods. The default critical values are fetched over the network the first time a sample size and lag are used, and then cached on disk.",
   },
   {
     id: "python",
     label: "Python (pyexuber)",
     lang: "sh",
-    code: `pip install pyexuber
-pip install "pyexuber[pandas]"  # summary(), tidy()
-pip install "pyexuber[plot]"    # autoplot()
-# or, to build from source:
-git clone https://github.com/kvasilopoulos/pyexuber
+    code: `pip install "pyexuber[plot]"`,
+    note: "This installs everything the guides use, and you import the package as exuber. The plot extra brings pandas, which summary() and the tidy() family need, and matplotlib for the plots. Use pyexuber[pandas] to leave out matplotlib, or plain pyexuber for the tests alone. Python 3.10 or later is required.",
+    source: {
+      code: `git clone https://github.com/kvasilopoulos/pyexuber
 cd pyexuber
 uv sync --dev`,
-    note: "pyexuber is on PyPI with prebuilt wheels for Linux, macOS and Windows (Python 3.10 or later), so pip needs no compiler. The pandas extra adds summary() and the tidy() family, and the plot extra adds autoplot() with matplotlib and pandas. A source build needs a C++17 compiler, CMake ≥ 3.16 and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The package is imported as exuber.",
+      note: "A source build needs a C++17 compiler, CMake 3.16 or later and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The wheels on PyPI for Linux, macOS and Windows need none of these.",
+    },
   },
   {
     id: "cpp",
@@ -71,7 +73,14 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
         <div>
           <h3 class="text-base font-medium text-ink">{i.label}</h3>
           <div class="mt-2 text-[13px]"><Code theme={panelTheme} code={i.code} lang={i.lang as "r" | "sh"} /></div>
-          <p class="mt-2 max-w-[50rem] text-[15px] leading-relaxed text-muted">{i.note}</p>
+          <p class="mt-2 max-w-[38rem] text-[15px] leading-relaxed text-muted">{i.note}</p>
+          {i.source && (
+            <details class="mt-3">
+              <summary class="cursor-pointer text-[15px] text-ink">Build it from source instead</summary>
+              <div class="mt-3 text-[13px]"><Code theme={panelTheme} code={i.source.code} lang="sh" /></div>
+              <p class="mt-2 max-w-[38rem] text-[15px] leading-relaxed text-muted">{i.source.note}</p>
+            </details>
+          )}
         </div>
       ))}
     </div>
@@ -81,16 +90,27 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
     <h2 class="font-display text-2xl text-ink">Your first test</h2>
     <p class="prose mt-4">
       Most work starts with one question: does the series contain an explosive episode, a stretch
-      in which it grows faster than a random walk would allow? <a href="/detect" class={link}>Detect</a> answers
-      it with <code>radf()</code> in three calls, in R or Python, and shows how to read the result.
+      in which it grows faster than a random walk would allow? This example simulates such a series and
+      tests it. <a href="/detect#reading-the-output" class={link}>Detect</a> explains what it prints, and
+      {" "}<a href="/detect#your-series" class={link}>shows the same steps on a CSV file</a> of real house prices.
     </p>
+    <div class="mt-6"><CodeTabs tabs={examples.filter((e) => e.label !== "C++")} /></div>
   </section>
 
   <section id="which-method" class="scroll-mt-24 mt-14 border-t border-border pt-14">
     <h2 class="font-display text-2xl text-ink">Which method do I need?</h2>
     <p class="prose mt-4">
-      Each method family answers one question about your data. The workflow pages cover what
-      applies to all of them.
+      Start with <a href="/detect" class={link}>Detect</a>, and with <a href="/date" class={link}>Date</a> once
+      the test finds a bubble. Move to another method when your data call for it:
+    </p>
+    <ul class="prose mt-4">
+      <li>The series swings much more in some periods than in others. The standard test then finds bubbles too often, so use <a href="/volatility" class={link}>Volatility</a>.</li>
+      <li>New observations keep arriving and you want an alarm when a bubble starts. Use <a href="/monitor" class={link}>Monitor</a>.</li>
+      <li>You have several markets or regions and want to know whether they share a bubble. Use <a href="/panel" class={link}>Panel</a>.</li>
+      <li>The data have extreme values, or growth is explosive only some of the time. Compare the result with <a href="/alternatives" class={link}>Alternatives</a>.</li>
+    </ul>
+    <p class="prose mt-6">
+      Each page answers one question. The workflow pages cover what applies to every method.
     </p>
     <div class="mt-8 space-y-10">
       {
@@ -125,6 +145,11 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
         <li><strong>{t.name}</strong> {t.body}</li>
       ))}
     </ul>
+    <p id="r-and-python" class="prose mt-6 scroll-mt-24">
+      Most examples have an R and a Python tab, each with its real output from the released packages. The two
+      print different numbers because Python draws its random numbers from numpy, so the same seed gives another
+      series. On the same data they agree. Python also counts positions from 0, one less than R.
+    </p>
     <p class="prose mt-6">
       The <a href="/reference" class={link}>reference</a> lists every function in one place,
       and the <a href="/replication" class={link}>replication record</a> collects the validation

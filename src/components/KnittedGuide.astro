@@ -4,7 +4,9 @@
 // a family's later guide pages (pages/[family]/[page].astro).
 import { getEntry, render } from "astro:content";
 import FamilyLayout from "../layouts/FamilyLayout.astro";
+import { Code } from "astro:components";
 import LangTabs from "./LangTabs.astro";
+import { panelTheme } from "../shiki-theme.mjs";
 
 interface Props { slug: string; id: string }
 const { slug, id } = Astro.props;
@@ -13,17 +15,50 @@ if (!page) throw new Error(`no guide page "${id}"`);
 const { Content, headings } = await render(page);
 // scripts/sync_guide.py pairs R chunks with Python twins in .lang-tabs blocks.
 const bilingual = page.body?.includes('<div class="lang-tabs">');
+// The plotting vignette is R only: run_guide_python.py captures no figures.
+const pythonPlots = `import exuber
+from exuber.sim import sim_psy1
+
+y = sim_psy1(n=120, seed=6)
+rsim = exuber.radf(y)
+cv = exuber.radf_mc_cv(n=120, seed=1)
+
+fig = exuber.autoplot(rsim, cv)                          # the statistic and its critical value
+fig = exuber.autoplot_datestamp(rsim, cv, min_duration=5)  # the dated episodes
+fig.savefig("episodes.png")                              # an ordinary matplotlib figure`;
+const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
 ---
 
 <FamilyLayout family={slug} tab="guide" pageTitle={page.data.title} description={page.data.blurb} headings={headings}>
   {
     bilingual && (
-      <p class="mb-8 max-w-[50rem] text-[15px] leading-relaxed text-muted">
-        Most examples have an R and a Python tab, each with its real output, and the Python tab runs on the released
-        pyexuber. The Python simulators and bootstraps draw from numpy's random number generator, so the same seed
-        gives a different series from R and the numbers in the two tabs differ. Given the same data, the two agree.
-        Python reports dates as 0-based positions, one less than the R dates. pyexuber prints its results in the layout of the R package, and each result is still a dictionary or a dataclass whose fields hold the printed values.
+      <p class="mb-8 max-w-[38rem] text-[15px] leading-relaxed text-muted">
+        Python uses numpy's random numbers and counts positions from 0, so its output differs from R's. <a href="/start#r-and-python" class={link}>More on the two tabs</a>.
       </p>
+    )
+  }
+  {
+    slug === "panel" && (
+      <div class="prose mb-12">
+        <p>
+          With many series, such as house prices in twenty regions, there are two ways to test for a bubble they share.
+          Pass them all to <a href="/reference/radf"><code>radf()</code></a>, which also returns a
+          {" "}<a href="/critical-values#panel-statistics">panel statistic</a> averaged over the series. Or use
+          {" "}<a href="/reference/radf_common"><code>radf_common()</code></a>, which tests the movement the series have in
+          common, their first principal component. The rest of this page is about two series.
+        </p>
+      </div>
+    )
+  }
+  {
+    slug === "plotting" && (
+      <div class="prose mb-12">
+        <p>
+          The examples on this page are in R. pyexuber draws two of these plots with matplotlib, and needs the
+          {" "}<code>pyexuber[plot]</code> install:
+        </p>
+        <Code theme={panelTheme} code={pythonPlots} lang="python" />
+      </div>
     )
   }
   <article class="prose">

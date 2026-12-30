@@ -6,7 +6,7 @@
 // validation note). This file is the only place that says which guide page,
 // replication note and pkgdown groups belong to a family, and which menu
 // group it sits in; the header, the home page and the family routes all read it.
-import reference from "./data/reference.json";
+import reference from "./reference";
 
 export type Tab = "guide" | "methodology" | "functions" | "replication";
 
@@ -48,7 +48,7 @@ export const families: Family[] = [
     label: "Detect",
     section: "core",
     question: "Is there a bubble at all?",
-    blurb: "Test a series for explosive behaviour with ADF, SADF, GSADF and BSADF, and read the result against its critical values.",
+    blurb: "Test a series for a bubble with radf(), and read the result against its critical values.",
     guide: [{ href: "/detect", label: "Running the test" }],
     methodology: "/detect/methodology",
     groups: [
@@ -108,8 +108,8 @@ export const families: Family[] = [
     slug: "alternatives",
     label: "Alternatives",
     section: "assumptions",
-    question: "Is there a test that does not rely on the recursive ADF?",
-    blurb: "Tests built on different ideas: locally best invariant, stochastic-coefficient and quantile tests.",
+    question: "What if the bubble is weak, or its growth keeps changing?",
+    blurb: "Tests that do not rely on the recursive ADF regressions of radf(): the locally best invariant test, a test for a growth rate that varies, and quantile tests for heavy-tailed data.",
     guide: [{ href: "/alternatives", label: "Alternative paradigms", id: "alternatives" }],
     replication: "alternative-paradigms",
     groups: [
@@ -124,7 +124,7 @@ export const families: Family[] = [
     label: "Panel",
     section: "multi",
     question: "Is it one market, or many?",
-    blurb: "Test whether two series bubble together, and whether a bubble in one spills into another.",
+    blurb: "Test many series at once for a common bubble, or take two series and ask whether they bubble together and whether a bubble in one spills into the other.",
     guide: [{ href: "/panel", label: "Multivariate bubble tests", id: "multivariate" }],
     replication: "multivariate",
     groups: [{ title: "Multivariate / panel bubble tests" }],

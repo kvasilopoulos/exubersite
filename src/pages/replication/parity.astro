@@ -7,14 +7,21 @@ import { replicationSection } from "../../sidebars";
 import { loadParity, impls, status, inline } from "../../parity";
 
 const page = (await getEntry("replication", "parity"))!;
-const { intro, sections } = await loadParity();
+const { sections } = await loadParity();
 const headings = sections.map((s) => ({ depth: 2, slug: s.id, text: s.name }));
 const mark: Record<string, string> = { "n/a": "n/a", none: "not implemented", deferred: "deferred" };
 ---
 
 <DocsLayout title={page.data.title} description={page.data.blurb} headings={headings} sidebar={[await replicationSection()]}>
   <div class="prose">
-    {intro.map((p) => <p set:html={inline(p)} />)}
+    <p>
+      Each row is a method, and each column shows the functions that implement it in that package. Use it to check
+      whether a method you need in Python is there yet, and how it differs from R.
+    </p>
+    <p>
+      "Deferred" means the method is planned. "n/a" means it is outside the scope of the package: exubercore computes
+      the test statistics and their simulations, and leaves the rest to R and Python.
+    </p>
   </div>
 
   {
@@ -45,7 +52,7 @@ const mark: Record<string, string> = { "n/a": "n/a", none: "not implemented", de
                   </div>
                 );
               })}
-              {r.notes && <p class="parity-cell max-w-[50rem] text-sm leading-relaxed text-muted md:col-span-4" set:html={inline(r.notes)} />}
+              {r.notes && <p class="parity-cell max-w-[38rem] text-sm leading-relaxed text-muted md:col-span-4" set:html={inline(r.notes)} />}
             </li>
           ))}
         </ul>

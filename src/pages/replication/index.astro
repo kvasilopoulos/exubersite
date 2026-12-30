@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import manifest from "../../data/replication-scripts.json";
 import table from "../../data/replication-table.json";
-import reference from "../../data/reference.json";
+import reference from "../../reference";
 import { replicationSection } from "../../sidebars";
 
 const pages = (await getCollection("replication")).sort((a, b) => a.data.order - b.data.order);
@@ -47,8 +47,8 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
       therefore says something independent of the code being checked.
     </p>
     <p>
-      Of the {table.length} methods, <span class="text-stable">{counts.clean} reproduce their source</span>
-      and <span class="text-threshold">{counts.caveat} carry a caveat</span>. Every script is
+      Of the {table.length} methods, {counts.clean} show no discrepancy with their source
+      and {counts.caveat} {counts.caveat === 1 ? "has" : "have"} a caveat, described in its row. Every script is
       self-contained. The R scripts run from the <code class="font-mono text-ink">exuber/</code>
       package root, and the Python versions check that pyexuber reproduces the same numbers.
     </p>
@@ -72,9 +72,9 @@ const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:de
                   <a href={`/reference/${r.fn}`} class="font-mono text-[12px] text-stable hover:underline">{r.fn}()</a>
                 )}
               </div>
-              <p class="text-[13px] leading-snug text-muted">{r.check || "Unit tests"}</p>
+              <p class="text-[13px] leading-snug text-muted">{r.check || "See the script in the full notes."}</p>
               <div>
-                <span class={`inline-block rounded-full border px-2 py-0.5 text-sm ${chip[r.kind]}`}>{r.verdict}</span>
+                <span class={`inline-block rounded-full border px-2 py-0.5 text-sm ${chip[r.kind]}`}>{r.verdict === "clean" ? "no discrepancy" : r.verdict}</span>
                 {r.detail &&<p class="mt-1.5 text-xs leading-snug text-muted">{r.detail}</p>}
               </div>
             </li>

@@ -15,10 +15,10 @@ export type ParitySection = { name: string; id: string; rows: ParityRow[] };
 export const status = (cell: string) =>
   cell === "n/a" ? "n/a" : cell === "-" || cell === "" ? "none" : cell.startsWith("deferred") ? "deferred" : "done";
 
-export async function loadParity(): Promise<{ intro: string[]; sections: ParitySection[] }> {
+export async function loadParity(): Promise<{ sections: ParitySection[] }> {
   const body = (await getEntry("replication", "parity"))?.body ?? "";
-  const [head, ...secs] = body.split(/^## /m);
-  const intro = head.replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
+  // The text before the first section is for maintainers; the page has its own.
+  const secs = body.split(/^## /m).slice(1);
   const sections = secs.map((sec) => {
     const name = sec.split("\n")[0].trim();
     const rows = sec
@@ -32,7 +32,7 @@ export async function loadParity(): Promise<{ intro: string[]; sections: ParityS
       });
     return { name, id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), rows };
   });
-  return { intro, sections };
+  return { sections };
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

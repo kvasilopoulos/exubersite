@@ -3,7 +3,7 @@
     "item": "STADF/GSTADF (time-transformed)",
     "family": "volatility-robustness",
     "fn": "radf_tt",
-    "check": "vs. Whitehouse (2019) published critical values",
+    "check": "It matches the critical values published in Whitehouse (2019).",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -12,7 +12,7 @@
     "item": "SBZ (WLS + kernel volatility)",
     "family": "volatility-robustness",
     "fn": "radf_sbz",
-    "check": "vs. paper's Table 1 bootstrap p-values",
+    "check": "It reproduces the bootstrap p-values in the paper's Table 1.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -21,7 +21,7 @@
     "item": "Kernel-purge heteroskedasticity test, with and without intercept, union",
     "family": "volatility-robustness",
     "fn": "radf_kp",
-    "check": "formula-exact no-intercept statistic vs. brute-force lm() + kernel weights vs. kernel_spot_vol() + Table I reproduced for all three statistics",
+    "check": "The no-intercept statistic equals a direct calculation with lm(), and the kernel weights equal those of kernel_spot_vol(). All three statistics reproduce the paper's Table I.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -30,7 +30,7 @@
     "item": "Root inference, Guo/Sun/Wang normal-t CI",
     "family": "dating-and-root-inference",
     "fn": "rootstamp",
-    "check": "intercept = TRUE vs. lm() and vs. the size in the paper's Table 1(a)",
+    "check": "With intercept = TRUE it equals lm(), and it reproduces the test size in the paper's Table 1(a).",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -39,7 +39,7 @@
     "item": "Common-bubble PCA+PSY",
     "family": "multivariate",
     "fn": "radf_common",
-    "check": "vs. paper's Theorem 4.3",
+    "check": "It agrees with the paper's Theorem 4.3.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -48,7 +48,7 @@
     "item": "PDC/KS sequential dating (+ WLS variant)",
     "family": "dating-and-root-inference",
     "fn": "dating_pdc",
-    "check": "formula-exact vs. brute force + Monte Carlo consistency",
+    "check": "The estimate equals a direct search over all dates. In simulations it approaches the true dates as the sample grows.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -57,7 +57,7 @@
     "item": "Co-bubble (KPSS-type + wild bootstrap)",
     "family": "multivariate",
     "fn": "cobubble_test",
-    "check": "formula-exact vs. brute force + Monte Carlo size/power",
+    "check": "The statistic equals a direct calculation. We simulated how often the test rejects with and without a shared bubble.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -66,7 +66,7 @@
     "item": "Contagion regression, minimum-viable subset (Greenaway-McGrevy & Phillips 2016)",
     "family": "multivariate",
     "fn": "contagion_reg",
-    "check": "formula-exact vs. brute force (fixed-window AR1, NW ratio, LOOCV SSE) + directional sensible-behavior check",
+    "check": "The fixed-window AR(1) coefficients, the kernel ratio and the cross-validation error equal a direct calculation, and the coefficient moves in the expected direction.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -75,7 +75,7 @@
     "item": "Pedersen & Sch\u00fctte sieve-bootstrap lag selection (radf_sb_cv(type = \"aic\"/\"bic\"))",
     "family": "volatility-robustness",
     "fn": "radf_sb",
-    "check": "lag-order recovery on AR(2)/AR(5) DGPs + modal lag 0 under a pure random walk (radf_sb_cv_aic_bic_validation.R)",
+    "check": "It recovers the lag order of simulated AR(2) and AR(5) series, and most often chooses lag 0 for a random walk (radf_sb_cv_aic_bic_validation.R).",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -84,7 +84,7 @@
     "item": "Hafner skewness-corrected wild bootstrap",
     "family": "volatility-robustness",
     "fn": "radf_wb",
-    "check": "moments + Monte Carlo size/power",
+    "check": "The moments of the random weights are as the paper requires. We simulated how often the test rejects with and without a bubble.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -93,7 +93,7 @@
     "item": "Sign-based sGSADF",
     "family": "volatility-robustness",
     "fn": "radf_sign",
-    "check": "exact heteroskedasticity invariance + published-value cross-check",
+    "check": "The statistic does not change when the variance does, as the theory says, and it matches the published values.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -102,7 +102,7 @@
     "item": "Sign-based level-shift robustness + demeaned variant (Harvey, Leybourne, Tatlow & Zu 2025)",
     "family": "volatility-robustness",
     "fn": "radf_sign",
-    "check": "formula-exact vs. brute-force recursive-mean loop + heteroskedasticity invariance + power + reproduction of the paper's own Table 1 Case-1 empirical size",
+    "check": "The statistic equals a direct calculation of the recursive mean and does not change when the variance does. It detects simulated bubbles and reproduces the test size of Case 1 in the paper's Table 1.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -111,7 +111,7 @@
     "item": "Stochastic explosive-coefficient SSU/GSSU + UR/GUR union (Kurozumi & Nishi 2025)",
     "family": "volatility-robustness",
     "fn": "ssu_test",
-    "check": "formula-exact vs. brute-force lm() + manual cross-moment (any window start, GSSU sup) + every Table I column + Monte Carlo size/power",
+    "check": "The statistic equals a direct calculation with lm() for every window, including the largest value over all windows. It reproduces every column of the paper's Table I, and we simulated how often the test rejects with and without a bubble.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -120,7 +120,7 @@
     "item": "CUSUM-type tests CS/GCS/CSSQ/GCSSQ (Kurozumi & Nishi 2025)",
     "family": "volatility-robustness",
     "fn": "cusum_test",
-    "check": "running max/min vs. a double loop over every window + Table I + Monte Carlo size",
+    "check": "The running maximum and minimum equal a loop over every window. It reproduces the paper's Table I, and we simulated its false rejections.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -129,7 +129,7 @@
     "item": "SV-ADF asymmetric-threshold dating (Sarkar & Wells 2026)",
     "family": "volatility-robustness",
     "fn": "svadf",
-    "check": "coefficient statistic against lm() + threshold-formula exact match + Monte Carlo dating accuracy/false-alarm rate",
+    "check": "The coefficient statistic equals lm() and the threshold equals the paper's formula. We simulated how accurate the dates are and how often it dates a bubble that is not there.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -138,7 +138,7 @@
     "item": "Real-time monitoring, Family A (Phillips & Shi 2020)",
     "family": "monitoring",
     "fn": "monitor",
-    "check": "training/monitoring separation + Monte Carlo false-alarm/detection rates",
+    "check": "An alarm always falls after the training window. We simulated how often it raises false and correct alarms.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -147,7 +147,7 @@
     "item": "Real-time monitoring, CUSUM + CUSUMV (Homm & Breitung 2012; Astill et al. 2023)",
     "family": "monitoring",
     "fn": "monitor_cusum",
-    "check": "formula-exact vs. brute force + Monte Carlo false-alarm/detection rates under homo-/heteroskedasticity",
+    "check": "The statistics equal a direct calculation. We simulated how often they raise false and correct alarms, with constant and with changing variance.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -156,7 +156,7 @@
     "item": "Real-time monitoring, Kurozumi (2020) closed-form SADF boundary",
     "family": "monitoring",
     "fn": "monitor",
-    "check": "table-lookup exact match + Monte Carlo false-alarm/detection rates",
+    "check": "The boundary equals the paper's table. We simulated how often it raises false and correct alarms.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -165,7 +165,7 @@
     "item": "Real-time monitoring, Kurozumi (2020) closed-form GSADF_{s0} boundary",
     "family": "monitoring",
     "fn": "monitor",
-    "check": "closed-form band vs. brute-force lm() search + table-lookup exact match + Monte Carlo false-alarm/detection rates",
+    "check": "The statistic equals a direct search with lm() and the boundary equals the paper's table. We simulated how often it raises false and correct alarms.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -174,7 +174,7 @@
     "item": "Reverse-regression recovery dating (Phillips & Shi 2014)",
     "family": "dating-and-root-inference",
     "fn": "radf_recovery",
-    "check": "structural invariant + Monte Carlo bias/false-detection rate + min_duration",
+    "check": "The dates always come in the right order. We simulated how far they are from the true ones, how often a recovery is dated that did not happen, and the effect of min_duration.",
     "kind": "clean",
     "verdict": "clean",
     "detail": "the reverse-GSADF gate, in place since 2026-12-03, gives 4.5% false detection (26.5% without it, against 24.5% for the forward pointwise boundary). With the literal rule (min_duration = 0) f_c is 13 observations late; min_duration = psy_ds(n) cuts its mean absolute error from 18.6 to 7.4 for a slow collapse, but dates only 5% of series with a sudden crash (n = 200), against 88%, so the default stays 0 (2026-12-29). The reverse statistic equals radf() on a random walk to 6e-13 under the null, so its critical values are the forward ones (2026-12-19)."
@@ -183,7 +183,7 @@
     "item": "Quantile-based global test (Wu, Shi & Wu 2025)",
     "family": "alternative-paradigms",
     "fn": "quantile_test",
-    "check": "structural check (Q matches radf()$adf bit-for-bit) + Monte Carlo size/power vs. standard SADF",
+    "check": "The ADF part of the statistic is identical to that of radf(). We simulated how often the test rejects with and without a bubble, next to the standard SADF test.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -192,7 +192,7 @@
     "item": "Quantile monitoring, QPWY route (Wu, Shi & Wu 2025)",
     "family": "alternative-paradigms",
     "fn": "monitor_quantile",
-    "check": "formula-exact vs. brute-force QR + badf-reuse structural check + Monte Carlo false-alarm/detection rates vs. standard SADF",
+    "check": "The statistic equals a direct quantile regression, and its ADF part is the one radf() computes. We simulated how often it raises false and correct alarms, next to the standard SADF test.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -201,7 +201,7 @@
     "item": "Quantile monitoring, QPSY route (Wu, Shi & Wu 2025)",
     "family": "alternative-paradigms",
     "fn": "monitor_quantile",
-    "check": "formula-exact vs. brute-force QR over every window + grid-simulation brute force + Monte Carlo size across quantiles and innovations + power vs. SADF",
+    "check": "The statistic equals a direct quantile regression over every window, and the simulated boundary equals a direct simulation. We simulated false alarms across quantiles and distributions, and detection next to SADF.",
     "kind": "caveat",
     "verdict": "caveat",
     "detail": "the asymptotic boundary is well sized at the median (4% to 5%) but oversized away from it in small samples (37.5% to 47% at tau = 0.9, n = 100). boundary = \"bootstrap\" removes most of it, see the next row."
@@ -210,7 +210,7 @@
     "item": "Quantile monitoring, bootstrap boundary (Wu, Shi & Wu 2025, Algorithm 1)",
     "family": "alternative-paradigms",
     "fn": "monitor_quantile",
-    "check": "statistic paths vs. brute-force quantreg::rq() + a replicate rebuilt from its own random-number stream (exubercore test_sim.cpp) + burn-in invariance + Monte Carlo size against the asymptotic and the exact finite-sample boundary (radf_qpwy_bootstrap_validation.R) + Epanechnikov-kernel check (radf_qpwy_kernel_check.R)",
+    "check": "The statistics equal a direct calculation with quantreg::rq(), and one bootstrap replicate was rebuilt from its own random numbers (exubercore test_sim.cpp). The boundary does not depend on the burn-in length. We simulated the test size next to that of the asymptotic and the exact finite-sample boundary (radf_qpwy_bootstrap_validation.R), and checked the Epanechnikov kernel (radf_qpwy_kernel_check.R).",
     "kind": "clean",
     "verdict": "clean",
     "detail": "in the rerun on exubercore 0.7.0 (2026-12-21) every row lies between 2.5% and 6.7% with 99 replicates. The first run, on the R code, had 10% for QPSY with t3 innovations at tau = 0.9 and n = 60, within Monte Carlo error of the rerun's 6.7%. With 499 replicates that row is 6.2%, against 4.4% for the exact boundary on the same 160 series (radf_qpwy_bootstrap_b499_check.R)."
@@ -219,7 +219,7 @@
     "item": "SSR/BIC dating, HLS route (Harvey, Leybourne & Sollis 2017)",
     "family": "dating-and-root-inference",
     "fn": "dating_hls",
-    "check": "formula-exact incl. full joint 3-breakpoint search vs. brute force + Monte Carlo model-selection accuracy",
+    "check": "The estimate equals a direct search, including the joint search over three break dates. We simulated how often it picks the right model.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -228,7 +228,7 @@
     "item": "SSR/BIC dating, HLW multi-bubble route (Harvey, Leybourne & Whitehouse 2020)",
     "family": "dating-and-root-inference",
     "fn": "dating_hlw",
-    "check": "window-arithmetic check + Monte Carlo breakpoint accuracy + exact-match check vs. standalone dating_hls()",
+    "check": "The window arithmetic is checked, and on a series with one bubble the last window gives the same dates as dating_hls(). We simulated how accurate the dates are.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -237,7 +237,7 @@
     "item": "SSR/BIC dating, KNP bias-corrected route (Kejriwal, Nguyen & Perron 2025)",
     "family": "dating-and-root-inference",
     "fn": "dating_knp",
-    "check": "formula-exact vs. brute force + direct Monte Carlo reproduction of the paper's own Theorem 1 (naive inconsistency) and Theorem 2 (fix); multi-bubble DP exact vs. a brute-force partition search + two-bubble Monte Carlo",
+    "check": "The estimate equals a direct search. Simulations reproduce the paper's Theorem 1, that the uncorrected estimator is inconsistent, and Theorem 2, that the corrected one is not. With several bubbles the result equals a direct search over all partitions, and we simulated the case of two.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -246,7 +246,7 @@
     "item": "Real-time monitoring, HB (2012) FLUC statistic",
     "family": "monitoring",
     "fn": "monitor",
-    "check": "table-lookup exact match + Monte Carlo false-alarm/detection rates",
+    "check": "The boundary equals the paper's table. We simulated how often it raises false and correct alarms.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -255,7 +255,7 @@
     "item": "Real-time monitoring, HB (2012) CUSUM finite-sample boundary",
     "family": "monitoring",
     "fn": "monitor_cusum",
-    "check": "table-lookup exact match + Monte Carlo false-alarm/detection rate vs. asymptotic default",
+    "check": "The boundary equals the paper's table. We simulated how often it raises false and correct alarms, next to the default boundary.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -264,7 +264,7 @@
     "item": "Real-time monitoring, HB (2012) CUSUM with a drift",
     "family": "monitoring",
     "fn": "monitor_cusum",
-    "check": "brute-force loop over the recursive residuals + Table 8(ii) lookups + trend invariance; radf_cusum_drift_validation.R, simulated constants against the table and false alarms under drifts of 0 to 0.3",
+    "check": "The recursive residuals equal a direct loop, the boundary equals the paper's Table 8(ii), and a trend in the series does not change the result. radf_cusum_drift_validation.R simulates the constants of the table and the false alarms under drifts of 0 to 0.3.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -273,7 +273,7 @@
     "item": "Static LBI test (Breitung & Diegel 2025)",
     "family": "monitoring",
     "fn": "lbi_test",
-    "check": "eq. 4 telescoping identity + Monte Carlo N(0,1)-calibration check (mean/sd/KS-test) + power vs. standard SADF",
+    "check": "The statistic satisfies the identity in the paper's equation 4. In simulations without a bubble it follows the standard normal distribution, and we compared how often it detects a bubble with SADF.",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
@@ -282,7 +282,7 @@
     "item": "Sequential LBI monitoring, mCUSUM/wCUSUM (Breitung & Diegel 2025)",
     "family": "monitoring",
     "fn": "lbi_test",
-    "check": "weight-normalization + telescoped-final-point formula check + table-lookup exact match + Monte Carlo false-alarm/detection rate vs. monitor_cusum()",
+    "check": "The weights add up as the paper requires, the last value equals the paper's formula and the boundary equals its table. We simulated how often it raises false and correct alarms, next to monitor_cusum().",
     "kind": "clean",
     "verdict": "clean",
     "detail": ""
